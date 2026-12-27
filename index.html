@@ -3581,10 +3581,21 @@ body.in-battle .stat-sq { padding: 3px 6px; }
   // ===== Admin (이모부관리) =====
   let unlocked = false;
   document.getElementById('btnUnlock').addEventListener('click', () => {
-    if (document.getElementById('adminPin').value.trim() === '1234') {
-      unlocked = true; document.getElementById('adminLock').style.display = 'none';
-      document.getElementById('adminBody').style.display = 'block'; sfxHit(); renderAdmin();
-    } else { sfxHurt(); toast('비밀번호가 달라요.'); }
+    const _pinVal = document.getElementById('adminPin').value.trim();
+    async function _verifyAdminPin(v) {
+      const salt = 'pk8-admin-v1::';
+      if (window.crypto && crypto.subtle && window.TextEncoder) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + v));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('') === '7721a549067e622c36222cd2d1caed4ddef338c7d979cb6d94ef4a43b62c42de';
+      }
+      return false;
+    }
+    _verifyAdminPin(_pinVal).then(ok => {
+      if (ok) {
+        unlocked = true; document.getElementById('adminLock').style.display = 'none';
+        document.getElementById('adminBody').style.display = 'block'; sfxHit(); renderAdmin();
+      } else { sfxHurt(); toast('비밀번호가 달라요.'); }
+    });
   });
   document.getElementById('btnLockAdmin').addEventListener('click', () => {
     unlocked = false; document.getElementById('adminPin').value = '';
