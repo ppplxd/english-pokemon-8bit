@@ -1,0 +1,3651 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>영어 포켓몬 · 8비트 DMG</title>
+<!-- 픽셀 웹폰트(선택): CDN이 막혀도 아래 font-family 폴백(monospace)으로 그대로 동작 -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" />
+<style>
+/*
+  Mockup A: Pure 1989 Nintendo Game Boy (DMG-01) 4-shade Monochrome/Green LCD.
+  Palette strictly restricted to the iconic 4 Game Boy shades:
+  #0f380f (darkest ink), #306230 (mid-dark), #8bac0f (mid-light), #9bbc0f (LCD screen background).
+  All sprites get grayscale + contrast so they render like true Game Boy pixel art.
+*/
+:root {
+  --bg: #8bac0f;
+  --bezel: #0f380f;
+  --bezel-dark: #0f380f;
+  --ink: #0f380f;
+  --paper: #9bbc0f;
+  --paper-2: #8bac0f;
+  --blue: #306230;
+  --yellow: #9bbc0f;
+  --green: #306230;
+  --red: #0f380f;
+  --orange: #306230;
+  --muted: #306230;
+}
+.sprite-px {
+  filter: grayscale(100%) contrast(1.45) brightness(0.96);
+  mix-blend-mode: multiply;
+}
+.battle-field {
+  background: #9bbc0f !important;
+  border-bottom: 3px solid #0f380f;
+}
+.plat-enemy, .plat-player {
+  background: #8bac0f !important;
+  border: 3px solid #0f380f !important;
+}
+.hud-enemy, .hud-player, .rpg-dlg, .px-box, .m-card, .shop-row, .kpi-sq, .req-row, .evo-box, .proto-strip, .res-sprite, .m-art {
+  background: #9bbc0f !important;
+  color: #0f380f !important;
+}
+.cmd-btn, .subtab, .price-btn, .nav-btn, input, select {
+  background: #9bbc0f !important;
+  color: #0f380f !important;
+  border-color: #0f380f !important;
+}
+.cmd-btn.ok, .nav-btn.active, .subtab.active, .btn-red, .btn-blue, .btn-green {
+  background: #0f380f !important;
+  color: #9bbc0f !important;
+}
+.btn-yellow, .btn-white {
+  background: #8bac0f !important;
+  color: #0f380f !important;
+}
+.hp-outer, .exp-bg { background: #9bbc0f !important; }
+.hp-inner, .exp-fill { background: #0f380f !important; }
+.hp-lbl { background: #0f380f !important; color: #9bbc0f !important; }
+.top-bar { background: #0f380f !important; color: #9bbc0f !important; }
+.stat-sq { background: #8bac0f !important; color: #0f380f !important; }
+.lv-chip { background: #9bbc0f !important; color: #0f380f !important; }
+.battle-meta { background: #0f380f !important; color: #9bbc0f !important; }
+.type-tag, .diff-badge, .badge, .chip { background: #8bac0f !important; color: #0f380f !important; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Galmuri11", "Pretendard", monospace;
+  min-height: 100%;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(rgba(31,36,45,0.06) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 10px 10px calc(86px + env(safe-area-inset-bottom));
+}
+
+/* Pixel box primitive */
+.px-box {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 11px;
+  margin-bottom: 12px;
+}
+.px-box-sm {
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 8px;
+}
+
+/* Top Pokeball Header Bar */
+.top-bar {
+  background: var(--bezel);
+  color: #fff;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.top-left { flex: 1; min-width: 0; }
+.title-row { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+.pokeball-dot {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: linear-gradient(180deg, #fff 0%, #fff 46%, var(--ink) 46%, var(--ink) 56%, #ffcb05 56%, #ffcb05 100%);
+  border: 2px solid var(--ink); flex-shrink: 0;
+}
+.title {
+  font-size: 19px; font-weight: 700; margin: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-shadow: 2px 2px 0 var(--bezel-dark);
+}
+.lv-chip {
+  font-family: "Press Start 2P", "Galmuri11", monospace;
+  font-size: 11px;
+  background: var(--yellow); color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 4px 7px; flex-shrink: 0;
+}
+.exp-row { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.exp-bg {
+  flex: 1; height: 10px; background: #fff;
+  border: 2px solid var(--ink); overflow: hidden; min-width: 48px;
+}
+.exp-fill { height: 100%; background: #38bdf8; transition: width 0.25s steps(8); }
+.top-stats { display: flex; gap: 6px; }
+.stat-sq {
+  background: var(--paper); color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 5px 8px; text-align: center; min-width: 52px;
+}
+.stat-sq b { display: block; font-size: 14.5px; line-height: 1.2; }
+.stat-sq span { font-size: 11px; color: var(--muted); }
+
+.proto-strip {
+  background: #fff3c4;
+  border: 2.5px solid var(--ink);
+  padding: 7px 10px;
+  font-size: 13px;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Buttons */
+.btn {
+  width: 100%; min-height: 50px;
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: "Galmuri11", "Pretendard", monospace;
+  font-size: 15.5px; font-weight: 700;
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 11px;
+}
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-red { background: var(--bezel); color: #fff; }
+.btn-yellow { background: var(--yellow); color: var(--ink); }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-green { background: var(--green); color: var(--ink); }
+.btn-white { background: #fff; color: var(--ink); }
+.btn-sm { width: auto; min-height: 38px; font-size: 13px; padding: 5px 10px; box-shadow: 2px 2px 0 var(--ink); border-width: 2.5px; }
+
+.sec-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 17px; font-weight: 700; margin: 0 0 9px;
+  border-bottom: 2px dashed #b9c2b4; padding-bottom: 6px;
+}
+.sub { font-size: 14.5px; color: var(--muted); line-height: 1.5; margin: 0 0 9px; font-family: "Pretendard", "Galmuri11", sans-serif; }
+
+/* ===== Classic 8-bit Battle Field ===== */
+.screen-frame {
+  border: 4px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  background: #d8f4d0;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.battle-field {
+  position: relative;
+  height: 320px;
+  background: linear-gradient(180deg, #98d8f8 0%, #c8ecff 48%, #98d878 48%, #6cb448 100%);
+  padding: 10px;
+  overflow: hidden;
+}
+/* Grass platforms (150% sprites) */
+.plat-enemy {
+  position: absolute; right: 6px; top: 132px;
+  width: 164px; height: 38px;
+  background: #b8e888; border: 3px solid #488030;
+  border-radius: 50%;
+}
+.plat-player {
+  position: absolute; left: 4px; bottom: 8px;
+  width: 174px; height: 40px;
+  background: #b8e888; border: 3px solid #488030;
+  border-radius: 50%;
+}
+.sprite-px {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+}
+.enemy-sprite-box {
+  position: absolute; right: 10px; top: 6px;
+  width: 158px; height: 158px;
+  display: flex; align-items: flex-end; justify-content: center;
+  z-index: 2; cursor: pointer;
+}
+.player-sprite-box {
+  position: absolute; left: 10px; bottom: 12px;
+  width: 164px; height: 164px;
+  display: flex; align-items: flex-end; justify-content: center;
+  z-index: 2; cursor: pointer;
+}
+.enemy-sprite-box img, .player-sprite-box img {
+  width: 156px; height: 156px; object-fit: contain;
+}
+
+.hud-enemy {
+  position: absolute; left: 10px; top: 12px;
+  width: 50%; max-width: 240px;
+  background: #f8f8e8; border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(31,36,45,0.4);
+  padding: 7px 9px; z-index: 3;
+}
+.hud-player {
+  position: absolute; right: 10px; bottom: 14px;
+  width: 52%; max-width: 250px;
+  background: #f8f8e8; border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(31,36,45,0.4);
+  padding: 7px 9px; z-index: 3;
+}
+.m-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 4px; font-size: 14.5px; font-weight: 700; }
+.m-lv { font-family: "Press Start 2P", monospace; font-size: 10.5px; color: #334155; }
+.hp-track {
+  display: flex; align-items: center; gap: 5px;
+}
+.hp-lbl { font-family: "Press Start 2P", monospace; font-size: 9px; background: var(--ink); color: var(--yellow); padding: 2px 4px; }
+.hp-outer {
+  flex: 1; height: 12px; background: #cbd5e1; border: 2px solid var(--ink); overflow: hidden;
+}
+.hp-inner { height: 100%; background: var(--green); transition: width 0.22s steps(6); }
+.hp-num { font-size: 12px; text-align: right; margin-top: 3px; color: #334155; font-weight: 700; }
+
+.battle-meta {
+  background: #2b3440; color: #f8fafc;
+  padding: 6px 10px; font-size: 13px;
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  border-top: 3px solid var(--ink);
+}
+
+.shake { animation: pxShake 0.35s steps(4); }
+@keyframes pxShake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  50% { transform: translateX(8px); }
+  75% { transform: translateX(-4px); }
+}
+.dmg-pop {
+  position: absolute; font-size: 14px; font-weight: 700;
+  color: #fff; background: var(--bezel); border: 2px solid var(--ink);
+  padding: 2px 6px; z-index: 9;
+  animation: popUp 0.7s ease forwards;
+}
+@keyframes popUp {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-28px); }
+}
+
+/* Classic RPG Dialogue + 2x2 Command Menu */
+.rpg-dlg {
+  background: #fafaf2;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 11px;
+}
+.q-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.diff-badge { font-size: 12px; padding: 2px 7px; border: 2px solid var(--ink); font-weight: 700; }
+.d1 { background: #bbf7d0; } .d2 { background: #fef08a; } .d3 { background: #fecaca; }
+.q-title { font-size: 19px; font-weight: 700; line-height: 1.4; margin: 3px 0 5px; color: var(--ink); }
+.q-sub { font-size: 14.5px; color: var(--muted); margin-bottom: 10px; font-family: "Pretendard", "Galmuri11", sans-serif; }
+.cmd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 390px) { .cmd-grid { grid-template-columns: 1fr; } }
+.cmd-btn {
+  min-height: 52px; padding: 9px 11px;
+  background: #fff; color: var(--ink);
+  border: 2.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-family: "Galmuri11", "Pretendard", monospace;
+  font-size: 15.5px; font-weight: 700; text-align: left;
+  cursor: pointer; display: flex; align-items: center; gap: 7px;
+}
+.cmd-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.cmd-btn.ok { background: #bbf7d0; border-color: #15803d; }
+.cmd-btn.ng { background: #fecaca; border-color: #b91c1c; }
+.fb-strip {
+  margin-top: 9px; padding: 9px 10px; font-size: 14px; line-height: 1.45;
+  border: 2.5px solid var(--ink); display: none;
+}
+.fb-strip.show { display: block; }
+.fb-ok { background: #dcfce7; }
+.fb-ng { background: #fee2e2; }
+.fb-hint { background: #fef9c3; }
+.foot-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+
+/* Subtabs / Monster Cards (150% sprites + 120% fonts) */
+.subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.subtab {
+  min-height: 42px; background: var(--paper-2); color: var(--ink);
+  border: 2.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  font-family: "Galmuri11", monospace; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.subtab.active { background: var(--blue); color: #fff; }
+.mon-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+@media (min-width: 560px) { .mon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.m-card {
+  background: var(--paper); border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink); padding: 9px; text-align: center;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+}
+.m-card.evo-ready { background: #fff9db; border-color: #d97706; }
+.m-card.partner { border-color: var(--bezel); }
+.m-art {
+  background: #e2ebd8; border: 2px solid var(--ink);
+  height: 118px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.m-art img { width: 108px; height: 108px; object-fit: contain; }
+.locked-q { font-family: "Press Start 2P", monospace; font-size: 26px; color: #94a3b8; }
+.type-tag {
+  display: inline-block; font-size: 11px; font-weight: 700;
+  border: 1.5px solid var(--ink); padding: 2px 6px;
+}
+.t-fire { background: #ffb3a7; }
+.t-water { background: #a5e4ff; }
+.t-grass { background: #b8f2b0; }
+.t-elec { background: #ffef99; }
+.t-fairy { background: #ffd1ef; }
+
+.evo-box {
+  background: #fff3bf; border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink); padding: 10px; margin-bottom: 10px;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+
+/* Capture & Defeat */
+.result-center { text-align: center; padding: 14px 10px; }
+.res-sprite {
+  width: 160px; height: 160px; margin: 10px auto;
+  background: #d8f4d0; border: 3px solid var(--ink);
+  display: flex; align-items: center; justify-content: center;
+}
+.res-sprite img { width: 144px; height: 144px; object-fit: contain; }
+.wiggle { animation: wiggle 0.5s steps(4) 2; }
+@keyframes wiggle {
+  0%,100% { transform: rotate(0deg); }
+  25% { transform: rotate(-16deg); }
+  75% { transform: rotate(16deg); }
+}
+
+/* Shop & Admin */
+.shop-list { display: grid; gap: 8px; }
+.shop-row {
+  background: var(--paper); border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink); padding: 9px 10px;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.shop-row.real { background: #fff5f5; }
+.price-btn {
+  min-height: 44px; padding: 5px 12px;
+  background: var(--yellow); color: var(--ink);
+  border: 2.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  font-family: "Galmuri11", monospace; font-size: 13.5px; font-weight: 700;
+  cursor: pointer; white-space: nowrap; flex-shrink: 0;
+}
+.price-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+.kpi-sq { background: var(--paper); border: 2.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); padding: 10px; text-align: center; }
+.kpi-sq b { font-size: 20px; display: block; color: var(--blue); }
+.kpi-sq span { font-size: 12px; color: var(--muted); }
+.req-row {
+  background: #fff; border: 2px solid var(--ink); padding: 9px;
+  margin-top: 7px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px;
+}
+.badge { font-size: 12px; font-weight: 700; border: 1.5px solid var(--ink); padding: 2px 7px; }
+.b-wait { background: #fef08a; } .b-ok { background: #bbf7d0; } .b-hold { background: #fecaca; }
+
+input[type="text"], input[type="password"], select {
+  width: 100%; min-height: 46px; background: #fff; color: var(--ink);
+  border: 2.5px solid var(--ink); padding: 7px 11px;
+  font-family: "Galmuri11", "Pretendard", monospace; font-size: 15px;
+}
+.field-grid { display: grid; gap: 7px; }
+#doodleCanvas {
+  width: 100%; height: 160px; background: #fff;
+  border: 3px solid var(--ink); touch-action: none; display: block;
+}
+.color-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 7px 0; }
+.swatch { width: 28px; height: 28px; border: 2.5px solid var(--ink); cursor: pointer; }
+.swatch.active { outline: 3px solid var(--yellow); }
+.doodle-preview { width: 100%; max-height: 160px; object-fit: contain; border: 2.5px solid var(--ink); background: #fff; margin-top: 6px; }
+.chip-row { display: flex; gap: 5px; flex-wrap: wrap; }
+.chip { font-size: 11px; background: #fff3bf; border: 2px solid var(--ink); padding: 2px 7px; }
+
+.hub-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+.hub-stat {
+  background: var(--paper-2); border: 2px solid var(--ink); padding: 8px 10px;
+  display: flex; justify-content: space-between; align-items: center; font-size: 13.5px;
+}
+
+/* Bottom Retro Handheld Tabs */
+.nav {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  background: var(--ink); border-top: 3px solid var(--ink);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); z-index: 40;
+}
+.nav-inner { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.nav-btn {
+  min-height: 50px; background: var(--paper); color: var(--ink);
+  border: 2px solid var(--ink);
+  font-family: "Galmuri11", monospace; font-size: 13.5px; font-weight: 700;
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.nav-btn.active { background: var(--yellow); color: var(--ink); border-color: #fff; }
+.nav-sub { font-family: "Press Start 2P", monospace; font-size: 8px; opacity: 0.75; }
+
+/* Pokedex Detail Modal (8-bit DMG) */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(15, 56, 15, 0.72);
+  display: none; align-items: center; justify-content: center;
+  padding: 16px; z-index: 90;
+}
+.modal-backdrop.open { display: flex; }
+.modal-card {
+  width: 100%; max-width: 420px;
+  background: #9bbc0f; color: #0f380f;
+  border: 4px solid #0f380f; box-shadow: 6px 6px 0 #0f380f;
+  padding: 14px;
+}
+.dex-top {
+  display: flex; align-items: center; gap: 12px;
+  border-bottom: 3px dashed #0f380f; padding-bottom: 10px; margin-bottom: 10px;
+}
+.dex-spr {
+  width: 112px; height: 112px; background: #8bac0f; border: 3px solid #0f380f;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.dex-spr img { width: 102px; height: 102px; object-fit: contain; }
+.dex-stats {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+  margin: 8px 0 10px; font-size: 13px;
+}
+.dex-stat-cell {
+  background: #8bac0f; border: 2px solid #0f380f; padding: 6px 8px;
+}
+.dex-desc {
+  background: #8bac0f; border: 2px solid #0f380f; padding: 9px;
+  font-size: 14px; line-height: 1.5; margin-bottom: 10px;
+}
+
+.toast {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: var(--yellow); border: 3px solid var(--yellow);
+  padding: 8px 13px; font-size: 12px; font-weight: 700;
+  z-index: 99; display: none; max-width: 92vw; text-align: center;
+}
+.toast.show { display: block; }
+
+/* ===== Fold8 / Responsive One-Screen Battle Layout ===== */
+body.in-battle .proto-strip { display: none !important; }
+body.in-battle .app { padding-top: 6px; padding-bottom: 66px; }
+body.in-battle .top-bar { padding: 6px 10px; margin-bottom: 6px; }
+body.in-battle .title { font-size: 16px; }
+body.in-battle .stat-sq { padding: 3px 6px; }
+
+@media (max-width: 619px) {
+  body.in-battle .battle-field { height: clamp(196px, 32dvh, 258px) !important; padding: 6px; }
+  body.in-battle .enemy-sprite-box { width: clamp(114px, 21dvh, 148px); height: clamp(114px, 21dvh, 148px); top: 4px; right: 6px; }
+  body.in-battle .player-sprite-box { width: clamp(118px, 22dvh, 152px); height: clamp(118px, 22dvh, 152px); bottom: 6px; left: 6px; }
+  body.in-battle .enemy-sprite-box img,
+  body.in-battle .player-sprite-box img { width: 100%; height: 100%; }
+  body.in-battle .plat-enemy { top: calc(clamp(114px, 21dvh, 148px) - 24px); right: 4px; width: clamp(116px, 22dvh, 152px); height: 28px; }
+  body.in-battle .plat-player { bottom: 2px; left: 2px; width: clamp(122px, 23dvh, 160px); height: 30px; }
+  body.in-battle .hud-enemy { left: 6px; top: 6px; width: 54%; padding: 5px 7px; }
+  body.in-battle .hud-player { right: 6px; bottom: 6px; width: 54%; padding: 5px 7px; }
+  body.in-battle .m-row { font-size: 13px; margin-bottom: 2px; }
+  body.in-battle .hp-num { font-size: 11px; margin-top: 2px; }
+  body.in-battle .battle-meta { padding: 4px 8px; font-size: 12px; }
+  body.in-battle .screen-frame { margin-bottom: 6px; }
+  body.in-battle .rpg-dlg { padding: 8px 9px; }
+  body.in-battle .q-head { margin-bottom: 4px; font-size: 12px; }
+  body.in-battle .q-title { font-size: 16px; line-height: 1.3; margin: 2px 0 3px; }
+  body.in-battle .q-sub { font-size: 12.5px; margin-bottom: 6px; }
+  body.in-battle .cmd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px; }
+  body.in-battle .cmd-btn { min-height: 44px; padding: 6px 8px; font-size: 13.5px; line-height: 1.25; }
+  body.in-battle .fb-strip { margin-top: 6px; padding: 6px 8px; font-size: 12.5px; }
+  body.in-battle #btnNextQ { min-height: 42px; margin-top: 6px !important; }
+  body.in-battle #btnHint, body.in-battle #btnRun { min-height: 36px; font-size: 12px; }
+}
+
+@media (min-width: 620px) {
+  body.in-battle .app { max-width: 980px; }
+  #battleArena.is-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 12px;
+    align-items: start;
+  }
+  #battleArena.is-grid .screen-frame { margin-bottom: 0; }
+  #battleArena.is-grid .battle-field { height: clamp(270px, 52dvh, 340px); }
+  #battleArena.is-grid .rpg-dlg {
+    display: flex; flex-direction: column; justify-content: space-between;
+    min-height: clamp(270px, 52dvh, 340px);
+  }
+  #battleArena.is-grid .cmd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ===== Ultra-compact Top Bar + Zero-Shift Floating Feedback ===== */
+.top-bar {
+  padding: 5px 8px !important;
+  margin-bottom: 6px !important;
+  gap: 8px !important;
+}
+.top-left { flex: 1; min-width: 0; }
+.title-row { gap: 5px !important; margin-bottom: 2px !important; }
+.pokeball-dot { width: 12px !important; height: 12px !important; }
+.title { font-size: 14px !important; text-shadow: none !important; }
+.lv-chip { font-size: 9px !important; padding: 2px 5px !important; }
+.exp-row { font-size: 10px !important; gap: 4px !important; }
+.exp-bg { height: 7px !important; }
+.top-stats { gap: 4px !important; }
+.stat-sq { padding: 2px 6px !important; min-width: 40px !important; }
+.stat-sq b { font-size: 12px !important; line-height: 1.1 !important; }
+.stat-sq span { font-size: 9px !important; }
+
+/* Zero-shift floating feedback popup (never pushes buttons!) */
+.fb-strip {
+  position: fixed !important;
+  top: 40% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 85 !important;
+  width: min(86vw, 360px) !important;
+  margin: 0 !important;
+  padding: 12px 14px !important;
+  text-align: center !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  background: #0f380f !important;
+  color: #9bbc0f !important;
+  border: 4px solid #9bbc0f !important;
+  box-shadow: 0 0 0 3px #0f380f, 6px 6px 0 rgba(15, 56, 15, 0.55) !important;
+  pointer-events: none !important;
+  display: none;
+}
+.fb-strip.show { display: block !important; animation: fbPop 0.18s steps(3); }
+@keyframes fbPop {
+  from { opacity: 0; transform: translate(-50%, -42%) scale(0.92); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.top-bar.top-grid-1row {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) auto auto !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px 7px !important;
+  margin-bottom: 6px !important;
+}
+.tg-lv { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.tg-exp { min-width: 0; }
+.tg-exp .exp-row { display: grid; grid-template-columns: auto minmax(32px, 1fr) auto; align-items: center; gap: 4px; font-size: 10px; }
+.tg-exp .exp-bg { height: 8px; width: 100%; min-width: 0; }
+.top-grid-1row .stat-sq { display: flex; align-items: baseline; gap: 3px; padding: 3px 6px !important; min-width: 0 !important; white-space: nowrap; }
+.top-grid-1row .stat-sq b { font-size: 12px !important; }
+.top-grid-1row .stat-sq span { font-size: 9px !important; }
+
+/* High-contrast EXP bar inside dark top bar (DMG-01 4-shade) */
+.top-grid-1row .exp-bg {
+  background: #306230 !important;
+  border: 2px solid #9bbc0f !important;
+  height: 10px !important;
+}
+.top-grid-1row .exp-fill {
+  background: #9bbc0f !important;
+  height: 100% !important;
+}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<div class="app">
+  <!-- Header -->
+  <header class="top-bar top-grid-1row">
+    <div class="tg-cell tg-lv"><span class="pokeball-dot"></span><span class="lv-chip" id="hudLv">LV.1</span></div>
+    <div class="tg-cell tg-exp">
+      <div class="exp-row"><span>EXP</span><div class="exp-bg"><div class="exp-fill" id="hudXpFill" style="width:20%"></div></div><span id="hudXpTxt">20/100</span></div>
+    </div>
+    <div class="tg-cell stat-sq"><b id="hudCoins">150</b><span>코인</span></div>
+    <div class="tg-cell stat-sq"><b id="hudCaught">2</b><span>보유</span></div>
+  </header>
+
+  <div class="proto-strip">
+    초등 5~6학년 영어 <strong>120문제!</strong> · <strong>약함 5문제 / 비슷함 8~10문제 / 강함 15~18문제</strong> · 관리: <strong>1234</strong>
+  </div>
+
+  <!-- TAB 1: BATTLE -->
+  <section class="panel active" id="tab-battle">
+    <div id="battleHub">
+      <div class="px-box">
+        <div class="sec-head">
+          <span>▶ 야생 풀숲 출현 구역</span>
+          <span class="diff-badge d1" id="diffBadge">초급 (LV.1~3)</span>
+        </div>
+        <p class="sub">
+          정답을 맞히면 <strong>상대 HP -1</strong>, 틀리면 <strong>내 HP -1</strong> (5번 틀리면 포획 실패)!<br />
+          포켓몬 레벨에 따라 <strong>5문제 / 8~10문제 / 15~18문제</strong>로 HP가 달라져요!
+        </p>
+        <div class="hub-grid">
+          <div class="hub-stat"><span>연속 출석</span><b id="hubStreak">1일</b></div>
+          <div class="hub-stat"><span>파티 수</span><b id="hubParty">2 / 6</b></div>
+          <div class="hub-stat"><span>힌트권</span><b id="hubHints">2개</b></div>
+          <div class="hub-stat"><span>특수볼</span><b id="hubBalls">슈퍼1·마스터0</b></div>
+        </div>
+        <div style="margin:8px 0 6px;font-size:13px;font-weight:700;">출현 풀숲 고르기</div>
+        <div class="cmd-grid" style="margin-bottom:10px;">
+          <button type="button" class="cmd-btn tier-btn ok" data-tier="auto">▶ 랜덤 출현</button>
+          <button type="button" class="cmd-btn tier-btn" data-tier="easy">약함 (5문제)</button>
+          <button type="button" class="cmd-btn tier-btn" data-tier="mid">비슷함 (8~10)</button>
+          <button type="button" class="cmd-btn tier-btn" data-tier="hard">강함 (15~18)</button>
+        </div>
+        <button class="btn btn-red" id="btnFindWild">야생 포켓몬 배틀 시작!</button>
+      </div>
+
+      <div class="px-box">
+        <div class="sec-head">▶ 규칙 요약</div>
+        <p class="sub" style="margin:0;">
+          • <strong>약한 포켓몬(내 LV-3 이하)</strong>: 5문제 · 쉬움 위주<br />
+          • <strong>비슷한 포켓몬(±2)</strong>: 8~10문제 · 5~6학년 핵심 위주<br />
+          • <strong>강한 포켓몬(내 LV+3 이상)</strong>: 15~18문제 · 6학년 심화 + 보상 ↑<br />
+          • 같은 포켓몬 <strong>3마리</strong> 모으면 진화! 남는 포켓몬은 센터 보관!
+        </p>
+      </div>
+    </div>
+
+    <!-- Active Battle -->
+    <div id="battleArena" style="display:none;">
+      <div class="screen-frame">
+        <div class="battle-field">
+          <!-- Enemy Status -->
+          <div class="hud-enemy">
+            <div class="m-row"><span id="enName">파이리</span><span class="m-lv" id="enLv">Lv1</span></div>
+            <div class="hp-track">
+              <span class="hp-lbl">HP</span>
+              <div class="hp-outer"><div class="hp-inner" id="enHpFill" style="width:100%;"></div></div>
+            </div>
+            <div class="hp-num" id="enHpTxt">10 / 10</div>
+          </div>
+          <div class="plat-enemy"></div>
+          <div class="enemy-sprite-box" id="enSpriteBox">
+            <img id="enImg" class="sprite-px" src="" alt="야생 포켓몬" />
+          </div>
+
+          <!-- Player Status -->
+          <div class="plat-player"></div>
+          <div class="player-sprite-box" id="plSpriteBox">
+            <img id="plImg" class="sprite-px" src="" alt="내 포켓몬" />
+          </div>
+          <div class="hud-player">
+            <div class="m-row"><span id="plName">피카츄</span><span class="m-lv" id="plLv">Lv1</span></div>
+            <div class="hp-track">
+              <span class="hp-lbl">HP</span>
+              <div class="hp-outer"><div class="hp-inner" id="plHpFill" style="width:100%;"></div></div>
+            </div>
+            <div class="hp-num" id="plHpTxt">5 / 5</div>
+          </div>
+
+          <div id="fxLayer"></div>
+        </div>
+        <div class="battle-meta">
+          <span id="catchRateStrip">포획 확률 90%</span>
+          <span id="comboStrip">COMBO 0</span>
+        </div>
+      </div>
+
+      <div class="rpg-dlg">
+        <div class="q-head">
+          <span id="qStep">공격 1 / 10</span>
+          <span class="diff-badge d1" id="qDiff">초급</span>
+        </div>
+        <div class="q-title" id="qText">문제 로딩 중...</div>
+        <div class="q-sub" id="qSub"></div>
+        <div class="cmd-grid" id="qOpts"></div>
+        <div class="fb-strip" id="qFb"></div>
+        <div class="foot-row">
+          <button class="btn btn-yellow btn-sm" id="btnHint">힌트 (<span id="btnHintN">2</span>)</button>
+          <button class="btn btn-white btn-sm" id="btnRun">도망</button>
+          <button class="btn btn-blue btn-sm" id="btnNextQ" style="display:none;">다음 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Capture / Defeat Result -->
+    <div id="captureScreen" style="display:none;">
+      <div class="px-box result-center">
+        <span class="lv-chip" id="capBadge">포획 찬스!</span>
+        <h2 style="font-size:17px;margin:10px 0 4px;" id="capTitle">상대가 쓰러졌다!</h2>
+        <p class="sub" id="capSub"></p>
+        <div class="res-sprite" id="capVisual"></div>
+        <div id="capResult" style="font-size:13px;font-weight:700;margin:8px 0;line-height:1.45;"></div>
+        <div id="capActions" style="display:grid;gap:7px;">
+          <button class="btn btn-red" id="btnThrowNormal">몬스터볼 던지기</button>
+          <button class="btn btn-blue" id="btnThrowSuper">슈퍼볼 던지기 (+25%)</button>
+          <button class="btn btn-yellow" id="btnThrowMaster">마스터볼 던지기 (100% 확정)</button>
+        </div>
+        <button class="btn btn-green" id="btnAfterCap" style="display:none;margin-top:8px;">풀숲으로 돌아가기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PARTY / CENTER / DEX -->
+  <section class="panel" id="tab-dex">
+    <div class="subtabs">
+      <button class="subtab active" data-sub="party">파티 (<span id="cntParty">0</span>/6)</button>
+      <button class="subtab" data-sub="center">센터 (<span id="cntCenter">0</span>)</button>
+      <button class="subtab" data-sub="dex">도감 (<span id="cntDex">0</span>/15)</button>
+    </div>
+
+    <div id="evoBanner" class="evo-box" style="display:none;">
+      <div style="font-size:12px;">
+        <strong>★ 진화 가능!</strong>
+        <div id="evoBannerTxt"></div>
+      </div>
+      <button class="btn btn-yellow btn-sm" id="btnDoEvo">진화!</button>
+    </div>
+
+    <div id="sub-party">
+      <p class="sub">맨 앞 포켓몬이 배틀 파트너로 나가요! (최대 6마리)</p>
+      <div class="mon-grid" id="partyGrid"></div>
+    </div>
+    <div id="sub-center" style="display:none;">
+      <p class="sub">포켓몬센터 보관함! 같은 포켓몬 3마리는 파티+센터 합산해 진화돼요.</p>
+      <div class="mon-grid" id="centerGrid"></div>
+    </div>
+    <div id="sub-dex" style="display:none;">
+      <p class="sub">5계열 × 3단계 진화 = 총 15마리! 전부 모아 보자.</p>
+      <div class="mon-grid" id="dexGrid"></div>
+    </div>
+
+    <!-- Doodle Bonus Board (1/day enforced) -->
+    <div class="px-box" style="margin-top:14px;">
+      <div class="sec-head">
+        <span>▶ 오늘의 그림 보드</span>
+        <span class="diff-badge d1" id="doodleBadge">하루 1회 +10 코인</span>
+      </div>
+      <p class="sub">좋아하는 포켓몬을 그려 저장하면 이모부 화면에 보이고, 하루 첫 저장에 +10 코인!</p>
+      <canvas id="doodleCanvas" width="640" height="280"></canvas>
+      <div class="color-row" id="colorRow">
+        <button class="swatch active" data-c="#1f242d" style="background:#1f242d;"></button>
+        <button class="swatch" data-c="#dc2626" style="background:#dc2626;"></button>
+        <button class="swatch" data-c="#2a75bb" style="background:#2a75bb;"></button>
+        <button class="swatch" data-c="#ffcb05" style="background:#ffcb05;"></button>
+        <button class="swatch" data-c="#38c149" style="background:#38c149;"></button>
+        <button class="swatch" data-c="#f472b6" style="background:#f472b6;"></button>
+        <button class="btn btn-white btn-sm" id="btnClearCanvas" style="margin-left:auto;">지우기</button>
+      </div>
+      <button class="btn btn-blue" id="btnSaveDoodle">그림 저장하고 +10 코인 받기</button>
+    </div>
+  </section>
+
+  <!-- TAB 3: FRIENDLY SHOP -->
+  <section class="panel" id="tab-shop">
+    <div class="sec-head">
+      <span>▶ 프렌들리숍</span>
+      <span class="lv-chip" id="shopCoins">150 코인</span>
+    </div>
+    <div class="shop-list" id="gameShop"></div>
+
+    <div class="sec-head" style="margin-top:14px;">
+      <span>▶ 이모부 현실 보상 교환</span>
+      <span style="font-size:10px;color:var(--muted);">요청 → 승인</span>
+    </div>
+    <div class="shop-list" id="realShop"></div>
+
+    <div class="px-box" style="margin-top:12px;">
+      <div class="sec-head">▶ 내 보상 요청 내역</div>
+      <div id="myReqList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: ADMIN (이모부관리) -->
+  <section class="panel" id="tab-admin">
+    <div id="adminLock" class="px-box" style="text-align:center;">
+      <h2 style="font-size:16px;margin:4px 0 8px;">이모부 관리 화면</h2>
+      <p class="sub">학습 결과·오답 단어·보상 승인·칭찬 코인 관리 (시안 비밀번호: <strong>1234</strong>)</p>
+      <div style="max-width:200px;margin:0 auto 10px;">
+        <input type="password" id="adminPin" placeholder="비밀번호 4자리" inputmode="numeric" />
+      </div>
+      <button class="btn btn-red" style="max-width:200px;" id="btnUnlock">열기</button>
+    </div>
+
+    <div id="adminBody" style="display:none;">
+      <div class="sec-head">
+        <span>▶ 학습 현황</span>
+        <button class="btn btn-white btn-sm" id="btnLockAdmin">잠그기</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-sq"><b id="adSolved">0</b><span>푼 문제</span></div>
+        <div class="kpi-sq"><b id="adAcc" style="color:var(--green);">0%</b><span>정답률</span></div>
+        <div class="kpi-sq"><b id="adCaught" style="color:var(--orange);">0</b><span>포획 수</span></div>
+      </div>
+
+      <div class="px-box" id="adSyncBox">
+        <div class="sec-head">
+          <span>▶ 구글 시트 동기화</span>
+          <button class="btn btn-white btn-sm" id="btnSyncNow">지금 동기화</button>
+        </div>
+        <div id="adSyncStatus" class="sub" style="margin:0 0 7px;">로컬 저장만 사용 중 · 구글 시트 연결 전</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px;">
+          <a id="adSheetLink" class="btn btn-white btn-sm" style="text-decoration:none;" href="https://docs.google.com/spreadsheets/d/1T6WnJjQrsV9VhJHpxBEC1U6j5f4d-7F1BRtRT-Bin-s/edit" target="_blank" rel="noopener">구글 시트 열기 ↗</a>
+        </div>
+        <div class="field-grid">
+          <input type="text" id="newApiUrl" placeholder="Apps Script 웹 앱 URL (…/exec) 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <button class="btn btn-blue" id="btnSaveApi">웹 앱 연결</button>
+        </div>
+      </div>
+
+      <div class="px-box">
+        <div class="sec-head">▶ 보상 교환 승인</div>
+        <div id="adReqList"></div>
+      </div>
+
+      <div class="px-box">
+        <div class="sec-head">▶ 칭찬 보너스 지급</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-yellow btn-sm" style="flex:1;" data-bonus="30">+30</button>
+          <button class="btn btn-blue btn-sm" style="flex:1;" data-bonus="50">+50</button>
+          <button class="btn btn-red btn-sm" style="flex:1;" data-bonus="100">+100</button>
+        </div>
+      </div>
+
+      <div class="px-box">
+        <div class="sec-head">▶ 최근 오답 단어</div>
+        <div class="chip-row" id="adWeakList"></div>
+      </div>
+
+      <div class="px-box" id="adDoodleWrap" style="display:none;">
+        <div class="sec-head">▶ 최신 그림</div>
+        <img id="adDoodleImg" class="doodle-preview" alt="최신 그림" />
+      </div>
+
+      <div class="px-box">
+        <div class="sec-head">▶ 새 문제 추가</div>
+        <div class="field-grid">
+          <select id="newDiff">
+            <option value="1">초급 (LV.1~3)</option>
+            <option value="2">중급 (LV.4~6)</option>
+            <option value="3">상급 (LV.7+)</option>
+          </select>
+          <input type="text" id="newQ" placeholder="문제 입력" />
+          <input type="text" id="newAns" placeholder="정답 입력" />
+          <input type="text" id="newHint" placeholder="힌트 입력" />
+          <button class="btn btn-blue" id="btnAddQ">문제 추가</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Pokedex Info Modal -->
+<div class="modal-backdrop" id="dexModal">
+  <div class="modal-card">
+    <div class="sec-head" style="border-color:#0f380f;">
+      <span id="dmNo">No.0025</span>
+      <span id="dmType" class="type-tag">전기</span>
+    </div>
+    <div class="dex-top">
+      <div class="dex-spr"><img id="dmImg" class="sprite-px" src="" alt="" /></div>
+      <div style="min-width:0;">
+        <div id="dmName" style="font-size:21px;font-weight:700;">피카츄</div>
+        <div id="dmEn" style="font-size:14px;margin-top:2px;">Pikachu</div>
+        <div id="dmCat" style="font-size:13px;margin-top:5px;">쥐포켓몬</div>
+        <div id="dmStage" style="font-size:12px;margin-top:3px;">2단계 · 보유 0마리</div>
+      </div>
+    </div>
+    <div class="dex-stats">
+      <div class="dex-stat-cell">키: <b id="dmH">0.4m</b></div>
+      <div class="dex-stat-cell">몸무게: <b id="dmW">6.0kg</b></div>
+      <div class="dex-stat-cell" style="grid-column:1/-1;">진화 정보: <b id="dmEvo">피츄 → 피카츄 → 라이츄</b></div>
+    </div>
+    <div class="dex-desc" id="dmDesc"></div>
+    <button class="btn btn-red" id="btnCloseDex">닫기</button>
+  </div>
+</div>
+
+<!-- Retro Handheld Bottom Nav -->
+<nav class="nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-tab="battle"><span>배틀</span><span class="nav-sub">BATTLE</span></button>
+    <button class="nav-btn" data-tab="dex"><span>도감·센터</span><span class="nav-sub">CENTER</span></button>
+    <button class="nav-btn" data-tab="shop"><span>보상샵</span><span class="nav-sub">SHOP</span></button>
+    <button class="nav-btn" data-tab="admin"><span>이모부관리</span><span class="nav-sub">ADMIN</span></button>
+  </div>
+</nav>
+
+<script>
+(() => {
+  // ===== 8-bit Chiptune SFX =====
+  let actx = null;
+  function beep(f, d = 0.09, v = 0.055, type = 'square') {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!actx) actx = new AC();
+      const t = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(v, t);
+      g.gain.setValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + d + 0.01);
+    } catch (_) {}
+  }
+  const sfxSelect = () => beep(660, 0.05, 0.035);
+  const sfxHit = () => { beep(520, 0.06, 0.055); setTimeout(() => beep(780, 0.09, 0.055), 55); };
+  const sfxHurt = () => { beep(220, 0.09, 0.06, 'sawtooth'); setTimeout(() => beep(150, 0.14, 0.06, 'sawtooth'), 80); };
+  const sfxCatch = () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.13, 0.055), i * 85));
+  const sfxFail = () => [330, 294, 262, 196].forEach((f, i) => setTimeout(() => beep(f, 0.15, 0.05, 'triangle'), i * 110));
+  const sfxEvo = () => [392, 523, 392, 523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.13, 0.06), i * 80));
+
+  // ===== Storage =====
+  const load = (k, def) => {
+    try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (_) { return def; }
+  };
+
+  // ===== Cloud Sync (선택) — Google Sheets(Apps Script 웹 앱) 양방향 동기화 =====
+  // 연결: 주소 끝에 ?api=<WEB_APP_URL> 을 한 번 붙여 열면 localStorage.pk8_api_url 에 저장되어 이후 자동 동기화.
+  // 이모부관리 탭에서 웹 앱 URL을 직접 붙여넣어도 된다. URL이 없으면 기존과 동일하게 로컬 저장만 사용한다.
+  const SYNC = (() => {
+    const QS = new URLSearchParams(location.search);
+    const lsGet = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+    const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+    const API_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/i;
+    let api = '';
+    const qApi = (QS.get('api') || '').trim();
+    if (qApi) { api = qApi; lsSet('pk8_api_url', qApi); }
+    else api = (lsGet('pk8_api_url') || '').trim();
+
+    const STATE_KEYS = ['pk8_profile', 'pk8_inv', 'pk8_dex', 'pk8_weak', 'pk8_doodle_day', 'pk8_doodle'];
+    let stateTs = load('pk8_state_ts', {}) || {};
+    let queue = load('pk8_queue', []) || [];
+    let cloudTs = {};
+    let lastSync = 0;
+    let syncState = 'idle'; // idle | syncing | ok | error
+    let pushTimer = null, retryTimer = null, busy = false, cbSeq = 0;
+    const pad = n => String(n).padStart(2, '0');
+    const fmtDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const fmtTime = d => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    const persistMeta = () => { lsSet('pk8_state_ts', JSON.stringify(stateTs)); lsSet('pk8_queue', JSON.stringify(queue)); };
+
+    // GET 읽기: JSONP(script 태그) — CORS 없이 어디서나 동작
+    function jsonp(action, params) {
+      return new Promise((resolve, reject) => {
+        if (!api || !API_RE.test(api)) { reject(new Error('no_api')); return; }
+        let url;
+        try { url = new URL(api); } catch (_) { reject(new Error('bad_api')); return; }
+        const cb = '__pk8cb_' + (++cbSeq) + '_' + Date.now();
+        url.searchParams.set('action', action);
+        url.searchParams.set('callback', cb);
+        Object.keys(params || {}).forEach(k => url.searchParams.set(k, params[k]));
+        const s = document.createElement('script');
+        let done = false;
+        const finish = (fn, v) => { if (done) return; done = true; clearTimeout(t); try { delete window[cb]; } catch (_) { window[cb] = undefined; } try { s.remove(); } catch (_) {} fn(v); };
+        const t = setTimeout(() => finish(reject, new Error('timeout')), 15000);
+        window[cb] = data => finish(resolve, data);
+        s.onerror = () => finish(reject, new Error('network'));
+        s.src = url.toString();
+        document.head.appendChild(s);
+      });
+    }
+
+    // POST 쓰기: text/plain(프리플라이트 없음). 응답을 못 읽으면 no-cors로 한 번 더 보냄(서버 쪽 중복 방지 처리됨).
+    async function post(action, payload) {
+      if (!api || !API_RE.test(api)) return false;
+      const body = JSON.stringify(Object.assign({ action }, payload || {}));
+      try {
+        const res = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
+        const txt = await res.text();
+        try { const j = JSON.parse(txt); return !!(j && j.ok !== false); } catch (_) { return !!res.ok; }
+      } catch (_) {
+        try {
+          await fetch(api, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
+          return true;
+        } catch (_) { return false; }
+      }
+    }
+
+    function setState(s) { syncState = s; renderStatus(); }
+
+    function renderStatus() {
+      const el = document.getElementById('adSyncStatus');
+      if (!el) return;
+      if (!api) { el.textContent = '로컬 저장만 사용 중 · 구글 시트 연결 전 (웹 앱 URL을 붙여넣으면 자동 동기화)'; return; }
+      const when = lastSync ? `${fmtDate(new Date(lastSync))} ${fmtTime(new Date(lastSync))}` : '아직 없음';
+      if (syncState === 'syncing') el.textContent = `구글 시트와 동기화 중… (마지막 ${when})`;
+      else if (syncState === 'error') el.textContent = `구글 시트 연결 문제 · 로컬에 저장 중, 자동 재시도 (마지막 ${when})`;
+      else el.textContent = `구글 시트 연결됨 · 마지막 동기화 ${when}${queue.length ? ` · 전송 대기 ${queue.length}건` : ''}`;
+    }
+
+    function enqueue(action, payload, uid) {
+      const id = uid || (action + ':' + Date.now() + ':' + Math.random().toString(36).slice(2, 7));
+      if (queue.some(q => q.id === id)) return;
+      queue.push({ id, action, payload, at: Date.now() });
+      persistMeta();
+      renderStatus();
+      if (api) scheduleFlush(350);
+    }
+
+    function scheduleFlush(ms) {
+      if (!api) return;
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(flushQueue, ms || 700);
+    }
+
+    async function flushQueue() {
+      if (!api || busy) return;
+      busy = true;
+      let failed = false;
+      try {
+        while (queue.length) {
+          const item = queue[0];
+          const ok = await post(item.action, item.payload);
+          if (!ok) { failed = true; break; }
+          queue.shift(); persistMeta();
+        }
+        if (!failed) {
+          await pushDirty();
+          lastSync = Date.now(); lsSet('pk8_last_sync', String(lastSync));
+        }
+      } finally {
+        busy = false;
+        setState(failed ? 'error' : 'ok');
+        if (failed) { clearTimeout(retryTimer); retryTimer = setTimeout(flushQueue, 15000); }
+        else if (queue.length) scheduleFlush(50);
+      }
+    }
+
+    async function pushDirty() {
+      const items = [];
+      STATE_KEYS.forEach(k => {
+        const ts = stateTs[k] || 0;
+        if (ts > (cloudTs[k] || 0)) {
+          const raw = lsGet(k);
+          if (raw == null) return;
+          let value; try { value = JSON.parse(raw); } catch (_) { value = raw; }
+          if (k === 'pk8_doodle' && value && typeof value === 'object' && value.img && value.img.length > 45000) {
+            value = { at: value.at || '', img: '' }; // 시트 셀 글자 수 한도(50,000자) 보호
+          }
+          items.push({ key: k, value, ts });
+        }
+      });
+      if (!items.length) return true;
+      const ok = await post('setState', { items });
+      if (ok) items.forEach(it => { cloudTs[it.key] = it.ts; });
+      return ok;
+    }
+
+    // 클라우드 값을 메모리 변수에 반영(상태 키별 최신 시각 우선)
+    function applyState(k, v) {
+      if (k === 'pk8_profile') { if (v && typeof v === 'object') profile = Object.assign({}, profile, v); }
+      else if (k === 'pk8_inv') { if (Array.isArray(v)) inventory = v; }
+      else if (k === 'pk8_dex') { if (Array.isArray(v)) dexSeen = v; }
+      else if (k === 'pk8_weak') { if (Array.isArray(v)) weakWords = v; }
+    }
+
+    function refreshUi() {
+      try { renderHud(); } catch (_) {}
+      try { updateDoodleUi(); } catch (_) {}
+      try { renderDexArea(); } catch (_) {}
+      try { if (document.getElementById('tab-shop').classList.contains('active')) renderShop(); } catch (_) {}
+      try { if (unlocked) renderAdmin(); } catch (_) {}
+    }
+
+    async function pull() {
+      const data = await jsonp('load', {});
+      if (!data || data.ok === false) throw new Error('bad_response');
+      const state = data.state || {};
+      let changed = false, needPush = false;
+      stateTs = stateTs || {};
+      STATE_KEYS.forEach(k => {
+        const c = state[k];
+        const localRaw = lsGet(k);
+        const localTs = stateTs[k] || 0;
+        const cloudT = c ? (Number(c.ts) || 0) : 0;
+        if (c && cloudT > localTs) {
+          const v = c.value;
+          if (k === 'pk8_doodle' && (!v || !v.img)) { cloudTs[k] = cloudT; return; } // 빈 그림은 로컬 그림을 덮지 않음
+          lsSet(k, JSON.stringify(v));
+          applyState(k, v);
+          stateTs[k] = cloudT; cloudTs[k] = cloudT; changed = true;
+        } else if (localRaw != null && localTs >= cloudT && (localTs > cloudT || !c)) {
+          if (!stateTs[k]) stateTs[k] = Date.now();
+          cloudTs[k] = cloudT; needPush = true;
+        } else {
+          cloudTs[k] = cloudT;
+        }
+      });
+
+      // 보상요청: 시트 '보상요청' 탭이 기준(관리자가 시트에서 상태를 고쳐도 앱에 반영). 전송 대기 중인 수정은 로컬 우선.
+      const upd = {};
+      queue.forEach(it => { if (it.action === 'updateRequest' && it.payload) upd[String(it.payload.id)] = it.payload.status; });
+      const cloudReqs = (data.requests || []).map(r => ({
+        id: String(r.id), at: r.at || '', name: r.name || '', price: Number(r.price) || 0,
+        status: upd[String(r.id)] || r.status || 'wait', memo: r.memo || ''
+      }));
+      const cloudIds = new Set(cloudReqs.map(r => r.id));
+      const localOnly = requests.filter(r => !cloudIds.has(String(r.id)));
+      const merged = cloudReqs.concat(localOnly);
+      if (JSON.stringify(merged) !== JSON.stringify(requests)) { requests = merged; save('pk8_reqs', requests); changed = true; }
+      localOnly.forEach(r => enqueue('addRequest', { id: r.id, at: r.at, name: r.name, price: r.price, status: r.status, memo: r.memo || '' }));
+
+      // 추가문제: 시트 '추가문제' 탭 + 로컬에만 있는 문제
+      const qKey = x => `${x.d}|${x.q}|${x.ans}`;
+      const cloudQs = (data.questions || []).filter(q => q && q.q && q.ans).map(q => ({
+        d: Number(q.d) || 1, cat: q.cat || '추가', q: q.q, sub: q.sub || '', ans: q.ans,
+        opts: (q.opts || []).slice(0, 4), hint: q.hint || ''
+      }));
+      const cloudQKeys = new Set(cloudQs.map(qKey));
+      const localOnlyQs = customQs.filter(q => !cloudQKeys.has(qKey(q)));
+      const mergedQs = cloudQs.concat(localOnlyQs);
+      if (JSON.stringify(mergedQs) !== JSON.stringify(customQs)) { customQs = mergedQs; save('pk8_custom_q', customQs); }
+      localOnlyQs.forEach(q => enqueue('addQuestion', { d: q.d, cat: q.cat || '추가', q: q.q, sub: q.sub || '', ans: q.ans, opts: q.opts || [], hint: q.hint || '' }));
+
+      persistMeta();
+      if (changed) refreshUi();
+      if (needPush) await pushDirty();
+      lastSync = Date.now(); lsSet('pk8_last_sync', String(lastSync));
+      setState('ok');
+      return data;
+    }
+
+    async function syncNow() {
+      if (!api) { toast('먼저 Apps Script 웹 앱 URL을 붙여넣어 연결해 주세요'); renderStatus(); return; }
+      setState('syncing');
+      try {
+        await flushQueue();
+        await pull();
+        await flushQueue();
+        refreshUi();
+        toast('구글 시트와 동기화 완료!');
+      } catch (_) {
+        setState('error');
+        toast('동기화 실패 - 로컬 저장소는 그대로예요');
+      }
+    }
+
+    function setApiUrl(url) {
+      const u = String(url || '').trim();
+      if (!API_RE.test(u)) { toast('Apps Script 웹 앱 URL(…/exec)을 붙여넣어 주세요'); return false; }
+      api = u; lsSet('pk8_api_url', u); cloudTs = {};
+      try { history.replaceState(null, '', location.pathname); } catch (_) {}
+      toast('웹 앱 연결 완료!');
+      syncNow();
+      return true;
+    }
+
+    function onLocalSave(k) {
+      if (!STATE_KEYS.includes(k)) return;
+      stateTs[k] = Date.now();
+      persistMeta();
+      if (api) scheduleFlush(900);
+    }
+
+    // ---- 호출용 기록 함수 ----
+    function log(kind, content, result, coin) {
+      const d = new Date();
+      enqueue('addLog', {
+        date: fmtDate(d), time: fmtTime(d), kind: String(kind || ''),
+        content: String(content || '').slice(0, 900), result: String(result || ''),
+        coin: Number(coin) || 0, level: profile.lv
+      });
+    }
+    function addRequest(r) { enqueue('addRequest', { id: r.id, at: r.at, name: r.name, price: r.price, status: r.status || 'wait', memo: r.memo || '' }); }
+    function updateRequest(id, status, memo) { const p = { id: id, status: status }; if (memo !== undefined) p.memo = memo; enqueue('updateRequest', p); }
+    function addQuestion(q) { enqueue('addQuestion', { d: q.d, cat: q.cat || '추가', q: q.q, sub: q.sub || '', ans: q.ans, opts: q.opts || [], hint: q.hint || '' }); }
+
+    function bindUi() {
+      const btn = document.getElementById('btnSyncNow');
+      if (btn) btn.addEventListener('click', () => { sfxSelect(); syncNow(); });
+      const sb = document.getElementById('btnSaveApi');
+      if (sb) sb.addEventListener('click', () => {
+        const inp = document.getElementById('newApiUrl');
+        if (setApiUrl(inp.value)) inp.value = '';
+      });
+    }
+
+    async function start() {
+      lastSync = Number(lsGet('pk8_last_sync') || 0) || 0;
+      queue = load('pk8_queue', []) || [];
+      stateTs = load('pk8_state_ts', {}) || {};
+      bindUi();
+      renderStatus();
+      if (!api) return;
+      setState('syncing');
+      try {
+        if (queue.length) await flushQueue();
+        await pull();
+        if (queue.length) await flushQueue();
+      } catch (_) {
+        setState('error');
+        if (queue.length) scheduleFlush(5000);
+      }
+      renderStatus();
+    }
+
+    return { start, syncNow, onLocalSave, log, addRequest, updateRequest, addQuestion, renderStatus, setApiUrl, refreshUi };
+  })();
+
+  const save = (k, v) => {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
+    SYNC.onLocalSave(k);
+  };
+
+  let profile = load('pk8_profile', {
+    lv: 1, xp: 20, coins: 150, streak: 1,
+    hints: 2, superBalls: 1, masterBalls: 0,
+    solved: 0, correct: 0, lastDay: ''
+  });
+  let inventory = load('pk8_inv', [
+    { uid: 'p1', id: 25, loc: 'party', lv: 1 }, // 피카츄 partner
+    { uid: 'p2', id: 4, loc: 'party', lv: 1 }   // 파이리
+  ]);
+  let dexSeen = load('pk8_dex', [25, 4]);
+  let weakWords = load('pk8_weak', []);
+  let requests = load('pk8_reqs', []);
+  let customQs = load('pk8_custom_q', []);
+
+  // ===== Real Classic 15 Pokemon (5 Lines x 3 Stages + Official Pokedex Data) =====
+  const MONS = [
+    { id:1, no:'No.0001', en:'Bulbasaur', name:'이상해씨', cat:'씨앗포켓몬', h:'0.7m', w:'6.9kg', type:'grass', tLabel:'풀', stage:1, next:2, evo:'이상해씨 → 이상해풀 → 이상해꽃', desc:'태어날 때부터 등에 이상한 씨앗이 심어져 있다. 몸과 함께 씨앗도 자란다.' },
+    { id:2, no:'No.0002', en:'Ivysaur', name:'이상해풀', cat:'씨앗포켓몬', h:'1.0m', w:'13.0kg', type:'grass', tLabel:'풀', stage:2, next:3, evo:'이상해씨 → 이상해풀 → 이상해꽃', desc:'등의 봉오리가 부풀어 오르며 달콤한 향기가 나기 시작하면 꽃이 필 징조다.' },
+    { id:3, no:'No.0003', en:'Venusaur', name:'이상해꽃', cat:'씨앗포켓몬', h:'2.0m', w:'100.0kg', type:'grass', tLabel:'풀', stage:3, next:null, evo:'최종 진화 (이상해꽃)', desc:'햇빛을 가득 쬐어 꽃잎의 색이 선명해지면 향기가 사람의 마음을 편안하게 만든다.' },
+
+    { id:4, no:'No.0004', en:'Charmander', name:'파이리', cat:'도롱뇽포켓몬', h:'0.6m', w:'8.5kg', type:'fire', tLabel:'불꽃', stage:1, next:5, evo:'파이리 → 리자드 → 리자몽', desc:'꼬리의 불꽃은 기분을 나타낸다. 즐거울 때는 살랑살랑 흔들리고 화나면 거세게 타오른다.' },
+    { id:5, no:'No.0005', en:'Charmeleon', name:'리자드', cat:'화염포켓몬', h:'1.1m', w:'19.0kg', type:'fire', tLabel:'불꽃', stage:2, next:6, evo:'파이리 → 리자드 → 리자몽', desc:'뜨거운 불꽃을 휘두르며 싸운다. 흥분하면 꼬리의 불꽃이 푸르스름한 흰색으로 변한다.' },
+    { id:6, no:'No.0006', en:'Charizard', name:'리자몽', cat:'화염포켓몬', h:'1.7m', w:'90.5kg', type:'fire', tLabel:'불꽃', stage:3, next:null, evo:'최종 진화 (리자몽)', desc:'지상 1400m까지 날아오를 수 있다. 뜨거운 불꽃을 내뿜으며 강한 상대를 찾아다닌다.' },
+
+    { id:7, no:'No.0007', en:'Squirtle', name:'꼬부기', cat:'꼬마거북포켓몬', h:'0.5m', w:'9.0kg', type:'water', tLabel:'물', stage:1, next:8, evo:'꼬부기 → 어니부기 → 거북왕', desc:'둥근 등껍질과 홈이 물의 저항을 줄여 주어 매우 빠른 속도로 헤엄칠 수 있다.' },
+    { id:8, no:'No.0008', en:'Wartortle', name:'어니부기', cat:'거북포켓몬', h:'1.0m', w:'22.5kg', type:'water', tLabel:'물', stage:2, next:9, evo:'꼬부기 → 어니부기 → 거북왕', desc:'복슬복슬한 귀와 꼬리가 특징이다. 물속에서 균형을 잡을 때 꼬리를 능숙하게 쓴다.' },
+    { id:9, no:'No.0009', en:'Blastoise', name:'거북왕', cat:'껍질포켓몬', h:'1.6m', w:'85.5kg', type:'water', tLabel:'물', stage:3, next:null, evo:'최종 진화 (거북왕)', desc:'등껍질에 달린 로켓포에서 강력한 물대포를 쏴 두꺼운 철판도 뚫어 버린다.' },
+
+    { id:172, no:'No.0172', en:'Pichu', name:'피츄', cat:'아기쥐포켓몬', h:'0.3m', w:'2.0kg', type:'elec', tLabel:'전기', stage:1, next:25, evo:'피츄 → 피카츄 → 라이츄', desc:'전기를 모으는 것이 아직 서툴러서 깜짝 놀라거나 웃으면 바로 방전해 버린다.' },
+    { id:25, no:'No.0025', en:'Pikachu', name:'피카츄', cat:'쥐포켓몬', h:'0.4m', w:'6.0kg', type:'elec', tLabel:'전기', stage:2, next:26, evo:'피츄 → 피카츄 → 라이츄', desc:'양 볼에 전기를 저장하는 주머니가 있다. 밤에 자는 동안 전기를 모은다.' },
+    { id:26, no:'No.0026', en:'Raichu', name:'라이츄', cat:'쥐포켓몬', h:'0.8m', w:'30.0kg', type:'elec', tLabel:'전기', stage:3, next:null, evo:'최종 진화 (라이츄)', desc:'전기가 가득 차면 기분이 좋아지며 긴 꼬리를 땅에 꽂아 넘치는 전기를 흘려보낸다.' },
+
+    { id:174, no:'No.0174', en:'Igglybuff', name:'푸푸린', cat:'풍선포켓몬', h:'0.3m', w:'1.0kg', type:'fairy', tLabel:'요정', stage:1, next:39, evo:'푸푸린 → 푸린 → 푸크린', desc:'부드럽고 말랑말랑한 몸을 가졌다. 한 번 뛰기 시작하면 탱탱볼처럼 멈추기 어렵다.' },
+    { id:39, no:'No.0039', en:'Jigglypuff', name:'푸린', cat:'풍선포켓몬', h:'0.5m', w:'5.5kg', type:'fairy', tLabel:'요정', stage:2, next:40, evo:'푸푸린 → 푸린 → 푸크린', desc:'동그란 눈으로 바라보며 기분 좋은 자장가를 불러 상대를 잠재운다.' },
+    { id:40, no:'No.0040', en:'Wigglytuff', name:'푸크린', cat:'풍선포켓몬', h:'1.0m', w:'12.0kg', type:'fairy', tLabel:'요정', stage:3, next:null, evo:'최종 진화 (푸크린)', desc:'숨을 깊게 들이마시면 몸이 풍선처럼 크게 부풀어 오른다. 털이 구름처럼 부드럽다.' }
+  ];
+  const MON_MAP = Object.fromEntries(MONS.map(m => [m.id, m]));
+  const sprFront = id => `sprites/${id}_f.png`;
+  const sprBack = id => `sprites/${id}_b.png`;
+
+  // ===== Question Bank: Elementary 5-6 Grade Curriculum (120 Questions) =====
+  const BASE_QS = [
+    {
+      "d": 1,
+      "cat": "단어",
+      "q": "다음 중 '계절'을 뜻하는 영어 단어는?",
+      "sub": "There are four ____ in a year.",
+      "ans": "season",
+      "opts": [
+        "season",
+        "lesson",
+        "pencil",
+        "kitchen"
+      ],
+      "hint": "봄·여름·가을·겨울!"
+    },
+    {
+      "d": 1,
+      "cat": "단어",
+      "q": "'숙제'를 뜻하는 영어 단어는?",
+      "sub": "I finish my ____ before dinner.",
+      "ans": "homework",
+      "opts": [
+        "homework",
+        "breakfast",
+        "umbrella",
+        "museum"
+      ],
+      "hint": "집(home)에서 하는 일!"
+    },
+    {
+      "d": 1,
+      "cat": "단어",
+      "q": "'도서관'은 영어로 무엇일까요?",
+      "sub": "Let's read books at the ____.",
+      "ans": "library",
+      "opts": [
+        "library",
+        "hospital",
+        "bakery",
+        "station"
+      ],
+      "hint": "라이브러리!"
+    },
+    {
+      "d": 1,
+      "cat": "단어",
+      "q": "'일기예보/날씨' 중 '날씨'는 영어로?",
+      "sub": "How is the ____ today?",
+      "ans": "weather",
+      "opts": [
+        "weather",
+        "sweater",
+        "brother",
+        "teacher"
+      ],
+      "hint": "sunny, rainy와 관련!"
+    },
+    {
+      "d": 1,
+      "cat": "단어",
+      "q": "'우산'을 뜻하는 영어 단어는?",
+      "sub": "Take an ____. It's rainy!",
+      "ans": "umbrella",
+      "opts": [
+        "umbrella",
+        "notebook",
+        "calendar",
+        "backpack"
+      ],
+      "hint": "비 올 때 쓰는 것!"
+    },
+    {
+      "d": 1,
+      "cat": "단어",
+      "q": "'생일'은 영어로 무엇일까요?",
+      "sub": "When is your ____?",
+      "ans": "birthday",
+      "opts": [
+        "birthday",
+        "holiday",
+        "yesterday",
+        "weekday"
+      ],
+      "hint": "birth + day!"
+    },
+    {
+      "d": 1,
+      "cat": "단어",
+      "q": "'아침 식사'를 뜻하는 단어는?",
+      "sub": "I eat ____ at 7:30.",
+      "ans": "breakfast",
+      "opts": [
+        "breakfast",
+        "lunch",
+        "dinner",
+        "dessert"
+      ],
+      "hint": "브렉퍼스트!"
+    },
+    {
+      "d": 1,
+      "cat": "단어",
+      "q": "'수업/과목' 중 '과학'은 영어로?",
+      "sub": "My favorite subject is ____.",
+      "ans": "science",
+      "opts": [
+        "science",
+        "music",
+        "history",
+        "art"
+      ],
+      "hint": "실험하는 과목!"
+    },
+    {
+      "d": 1,
+      "cat": "단어",
+      "q": "'이웃'을 뜻하는 단어는?",
+      "sub": "She is my kind ____.",
+      "ans": "neighbor",
+      "opts": [
+        "neighbor",
+        "painter",
+        "singer",
+        "driver"
+      ],
+      "hint": "가까이 사는 사람!"
+    },
+    {
+      "d": 1,
+      "cat": "단어",
+      "q": "'여행'을 뜻하는 단어는?",
+      "sub": "We went on a ____ to Jeju.",
+      "ans": "trip",
+      "opts": [
+        "trip",
+        "desk",
+        "lamp",
+        "coat"
+      ],
+      "hint": "t로 시작하는 짧은 단어!"
+    },
+    {
+      "d": 1,
+      "cat": "전치사",
+      "q": "The cat is ____ the box. (상자 안에)",
+      "sub": "위치 전치사 고르기",
+      "ans": "in",
+      "opts": [
+        "in",
+        "on",
+        "at",
+        "to"
+      ],
+      "hint": "안쪽 공간은?"
+    },
+    {
+      "d": 1,
+      "cat": "전치사",
+      "q": "The book is ____ the desk. (책상 위에)",
+      "sub": "표면 위를 나타내는 전치사",
+      "ans": "on",
+      "opts": [
+        "on",
+        "in",
+        "under",
+        "for"
+      ],
+      "hint": "닿아 있는 위쪽!"
+    },
+    {
+      "d": 1,
+      "cat": "전치사",
+      "q": "The shoes are ____ the bed. (침대 아래에)",
+      "sub": "아래를 나타내는 전치사",
+      "ans": "under",
+      "opts": [
+        "under",
+        "over",
+        "with",
+        "from"
+      ],
+      "hint": "u로 시작해요!"
+    },
+    {
+      "d": 1,
+      "cat": "전치사",
+      "q": "I get up ____ 7 o'clock. (7시에)",
+      "sub": "정확한 시각 앞 전치사",
+      "ans": "at",
+      "opts": [
+        "at",
+        "on",
+        "in",
+        "by"
+      ],
+      "hint": "시각 앞에는 항상!"
+    },
+    {
+      "d": 1,
+      "cat": "전치사",
+      "q": "My birthday is ____ May. (5월에)",
+      "sub": "월/계절 앞 전치사",
+      "ans": "in",
+      "opts": [
+        "in",
+        "on",
+        "at",
+        "of"
+      ],
+      "hint": "달(month) 앞에는?"
+    },
+    {
+      "d": 1,
+      "cat": "전치사",
+      "q": "We play soccer ____ Sundays. (일요일마다)",
+      "sub": "요일 앞 전치사",
+      "ans": "on",
+      "opts": [
+        "on",
+        "in",
+        "at",
+        "to"
+      ],
+      "hint": "요일(day) 앞에는!"
+    },
+    {
+      "d": 1,
+      "cat": "전치사",
+      "q": "I go to school ____ bus. (버스를 타고)",
+      "sub": "교통수단 앞 전치사",
+      "ans": "by",
+      "opts": [
+        "by",
+        "in",
+        "at",
+        "on"
+      ],
+      "hint": "교통수단 앞 by + 명사!"
+    },
+    {
+      "d": 1,
+      "cat": "전치사",
+      "q": "The park is ____ the school. (학교 옆에)",
+      "sub": "바로 옆을 뜻하는 표현",
+      "ans": "next to",
+      "opts": [
+        "next to",
+        "far from",
+        "up to",
+        "out of"
+      ],
+      "hint": "next = 다음, 옆!"
+    },
+    {
+      "d": 1,
+      "cat": "동사",
+      "q": "I ____ my hands before meals. (씻다)",
+      "sub": "알맞은 동사 고르기",
+      "ans": "wash",
+      "opts": [
+        "wash",
+        "watch",
+        "walk",
+        "wear"
+      ],
+      "hint": "물과 비누로!"
+    },
+    {
+      "d": 1,
+      "cat": "동사",
+      "q": "She ____ piano every day. (연주하다)",
+      "sub": "3인칭 단수 현재형 주의!",
+      "ans": "plays",
+      "opts": [
+        "plays",
+        "play",
+        "playing",
+        "played"
+      ],
+      "hint": "She 뒤에는 동사에 -s!"
+    },
+    {
+      "d": 1,
+      "cat": "동사",
+      "q": "We ____ TV together. (보다)",
+      "sub": "화면이나 영상을 볼 때",
+      "ans": "watch",
+      "opts": [
+        "watch",
+        "wash",
+        "write",
+        "wait"
+      ],
+      "hint": "TV, movie와 짝꿍!"
+    },
+    {
+      "d": 1,
+      "cat": "동사",
+      "q": "Can you ____ fast? (달리다)",
+      "sub": "조동사 can 뒤는 동사원형",
+      "ans": "run",
+      "opts": [
+        "run",
+        "runs",
+        "running",
+        "ran"
+      ],
+      "hint": "can 뒤에는 원형!"
+    },
+    {
+      "d": 1,
+      "cat": "동사",
+      "q": "He ____ milk every morning. (마시다)",
+      "sub": "He + 동사(-s)",
+      "ans": "drinks",
+      "opts": [
+        "drinks",
+        "drink",
+        "drinking",
+        "drank"
+      ],
+      "hint": "He 뒤에는 -s!"
+    },
+    {
+      "d": 1,
+      "cat": "동사",
+      "q": "Let's ____ our room. (청소하다)",
+      "sub": "Let's 뒤는 동사원형",
+      "ans": "clean",
+      "opts": [
+        "clean",
+        "climb",
+        "close",
+        "cook"
+      ],
+      "hint": "깨끗하게 만들다!"
+    },
+    {
+      "d": 1,
+      "cat": "동사",
+      "q": "Please ____ the window. (열다)",
+      "sub": "반대말은 close",
+      "ans": "open",
+      "opts": [
+        "open",
+        "read",
+        "jump",
+        "draw"
+      ],
+      "hint": "오픈!"
+    },
+    {
+      "d": 1,
+      "cat": "동사",
+      "q": "They ____ English at school. (공부하다)",
+      "sub": "They 뒤 현재형",
+      "ans": "study",
+      "opts": [
+        "study",
+        "studies",
+        "studying",
+        "studied"
+      ],
+      "hint": "They는 복수!"
+    },
+    {
+      "d": 1,
+      "cat": "형용사",
+      "q": "The elephant is very ____. (크다)",
+      "sub": "반대말은 small",
+      "ans": "big",
+      "opts": [
+        "big",
+        "thin",
+        "short",
+        "cold"
+      ],
+      "hint": "코끼리 크기!"
+    },
+    {
+      "d": 1,
+      "cat": "형용사",
+      "q": "Ice cream is ____ and sweet. (차가운)",
+      "sub": "온도를 나타내는 형용사",
+      "ans": "cold",
+      "opts": [
+        "cold",
+        "hot",
+        "loud",
+        "busy"
+      ],
+      "hint": "warm의 반대!"
+    },
+    {
+      "d": 1,
+      "cat": "형용사",
+      "q": "I am ____. Let's drink water. (목마른)",
+      "sub": "기분/상태 형용사",
+      "ans": "thirsty",
+      "opts": [
+        "thirsty",
+        "hungry",
+        "sleepy",
+        "angry"
+      ],
+      "hint": "물이 필요할 때!"
+    },
+    {
+      "d": 1,
+      "cat": "형용사",
+      "q": "My bag is too ____. (무거운)",
+      "sub": "light(가벼운)의 반대말",
+      "ans": "heavy",
+      "opts": [
+        "heavy",
+        "easy",
+        "soft",
+        "kind"
+      ],
+      "hint": "들기 힘들 때!"
+    },
+    {
+      "d": 1,
+      "cat": "형용사",
+      "q": "This puzzle is very ____. (쉬운)",
+      "sub": "difficult의 반대말",
+      "ans": "easy",
+      "opts": [
+        "easy",
+        "noisy",
+        "dirty",
+        "bitter"
+      ],
+      "hint": "이지!"
+    },
+    {
+      "d": 1,
+      "cat": "형용사",
+      "q": "Be ____ in the library. (조용한)",
+      "sub": "loud의 반대말",
+      "ans": "quiet",
+      "opts": [
+        "quiet",
+        "quick",
+        "funny",
+        "happy"
+      ],
+      "hint": "도서관 예절!"
+    },
+    {
+      "d": 1,
+      "cat": "형용사",
+      "q": "He is a ____ friend. (친절한)",
+      "sub": "성격을 나타내는 형용사",
+      "ans": "kind",
+      "opts": [
+        "kind",
+        "slow",
+        "dark",
+        "sour"
+      ],
+      "hint": "카인드!"
+    },
+    {
+      "d": 1,
+      "cat": "문장/대화",
+      "q": "\"Where are you from?\"에 맞는 대답은?",
+      "sub": "출신 나라 묻기",
+      "ans": "I'm from Korea.",
+      "opts": [
+        "I'm from Korea.",
+        "I'm 12 years old.",
+        "It's sunny.",
+        "I like pizza."
+      ],
+      "hint": "from으로 물어봤어요!"
+    },
+    {
+      "d": 1,
+      "cat": "문장/대화",
+      "q": "\"What's your favorite food?\"의 뜻은?",
+      "sub": "favorite = 가장 좋아하는",
+      "ans": "제일 좋아하는 음식이 뭐야?",
+      "opts": [
+        "제일 좋아하는 음식이 뭐야?",
+        "지금 몇 시야?",
+        "오늘 날씨 어때?",
+        "어디에 살고 있어?"
+      ],
+      "hint": "food = 음식!"
+    },
+    {
+      "d": 1,
+      "cat": "문장/대화",
+      "q": "\"How are you?\"에 자연스러운 답은?",
+      "sub": "안부 인사",
+      "ans": "I'm great, thanks.",
+      "opts": [
+        "I'm great, thanks.",
+        "It's on the desk.",
+        "Yes, I can.",
+        "At 8 o'clock."
+      ],
+      "hint": "기분을 말해요!"
+    },
+    {
+      "d": 1,
+      "cat": "문장/대화",
+      "q": "\"Thank you for your help.\"의 대답은?",
+      "sub": "고마움에 답하기",
+      "ans": "You're welcome.",
+      "opts": [
+        "You're welcome.",
+        "I'm sorry.",
+        "Here you are.",
+        "Good night."
+      ],
+      "hint": "천만에요!"
+    },
+    {
+      "d": 1,
+      "cat": "문장/대화",
+      "q": "\"May I sit here?\"의 뜻은?",
+      "sub": "허락 구하기",
+      "ans": "여기 앉아도 될까요?",
+      "opts": [
+        "여기 앉아도 될까요?",
+        "이거 얼마인가요?",
+        "어디로 가시나요?",
+        "지금 몇 시인가요?"
+      ],
+      "hint": "May I ~ = ~해도 될까요?"
+    },
+    {
+      "d": 1,
+      "cat": "문장/대화",
+      "q": "\"It's time for lunch.\"는 무슨 뜻?",
+      "sub": "time for + 명사",
+      "ans": "점심 먹을 시간이야.",
+      "opts": [
+        "점심 먹을 시간이야.",
+        "숙제할 시간이야.",
+        "잠잘 시간이야.",
+        "등교할 시간이야."
+      ],
+      "hint": "lunch = 점심!"
+    },
+    {
+      "d": 1,
+      "cat": "문장/대화",
+      "q": "\"Whose cap is this?\"가 묻는 것은?",
+      "sub": "Whose = 누구의",
+      "ans": "주인(누구의 것인지)",
+      "opts": [
+        "주인(누구의 것인지)",
+        "색깔",
+        "가격",
+        "시간"
+      ],
+      "hint": "It's Minji's cap!"
+    },
+    {
+      "d": 2,
+      "cat": "단어",
+      "q": "'연습' 또는 '연습하다'는 영어로?",
+      "sub": "I ____ the piano every afternoon.",
+      "ans": "practice",
+      "opts": [
+        "practice",
+        "protect",
+        "prepare",
+        "promise"
+      ],
+      "hint": "p로 시작, 프랙티스!"
+    },
+    {
+      "d": 2,
+      "cat": "단어",
+      "q": "'초대하다'를 뜻하는 단어는?",
+      "sub": "I want to ____ you to my party.",
+      "ans": "invite",
+      "opts": [
+        "invite",
+        "invent",
+        "arrive",
+        "decide"
+      ],
+      "hint": "invitation의 동사!"
+    },
+    {
+      "d": 2,
+      "cat": "단어",
+      "q": "'주소'를 뜻하는 단어는?",
+      "sub": "Please write your home ____.",
+      "ans": "address",
+      "opts": [
+        "address",
+        "airport",
+        "answer",
+        "autumn"
+      ],
+      "hint": "우편 보낼 때 필요!"
+    },
+    {
+      "d": 2,
+      "cat": "단어",
+      "q": "'빌리다'를 뜻하는 단어는?",
+      "sub": "Can I ____ your eraser?",
+      "ans": "borrow",
+      "opts": [
+        "borrow",
+        "follow",
+        "forget",
+        "choose"
+      ],
+      "hint": "친구에게 잠시 빌릴 때!"
+    },
+    {
+      "d": 2,
+      "cat": "단어",
+      "q": "'기념물/박물관' 중 '박물관'은?",
+      "sub": "We visited the science ____.",
+      "ans": "museum",
+      "opts": [
+        "museum",
+        "market",
+        "office",
+        "island"
+      ],
+      "hint": "뮤지엄!"
+    },
+    {
+      "d": 2,
+      "cat": "단어",
+      "q": "'건강한'을 뜻하는 단어는?",
+      "sub": "Eat vegetables to stay ____.",
+      "ans": "healthy",
+      "opts": [
+        "healthy",
+        "wealthy",
+        "hungry",
+        "sleepy"
+      ],
+      "hint": "health(건강) + y!"
+    },
+    {
+      "d": 2,
+      "cat": "단어",
+      "q": "'대회/시합'을 뜻하는 단어는?",
+      "sub": "He won first prize in the ____.",
+      "ans": "contest",
+      "opts": [
+        "contest",
+        "concert",
+        "corner",
+        "cousin"
+      ],
+      "hint": "콘테스트!"
+    },
+    {
+      "d": 2,
+      "cat": "단어",
+      "q": "'기억하다'의 반대말('잊다')은?",
+      "sub": "Don't ____ your umbrella!",
+      "ans": "forget",
+      "opts": [
+        "forget",
+        "repeat",
+        "return",
+        "finish"
+      ],
+      "hint": "remember ↔ ____"
+    },
+    {
+      "d": 2,
+      "cat": "전치사",
+      "q": "The bank is ____ the post office and the park.",
+      "sub": "두 장소 사이를 뜻함",
+      "ans": "between",
+      "opts": [
+        "between",
+        "behind",
+        "under",
+        "across"
+      ],
+      "hint": "between A and B!"
+    },
+    {
+      "d": 2,
+      "cat": "전치사",
+      "q": "Stand ____ me, please. (내 뒤에)",
+      "sub": "in front of의 반대말",
+      "ans": "behind",
+      "opts": [
+        "behind",
+        "beside",
+        "above",
+        "inside"
+      ],
+      "hint": "b로 시작, 뒤쪽!"
+    },
+    {
+      "d": 2,
+      "cat": "전치사",
+      "q": "The bakery is ____ the street. (길 건너편에)",
+      "sub": "across ____",
+      "ans": "across from",
+      "opts": [
+        "across from",
+        "next to",
+        "in front",
+        "at back"
+      ],
+      "hint": "across = 가로질러!"
+    },
+    {
+      "d": 2,
+      "cat": "전치사",
+      "q": "Go straight ____ two blocks. (두 블록 동안)",
+      "sub": "거리/기간을 나타내는 전치사",
+      "ans": "for",
+      "opts": [
+        "for",
+        "at",
+        "with",
+        "to"
+      ],
+      "hint": "두 블록 만큼!"
+    },
+    {
+      "d": 2,
+      "cat": "전치사",
+      "q": "Turn left ____ the corner. (모퉁이에서)",
+      "sub": "특정 지점에서",
+      "ans": "at",
+      "opts": [
+        "at",
+        "in",
+        "into",
+        "over"
+      ],
+      "hint": "좁은 한 지점!"
+    },
+    {
+      "d": 2,
+      "cat": "전치사",
+      "q": "She is sitting ____ her desk. (책상 앞에)",
+      "sub": "앞쪽을 나타내는 표현",
+      "ans": "in front of",
+      "opts": [
+        "in front of",
+        "because of",
+        "instead of",
+        "full of"
+      ],
+      "hint": "front = 앞!"
+    },
+    {
+      "d": 2,
+      "cat": "전치사",
+      "q": "I am good ____ drawing. (~을 잘하다)",
+      "sub": "be good ____",
+      "ans": "at",
+      "opts": [
+        "at",
+        "on",
+        "to",
+        "of"
+      ],
+      "hint": "잘한다 = be good at!"
+    },
+    {
+      "d": 2,
+      "cat": "전치사",
+      "q": "My house is far ____ the station. (~에서 멀다)",
+      "sub": "far ____",
+      "ans": "from",
+      "opts": [
+        "from",
+        "with",
+        "near",
+        "for"
+      ],
+      "hint": "~로부터 멀다!"
+    },
+    {
+      "d": 2,
+      "cat": "동사",
+      "q": "What ____ you doing right now?",
+      "sub": "현재진행형 질문",
+      "ans": "are",
+      "opts": [
+        "are",
+        "is",
+        "do",
+        "did"
+      ],
+      "hint": "주어 you와 짝꿍 be동사!"
+    },
+    {
+      "d": 2,
+      "cat": "동사",
+      "q": "Look! The bird is ____ in the sky.",
+      "sub": "현재진행형 (be + -ing)",
+      "ans": "flying",
+      "opts": [
+        "flying",
+        "fly",
+        "flies",
+        "flew"
+      ],
+      "hint": "is 뒤에는 -ing!"
+    },
+    {
+      "d": 2,
+      "cat": "동사",
+      "q": "I ____ to Busan last weekend.",
+      "sub": "go의 과거형 (지난 주말)",
+      "ans": "went",
+      "opts": [
+        "went",
+        "go",
+        "goes",
+        "going"
+      ],
+      "hint": "last weekend = 과거!"
+    },
+    {
+      "d": 2,
+      "cat": "동사",
+      "q": "Did you ____ the movie yesterday?",
+      "sub": "과거 의문문 Did 뒤에는?",
+      "ans": "watch",
+      "opts": [
+        "watch",
+        "watched",
+        "watches",
+        "watching"
+      ],
+      "hint": "Did가 있으면 동사원형!"
+    },
+    {
+      "d": 2,
+      "cat": "동사",
+      "q": "She ____ pizza for lunch yesterday.",
+      "sub": "eat의 과거형",
+      "ans": "ate",
+      "opts": [
+        "ate",
+        "eat",
+        "eats",
+        "eating"
+      ],
+      "hint": "불규칙 과거형 a__!"
+    },
+    {
+      "d": 2,
+      "cat": "동사",
+      "q": "We are ____ to visit Grandma tomorrow.",
+      "sub": "미래 표현 (be going to)",
+      "ans": "going",
+      "opts": [
+        "going",
+        "go",
+        "goes",
+        "went"
+      ],
+      "hint": "be ____ to + 동사원형!"
+    },
+    {
+      "d": 2,
+      "cat": "동사",
+      "q": "He doesn't ____ carrots.",
+      "sub": "doesn't 뒤는 동사원형",
+      "ans": "like",
+      "opts": [
+        "like",
+        "likes",
+        "liked",
+        "liking"
+      ],
+      "hint": "doesn't가 s를 가져갔어요!"
+    },
+    {
+      "d": 2,
+      "cat": "동사",
+      "q": "I like ____ pictures in my free time.",
+      "sub": "like + 동명사(-ing)",
+      "ans": "drawing",
+      "opts": [
+        "drawing",
+        "drew",
+        "draws",
+        "drawn"
+      ],
+      "hint": "like 뒤 -ing 가능!"
+    },
+    {
+      "d": 2,
+      "cat": "동사",
+      "q": "My mom ____ a cake for me yesterday.",
+      "sub": "make의 과거형",
+      "ans": "made",
+      "opts": [
+        "made",
+        "make",
+        "makes",
+        "making"
+      ],
+      "hint": "make → m___!"
+    },
+    {
+      "d": 2,
+      "cat": "동사",
+      "q": "I ____ a cute puppy at the park.",
+      "sub": "see의 과거형",
+      "ans": "saw",
+      "opts": [
+        "saw",
+        "see",
+        "sees",
+        "seeing"
+      ],
+      "hint": "see → s__!"
+    },
+    {
+      "d": 2,
+      "cat": "형용사",
+      "q": "A giraffe is ____ than a dog.",
+      "sub": "tall의 비교급",
+      "ans": "taller",
+      "opts": [
+        "taller",
+        "tall",
+        "tallest",
+        "more tall"
+      ],
+      "hint": "than 앞에는 비교급(-er)!"
+    },
+    {
+      "d": 2,
+      "cat": "형용사",
+      "q": "My bag is ____ than yours.",
+      "sub": "big의 비교급 (철자 주의!)",
+      "ans": "bigger",
+      "opts": [
+        "bigger",
+        "biger",
+        "biggest",
+        "big"
+      ],
+      "hint": "g를 한 번 더!"
+    },
+    {
+      "d": 2,
+      "cat": "형용사",
+      "q": "This game is ____ than that one.",
+      "sub": "exciting(긴 형용사) 비교급",
+      "ans": "more exciting",
+      "opts": [
+        "more exciting",
+        "excitinger",
+        "most exciting",
+        "exciting"
+      ],
+      "hint": "긴 형용사는 more + 원급!"
+    },
+    {
+      "d": 2,
+      "cat": "형용사",
+      "q": "Today's weather is ____ than yesterday.",
+      "sub": "good의 비교급 (불규칙)",
+      "ans": "better",
+      "opts": [
+        "better",
+        "gooder",
+        "best",
+        "more good"
+      ],
+      "hint": "good → b_____ → best!"
+    },
+    {
+      "d": 2,
+      "cat": "형용사",
+      "q": "Is this test ____ than the last one?",
+      "sub": "easy의 비교급 (y→i)",
+      "ans": "easier",
+      "opts": [
+        "easier",
+        "easyer",
+        "easiest",
+        "more easy"
+      ],
+      "hint": "y를 i로 바꾸고 -er!"
+    },
+    {
+      "d": 2,
+      "cat": "형용사",
+      "q": "The elephant is ____ than the rabbit.",
+      "sub": "heavy의 비교급",
+      "ans": "heavier",
+      "opts": [
+        "heavier",
+        "heavyer",
+        "heaviest",
+        "heavy"
+      ],
+      "hint": "y → ier!"
+    },
+    {
+      "d": 2,
+      "cat": "형용사",
+      "q": "I felt ____ because I got an A!",
+      "sub": "자랑스러운/뿌듯한",
+      "ans": "proud",
+      "opts": [
+        "proud",
+        "bored",
+        "tired",
+        "scared"
+      ],
+      "hint": "칭찬받을 때 기분!"
+    },
+    {
+      "d": 2,
+      "cat": "형용사",
+      "q": "Don't be ____ of the dark.",
+      "sub": "~을 무서워하는 (afraid of)",
+      "ans": "afraid",
+      "opts": [
+        "afraid",
+        "careful",
+        "polite",
+        "excited"
+      ],
+      "hint": "be ____ of!"
+    },
+    {
+      "d": 2,
+      "cat": "문장/대화",
+      "q": "\"How do you get to school?\"의 뜻은?",
+      "sub": "교통수단 묻는 말",
+      "ans": "학교에 어떻게 가니?",
+      "opts": [
+        "학교에 어떻게 가니?",
+        "학교가 어디에 있니?",
+        "몇 시에 등교하니?",
+        "누구랑 학교에 가니?"
+      ],
+      "hint": "By bus / On foot!"
+    },
+    {
+      "d": 2,
+      "cat": "문장/대화",
+      "q": "\"What did you do last weekend?\"의 시제는?",
+      "sub": "did + last weekend",
+      "ans": "과거 (지난 주말)",
+      "opts": [
+        "과거 (지난 주말)",
+        "현재 (지금)",
+        "미래 (다음 주말)",
+        "진행 (하는 중)"
+      ],
+      "hint": "last = 지난!"
+    },
+    {
+      "d": 2,
+      "cat": "문장/대화",
+      "q": "\"How often do you exercise?\"에 알맞은 답은?",
+      "sub": "빈도 묻기 (얼마나 자주)",
+      "ans": "Three times a week.",
+      "opts": [
+        "Three times a week.",
+        "In the gym.",
+        "With my brother.",
+        "At 6 p.m."
+      ],
+      "hint": "일주일에 몇 번!"
+    },
+    {
+      "d": 2,
+      "cat": "문장/대화",
+      "q": "\"Why are you smiling?\"에 알맞은 답은?",
+      "sub": "Why = 왜",
+      "ans": "Because I'm happy.",
+      "opts": [
+        "Because I'm happy.",
+        "Yes, I am.",
+        "In the classroom.",
+        "Tomorrow morning."
+      ],
+      "hint": "Why → Because!"
+    },
+    {
+      "d": 2,
+      "cat": "문장/대화",
+      "q": "\"Could you speak slowly?\"의 뜻은?",
+      "sub": "정중한 요청",
+      "ans": "천천히 말씀해 주실 수 있나요?",
+      "opts": [
+        "천천히 말씀해 주실 수 있나요?",
+        "크게 소리쳐 주실래요?",
+        "영어 잘하시나요?",
+        "다시 여기 오실 건가요?"
+      ],
+      "hint": "slowly = 천천히!"
+    },
+    {
+      "d": 2,
+      "cat": "문장/대화",
+      "q": "\"I'm looking forward to it.\"의 뜻은?",
+      "sub": "기대감 표현",
+      "ans": "정말 기대하고 있어.",
+      "opts": [
+        "정말 기대하고 있어.",
+        "전혀 모르겠어.",
+        "그만하고 싶어.",
+        "이미 끝났어."
+      ],
+      "hint": "look forward to = 기대하다!"
+    },
+    {
+      "d": 3,
+      "cat": "단어",
+      "q": "'환경'을 뜻하는 영어 단어는?",
+      "sub": "We should protect the ____.",
+      "ans": "environment",
+      "opts": [
+        "environment",
+        "experiment",
+        "equipment",
+        "excitement"
+      ],
+      "hint": "자연과 지구를 둘러싼 것!"
+    },
+    {
+      "d": 3,
+      "cat": "단어",
+      "q": "'발명하다'를 뜻하는 동사는?",
+      "sub": "Thomas Edison ____ the light bulb.",
+      "ans": "invented",
+      "opts": [
+        "invented",
+        "invited",
+        "visited",
+        "painted"
+      ],
+      "hint": "invention(발명)의 동사!"
+    },
+    {
+      "d": 3,
+      "cat": "단어",
+      "q": "'대부분, 보통'을 뜻하는 빈도부사는?",
+      "sub": "I ____ wake up at 7:00.",
+      "ans": "usually",
+      "opts": [
+        "usually",
+        "never",
+        "rarely",
+        "seldom"
+      ],
+      "hint": "평소 습관 (70~80%)!"
+    },
+    {
+      "d": 3,
+      "cat": "단어",
+      "q": "'중요한'을 뜻하는 단어는?",
+      "sub": "Safety rules are very ____.",
+      "ans": "important",
+      "opts": [
+        "important",
+        "different",
+        "difficult",
+        "delicious"
+      ],
+      "hint": "임포턴트!"
+    },
+    {
+      "d": 3,
+      "cat": "단어",
+      "q": "'재활용하다'를 뜻하는 단어는?",
+      "sub": "We should ____ plastic bottles.",
+      "ans": "recycle",
+      "opts": [
+        "recycle",
+        "remember",
+        "receive",
+        "reduce"
+      ],
+      "hint": "re(다시) + cycle(순환)!"
+    },
+    {
+      "d": 3,
+      "cat": "단어",
+      "q": "'배달/경험' 중 '경험'은 영어로?",
+      "sub": "It was a great ____ for me.",
+      "ans": "experience",
+      "opts": [
+        "experience",
+        "education",
+        "difference",
+        "direction"
+      ],
+      "hint": "직접 겪어 본 것!"
+    },
+    {
+      "d": 3,
+      "cat": "단어",
+      "q": "'약속하다'를 뜻하는 동사는?",
+      "sub": "I ____ I'll be on time.",
+      "ans": "promise",
+      "opts": [
+        "promise",
+        "provide",
+        "prefer",
+        "perform"
+      ],
+      "hint": "프로미스!"
+    },
+    {
+      "d": 3,
+      "cat": "단어",
+      "q": "'편리한'을 뜻하는 형용사는?",
+      "sub": "Subways are fast and ____.",
+      "ans": "convenient",
+      "opts": [
+        "convenient",
+        "dangerous",
+        "nervous",
+        "curious"
+      ],
+      "hint": "쓰기 편함 (편의점)!"
+    },
+    {
+      "d": 3,
+      "cat": "전치사",
+      "q": "I am interested ____ science.",
+      "sub": "~에 흥미가 있다",
+      "ans": "in",
+      "opts": [
+        "in",
+        "at",
+        "on",
+        "for"
+      ],
+      "hint": "be interested ____!"
+    },
+    {
+      "d": 3,
+      "cat": "전치사",
+      "q": "The game was canceled ____ the rain.",
+      "sub": "명사 앞 '~ 때문에'",
+      "ans": "because of",
+      "opts": [
+        "because of",
+        "because",
+        "instead of",
+        "in spite of"
+      ],
+      "hint": "the rain은 명사구!"
+    },
+    {
+      "d": 3,
+      "cat": "전치사",
+      "q": "Take ____ your shoes before coming in.",
+      "sub": "신발을 벗다 (take ____)",
+      "ans": "off",
+      "opts": [
+        "off",
+        "on",
+        "up",
+        "in"
+      ],
+      "hint": "입다(put on)의 반대!"
+    },
+    {
+      "d": 3,
+      "cat": "전치사",
+      "q": "Please turn ____ the lights when you leave.",
+      "sub": "불을 끄다 (절약)",
+      "ans": "off",
+      "opts": [
+        "off",
+        "on",
+        "over",
+        "out"
+      ],
+      "hint": "켜다는 turn on!"
+    },
+    {
+      "d": 3,
+      "cat": "전치사",
+      "q": "We stayed at home ____ going out.",
+      "sub": "~ 대신에 (____ + -ing)",
+      "ans": "instead of",
+      "opts": [
+        "instead of",
+        "because of",
+        "next to",
+        "in front of"
+      ],
+      "hint": "나가는 대신!"
+    },
+    {
+      "d": 3,
+      "cat": "전치사",
+      "q": "Thank you ____ coming to my party.",
+      "sub": "~해 줘서 고마워",
+      "ans": "for",
+      "opts": [
+        "for",
+        "to",
+        "of",
+        "with"
+      ],
+      "hint": "Thank you ____ + -ing!"
+    },
+    {
+      "d": 3,
+      "cat": "전치사",
+      "q": "It is made ____ wood. (물리적 재료)",
+      "sub": "성질이 안 변한 재료",
+      "ans": "of",
+      "opts": [
+        "of",
+        "from",
+        "by",
+        "at"
+      ],
+      "hint": "나무가 그대로 보여요!"
+    },
+    {
+      "d": 3,
+      "cat": "전치사",
+      "q": "I'm looking ____ my keys. (찾는 중)",
+      "sub": "~을 찾다 (look ____)",
+      "ans": "for",
+      "opts": [
+        "for",
+        "at",
+        "up",
+        "out"
+      ],
+      "hint": "열쇠를 찾는 중!"
+    },
+    {
+      "d": 3,
+      "cat": "동사",
+      "q": "She ____ a new backpack yesterday.",
+      "sub": "buy의 불규칙 과거형",
+      "ans": "bought",
+      "opts": [
+        "bought",
+        "buyed",
+        "brought",
+        "buys"
+      ],
+      "hint": "buy → b_____!"
+    },
+    {
+      "d": 3,
+      "cat": "동사",
+      "q": "We ____ a lot of photos at the zoo.",
+      "sub": "take의 불규칙 과거형",
+      "ans": "took",
+      "opts": [
+        "took",
+        "taked",
+        "take",
+        "taken"
+      ],
+      "hint": "take photos의 과거!"
+    },
+    {
+      "d": 3,
+      "cat": "동사",
+      "q": "He ____ a letter to his friend last night.",
+      "sub": "write의 과거형",
+      "ans": "wrote",
+      "opts": [
+        "wrote",
+        "writed",
+        "writes",
+        "writing"
+      ],
+      "hint": "write → w____!"
+    },
+    {
+      "d": 3,
+      "cat": "동사",
+      "q": "I ____ you a gift from Japan.",
+      "sub": "bring의 과거형",
+      "ans": "brought",
+      "opts": [
+        "brought",
+        "bought",
+        "bringed",
+        "brings"
+      ],
+      "hint": "bring → br_____!"
+    },
+    {
+      "d": 3,
+      "cat": "동사",
+      "q": "You ____ brush your teeth after meals.",
+      "sub": "충고/의무 조동사 (~해야 한다)",
+      "ans": "should",
+      "opts": [
+        "should",
+        "would",
+        "could",
+        "might"
+      ],
+      "hint": "충고할 때!"
+    },
+    {
+      "d": 3,
+      "cat": "동사",
+      "q": "Tomorrow it ____ rain in the afternoon.",
+      "sub": "미래 예측 조동사",
+      "ans": "will",
+      "opts": [
+        "will",
+        "did",
+        "was",
+        "does"
+      ],
+      "hint": "tomorrow = 미래!"
+    },
+    {
+      "d": 3,
+      "cat": "동사",
+      "q": "Have you ever ____ to Jeju Island?",
+      "sub": "경험 현재완료 (go/be)",
+      "ans": "been",
+      "opts": [
+        "been",
+        "go",
+        "went",
+        "going"
+      ],
+      "hint": "Have you ever ____ to~"
+    },
+    {
+      "d": 3,
+      "cat": "동사",
+      "q": "She wants ____ a doctor in the future.",
+      "sub": "want + to 부정사",
+      "ans": "to be",
+      "opts": [
+        "to be",
+        "being",
+        "be",
+        "been"
+      ],
+      "hint": "want 뒤에는 to + 원형!"
+    },
+    {
+      "d": 3,
+      "cat": "동사",
+      "q": "I finished ____ my homework at 6 p.m.",
+      "sub": "finish + 동명사(-ing)",
+      "ans": "doing",
+      "opts": [
+        "doing",
+        "to do",
+        "do",
+        "did"
+      ],
+      "hint": "finish 뒤에는 -ing!"
+    },
+    {
+      "d": 3,
+      "cat": "동사",
+      "q": "If it ____ sunny tomorrow, we'll go hiking.",
+      "sub": "조건절 If 안에서는 현재시제!",
+      "ans": "is",
+      "opts": [
+        "is",
+        "will be",
+        "was",
+        "be"
+      ],
+      "hint": "if절 안에는 will 안 씀!"
+    },
+    {
+      "d": 3,
+      "cat": "형용사",
+      "q": "Mt. Everest is the ____ mountain in the world.",
+      "sub": "high의 최상급",
+      "ans": "highest",
+      "opts": [
+        "highest",
+        "higher",
+        "high",
+        "most high"
+      ],
+      "hint": "the 뒤에는 -est!"
+    },
+    {
+      "d": 3,
+      "cat": "형용사",
+      "q": "This is the ____ movie I've ever seen!",
+      "sub": "good의 최상급 (불규칙)",
+      "ans": "best",
+      "opts": [
+        "best",
+        "better",
+        "goodest",
+        "most good"
+      ],
+      "hint": "good - better - ____!"
+    },
+    {
+      "d": 3,
+      "cat": "형용사",
+      "q": "Today's score is ____ than yesterday's.",
+      "sub": "bad의 비교급 (불규칙)",
+      "ans": "worse",
+      "opts": [
+        "worse",
+        "badder",
+        "worst",
+        "more bad"
+      ],
+      "hint": "bad → w____ → worst!"
+    },
+    {
+      "d": 3,
+      "cat": "형용사",
+      "q": "He is the ____ student in our class.",
+      "sub": "tall의 최상급",
+      "ans": "tallest",
+      "opts": [
+        "tallest",
+        "taller",
+        "tall",
+        "most tall"
+      ],
+      "hint": "the ____!"
+    },
+    {
+      "d": 3,
+      "cat": "형용사",
+      "q": "This is the ____ book in the library.",
+      "sub": "interesting(긴 형용사) 최상급",
+      "ans": "most interesting",
+      "opts": [
+        "most interesting",
+        "more interesting",
+        "interestingest",
+        "interesting"
+      ],
+      "hint": "the most + 원급!"
+    },
+    {
+      "d": 3,
+      "cat": "형용사",
+      "q": "Be ____ when you cross the street.",
+      "sub": "조심하는/주의 깊은",
+      "ans": "careful",
+      "opts": [
+        "careful",
+        "careless",
+        "useful",
+        "colorful"
+      ],
+      "hint": "건널목에서는 조심!"
+    },
+    {
+      "d": 3,
+      "cat": "형용사",
+      "q": "She is as ____ as her sister.",
+      "sub": "원급 비교 (as + 원급 + as)",
+      "ans": "smart",
+      "opts": [
+        "smart",
+        "smarter",
+        "smartest",
+        "more smart"
+      ],
+      "hint": "as와 as 사이엔 원급!"
+    },
+    {
+      "d": 3,
+      "cat": "형용사",
+      "q": "The two bags look ____, not the same.",
+      "sub": "same의 반대말",
+      "ans": "different",
+      "opts": [
+        "different",
+        "difficult",
+        "delicious",
+        "dangerous"
+      ],
+      "hint": "서로 다름!"
+    },
+    {
+      "d": 3,
+      "cat": "문장/대화",
+      "q": "\"How tall are you?\"와 \"How old are you?\"의 차이는?",
+      "sub": "의문사 How + 형용사",
+      "ans": "키 vs 나이",
+      "opts": [
+        "키 vs 나이",
+        "무게 vs 키",
+        "나이 vs 거리",
+        "거리 vs 가격"
+      ],
+      "hint": "tall = 키, old = 나이!"
+    },
+    {
+      "d": 3,
+      "cat": "문장/대화",
+      "q": "\"Would you like some juice?\"의 정중한 거절은?",
+      "sub": "권유에 답하기",
+      "ans": "No, thank you.",
+      "opts": [
+        "No, thank you.",
+        "You're welcome.",
+        "That's too bad.",
+        "See you later."
+      ],
+      "hint": "거절할 때도 감사 인사!"
+    },
+    {
+      "d": 3,
+      "cat": "문장/대화",
+      "q": "\"I have a sore throat.\"는 어디가 아플까?",
+      "sub": "sore throat",
+      "ans": "목(인후)",
+      "opts": [
+        "목(인후)",
+        "배",
+        "치아",
+        "머리"
+      ],
+      "hint": "throat = 목구멍!"
+    },
+    {
+      "d": 3,
+      "cat": "문장/대화",
+      "q": "\"It's up to you.\"의 뜻은?",
+      "sub": "자주 쓰는 원어민 표현",
+      "ans": "네 결정에 달렸어.",
+      "opts": [
+        "네 결정에 달렸어.",
+        "너 때문이야.",
+        "위층에 있어.",
+        "일어날 시간이야."
+      ],
+      "hint": "네 마음대로 정해!"
+    },
+    {
+      "d": 3,
+      "cat": "문장/대화",
+      "q": "\"What do you mean?\"은 언제 쓰나요?",
+      "sub": "대화 확인 표현",
+      "ans": "무슨 뜻인지 다시 물을 때",
+      "opts": [
+        "무슨 뜻인지 다시 물을 때",
+        "감사 인사를 할 때",
+        "시간을 물어볼 때",
+        "길 안내를 할 때"
+      ],
+      "hint": "mean = 의미하다!"
+    },
+    {
+      "d": 3,
+      "cat": "문장/대화",
+      "q": "\"I can't wait to see you!\"의 뜻은?",
+      "sub": "기대 표현",
+      "ans": "빨리 너를 보고 싶어!",
+      "opts": [
+        "빨리 너를 보고 싶어!",
+        "너를 기다릴 수 없어.",
+        "널 만나기 싫어.",
+        "지금 못 볼 것 같아."
+      ],
+      "hint": "기다리기 힘들 만큼 기대!"
+    }
+  ];
+
+  const GAME_SHOP = [
+    { id:'hint', name:'힌트권 2장', desc:'배틀 중 힌트 바로 확인!', price:30 },
+    { id:'super', name:'슈퍼볼 1개', desc:'포획 확률 +25% 상승!', price:60 },
+    { id:'master', name:'마스터볼 1개', desc:'100% 확정 포획!', price:180 }
+  ];
+  const REAL_SHOP = [
+    { id:'snack', name:'달콤 간식 쿠폰', desc:'이모부가 간식 사 주기', price:300 },
+    { id:'sticker', name:'스티커·그림 도구', desc:'원하는 펜/스케치북 1개', price:500 },
+    { id:'robux', name:'로벅스 기프트카드', desc:'스페셜 빅 보상!', price:1000 }
+  ];
+
+  // ===== Helpers =====
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function currentDiff() { return profile.lv >= 7 ? 3 : profile.lv >= 4 ? 2 : 1; }
+  function catchRate(plv, elv) {
+    const diff = elv - plv;
+    return diff <= 0 ? 90 : diff <= 2 ? 65 : 40;
+  }
+  function hpColor(pct) { return pct > 50 ? '#38c149' : pct > 20 ? '#f5c211' : '#e53935'; }
+  function addXp(amt) {
+    profile.xp += amt;
+    let up = false;
+    while (profile.xp >= 100) { profile.xp -= 100; profile.lv += 1; up = true; }
+    save('pk8_profile', profile);
+    renderHud();
+    if (up) setTimeout(() => { sfxEvo(); toast(`트레이너 레벨업! LV.${profile.lv}`); }, 260);
+  }
+  function getPartner() {
+    return inventory.find(x => x.loc === 'party') || inventory[0] || { id: 25, lv: 1 };
+  }
+  function renderHud() {
+    const d = currentDiff();
+    const db = document.getElementById('diffBadge');
+    db.className = `diff-badge ${d === 1 ? 'd1' : d === 2 ? 'd2' : 'd3'}`;
+    db.textContent = d === 1 ? '초급 (LV.1~3)' : d === 2 ? '중급 (LV.4~6)' : '상급 (LV.7+)';
+    document.getElementById('hudLv').textContent = `LV.${profile.lv}`;
+    document.getElementById('hudXpFill').style.width = `${Math.min(100, profile.xp)}%`;
+    document.getElementById('hudXpTxt').textContent = `${profile.xp}/100`;
+    document.getElementById('hudCoins').textContent = profile.coins;
+    document.getElementById('hudCaught').textContent = inventory.length;
+    document.getElementById('hubStreak').textContent = `${profile.streak}일`;
+    document.getElementById('hubParty').textContent = `${inventory.filter(x => x.loc === 'party').length} / 6`;
+    document.getElementById('hubHints').textContent = `${profile.hints}개`;
+    document.getElementById('hubBalls').textContent = `슈퍼${profile.superBalls}·마스터${profile.masterBalls}`;
+    document.getElementById('btnHintN').textContent = profile.hints;
+    document.getElementById('shopCoins').textContent = `${profile.coins} 코인`;
+  }
+
+  // ===== Nav =====
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sfxSelect();
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      if (btn.dataset.tab === 'dex') { renderDexArea(); updateDoodleUi(); }
+      if (btn.dataset.tab === 'shop') renderShop();
+      if (btn.dataset.tab === 'admin') renderAdmin();
+      const arenaVis = document.getElementById('battleArena').style.display !== 'none';
+      document.body.classList.toggle('in-battle', btn.dataset.tab === 'battle' && arenaVis);
+    });
+  });
+
+  // ===== Battle Engine (Dynamic HP: Weak=5 / Similar=8~10 / Strong=15~18, Player HP=5) =====
+  let battle = null;
+  let selectedTier = 'auto';
+
+  document.querySelectorAll('.tier-btn').forEach(tb => {
+    tb.addEventListener('click', () => {
+      sfxSelect();
+      selectedTier = tb.dataset.tier;
+      document.querySelectorAll('.tier-btn').forEach(x => x.classList.remove('ok'));
+      tb.classList.add('ok');
+    });
+  });
+
+  function pickQuestions(n = 24, diffTarget = null) {
+    const d = diffTarget || currentDiff();
+    const all = [...BASE_QS, ...customQs];
+    const pref = all.filter(q => q.d === d).sort(() => Math.random() - 0.5);
+    const near = all.filter(q => Math.abs(q.d - d) === 1).sort(() => Math.random() - 0.5);
+    const rest = all.filter(q => Math.abs(q.d - d) > 1).sort(() => Math.random() - 0.5);
+    return [...pref, ...near, ...rest].slice(0, n);
+  }
+
+  function rollEncounter(playerLv, tier) {
+    let effTier = tier;
+    if (effTier === 'auto') {
+      const r = Math.random();
+      effTier = r < 0.30 ? 'easy' : r < 0.72 ? 'mid' : 'hard';
+    }
+    if (effTier === 'easy') {
+      // 약한 포켓몬: 내 레벨 -3 이하 (최소 1), 정확히 5문제!
+      const elv = Math.max(1, playerLv - (3 + Math.floor(Math.random() * 2)));
+      return { elv, enemyHp: 5, diff: 1, tierLabel: '약함(5문제)' };
+    }
+    if (effTier === 'mid') {
+      // 비슷한 포켓몬: ±2, 8~10문제!
+      const offset = Math.floor(Math.random() * 5) - 2;
+      const elv = Math.max(1, playerLv + offset);
+      const hp = 8 + Math.floor(Math.random() * 3); // 8, 9, 10
+      const diff = playerLv >= 7 ? 3 : 2;
+      return { elv, enemyHp: hp, diff, tierLabel: `비슷함(${hp}문제)` };
+    }
+    // 강한 포켓몬: +3~+5, 15~18문제!
+    const elv = playerLv + 3 + Math.floor(Math.random() * 3);
+    const hp = 15 + Math.floor(Math.random() * 4); // 15, 16, 17, 18
+    return { elv, enemyHp: hp, diff: 3, tierLabel: `강함(${hp}문제)` };
+  }
+
+  document.getElementById('btnFindWild').addEventListener('click', () => {
+    const pool = MONS.filter(m => m.stage === 1);
+    const mon = pool[Math.floor(Math.random() * pool.length)];
+    const enc = rollEncounter(profile.lv, selectedTier);
+    const partnerObj = getPartner();
+    const partner = MON_MAP[partnerObj.id] || MON_MAP[25];
+    battle = {
+      mon, lv: enc.elv,
+      tierLabel: enc.tierLabel,
+      diffTarget: enc.diff,
+      enemyHp: enc.enemyHp, enemyMax: enc.enemyHp,
+      playerHp: 5, playerMax: 5,
+      partner, partnerLv: partnerObj.lv || profile.lv,
+      qs: pickQuestions(enc.enemyHp + 10, enc.diff),
+      idx: 0, combo: 0, wrongOnce: false,
+      baseRate: catchRate(profile.lv, enc.elv),
+      locked: false
+    };
+    sfxHit();
+    document.body.classList.add('in-battle');
+    document.getElementById('battleHub').style.display = 'none';
+    document.getElementById('captureScreen').style.display = 'none';
+    const ba = document.getElementById('battleArena');
+    ba.classList.add('is-grid');
+    ba.style.display = 'block';
+    renderBattleHud();
+    showQuestion();
+  });
+
+  function renderBattleHud() {
+    const ep = (battle.enemyHp / battle.enemyMax) * 100;
+    const pp = (battle.playerHp / battle.playerMax) * 100;
+    document.getElementById('enName').textContent = battle.mon.name;
+    document.getElementById('enLv').textContent = `Lv${battle.lv}`;
+    document.getElementById('enImg').src = sprFront(battle.mon.id);
+    const ef = document.getElementById('enHpFill');
+    ef.style.width = `${ep}%`; ef.style.background = hpColor(ep);
+    document.getElementById('enHpTxt').textContent = `${battle.enemyHp} / ${battle.enemyMax}`;
+
+    document.getElementById('plName').textContent = battle.partner.name;
+    document.getElementById('plLv').textContent = `Lv${battle.partnerLv}`;
+    document.getElementById('plImg').src = sprBack(battle.partner.id);
+    const pf = document.getElementById('plHpFill');
+    pf.style.width = `${pp}%`; pf.style.background = hpColor(pp);
+    document.getElementById('plHpTxt').textContent = `${battle.playerHp} / ${battle.playerMax}`;
+
+    document.getElementById('catchRateStrip').textContent = `${battle.tierLabel} · 포획률 ${battle.baseRate}% (내LV.${profile.lv} vs LV.${battle.lv})`;
+    document.getElementById('comboStrip').textContent = `COMBO ${battle.combo}`;
+  }
+
+  function showFx(side, text) {
+    const layer = document.getElementById('fxLayer');
+    const el = document.createElement('div');
+    el.className = 'dmg-pop';
+    el.textContent = text;
+    if (side === 'enemy') { el.style.right = '24px'; el.style.top = '18px'; }
+    else { el.style.left = '24px'; el.style.bottom = '72px'; }
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 700);
+    const box = document.getElementById(side === 'enemy' ? 'enSpriteBox' : 'plSpriteBox');
+    box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+  }
+
+  function showQuestion() {
+    if (battle.idx >= battle.qs.length) battle.qs.push(...pickQuestions(12, battle.diffTarget));
+    const q = battle.qs[battle.idx];
+    battle.wrongOnce = false;
+    battle.locked = false;
+    document.getElementById('qStep').textContent = `턴 ${battle.idx + 1} · 남은 적 HP ${battle.enemyHp}`;
+    const dt = document.getElementById('qDiff');
+    dt.className = `diff-badge ${q.d === 1 ? 'd1' : q.d === 2 ? 'd2' : 'd3'}`;
+    dt.textContent = `${q.cat ? `[${q.cat}] ` : ''}${q.d === 1 ? '5학년 기초' : q.d === 2 ? '5~6학년 핵심' : '6학년 심화'}`;
+    document.getElementById('qText').textContent = q.q;
+    document.getElementById('qSub').textContent = q.sub || '';
+    const fb = document.getElementById('qFb');
+    clearTimeout(fb._t); fb.className = 'fb-strip'; fb.textContent = '';
+    const _nq = document.getElementById('btnNextQ'); _nq.style.visibility = 'hidden'; _nq.style.display = 'inline-flex';
+
+    const opts = [...q.opts].sort(() => Math.random() - 0.5);
+    const el = document.getElementById('qOpts');
+    el.innerHTML = '';
+    opts.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.className = 'cmd-btn';
+      b.innerHTML = `<span>▶</span><span>${opt}</span>`;
+      b.addEventListener('click', () => handleAnswer(b, opt, q));
+      el.appendChild(b);
+    });
+  }
+
+  function handleAnswer(btn, chosen, q) {
+    if (battle.locked) return;
+    const fb = document.getElementById('qFb');
+    if (chosen === q.ans) {
+      battle.locked = true;
+      btn.classList.add('ok');
+      sfxHit();
+      battle.enemyHp = Math.max(0, battle.enemyHp - 1);
+      profile.solved += 1;
+      if (!battle.wrongOnce) {
+        battle.combo += 1;
+        profile.correct += 1;
+        const bonus = battle.enemyMax >= 15 ? 4 : battle.enemyMax >= 8 ? 2 : 0;
+        profile.coins += (6 + bonus);
+        addXp(8 + bonus);
+        fb.textContent = `효과는 굉장했다! 상대 HP -1 (+${6 + bonus}코인, +${8 + bonus}XP)`;
+        SYNC.log('학습', `[${q.cat || '영어'}] ${q.q} (답: ${q.ans})`, '정답', 6 + bonus);
+      } else {
+        battle.combo = 0;
+        profile.coins += 3;
+        addXp(4);
+        fb.textContent = `반격 성공! 상대 HP -1 (+3코인, +4XP)`;
+        SYNC.log('학습', `[${q.cat || '영어'}] ${q.q} (답: ${q.ans})`, '정답(재시도)', 3);
+      }
+      showFx('enemy', battle.combo >= 3 ? 'CRITICAL -1!' : 'HP -1');
+      save('pk8_profile', profile);
+      renderBattleHud();
+      fb.className = 'fb-strip show fb-ok'; clearTimeout(fb._t); fb._t = setTimeout(() => fb.classList.remove('show'), 1100);
+      const nxt = document.getElementById('btnNextQ');
+      nxt.textContent = battle.enemyHp === 0 ? '포획 도전! →' : '다음 →';
+      nxt.style.visibility = 'visible'; nxt.style.display = 'inline-flex';
+    } else {
+      btn.classList.add('ng');
+      btn.disabled = true;
+      sfxHurt();
+      battle.combo = 0;
+      battle.playerHp = Math.max(0, battle.playerHp - 1);
+      if (!battle.wrongOnce) {
+        battle.wrongOnce = true;
+        if (!weakWords.includes(q.ans)) {
+          weakWords.unshift(q.ans);
+          weakWords = weakWords.slice(0, 15);
+          save('pk8_weak', weakWords);
+        }
+        SYNC.log('학습', `[${q.cat || '영어'}] ${q.q} (답: ${q.ans})`, '오답', 0);
+      }
+      showFx('player', 'HP -1!');
+      renderBattleHud();
+      if (battle.playerHp === 0) {
+        battle.locked = true;
+        fb.textContent = `으악! 내 HP가 0이 됐다... 5개 틀려서 포획 실패!`;
+        fb.className = 'fb-strip show fb-ng'; clearTimeout(fb._t); fb._t = setTimeout(() => fb.classList.remove('show'), 1200);
+        setTimeout(openDefeatScreen, 850);
+      } else {
+        fb.textContent = `야생 ${battle.mon.name}의 반격! 내 HP -1 (남은 ${battle.playerHp}/5) · 힌트: ${q.hint}`;
+        fb.className = 'fb-strip show fb-ng'; clearTimeout(fb._t); fb._t = setTimeout(() => fb.classList.remove('show'), 1200);
+      }
+    }
+  }
+
+  document.getElementById('btnHint').addEventListener('click', () => {
+    if (!battle || battle.locked) return;
+    if (profile.hints <= 0) { toast('힌트권이 없어요! 보상샵에서 구매 가능'); return; }
+    profile.hints -= 1;
+    save('pk8_profile', profile);
+    renderHud();
+    const fb = document.getElementById('qFb');
+    fb.textContent = `힌트: ${battle.qs[battle.idx].hint}`;
+    fb.className = 'fb-strip show fb-hint'; clearTimeout(fb._t); fb._t = setTimeout(() => fb.classList.remove('show'), 1800);
+  });
+
+  document.getElementById('btnRun').addEventListener('click', () => {
+    sfxSelect();
+    document.body.classList.remove('in-battle'); document.getElementById('battleArena').classList.remove('is-grid'); document.getElementById('battleArena').style.display = 'none';
+    document.getElementById('battleHub').style.display = 'block';
+  });
+
+  document.getElementById('btnNextQ').addEventListener('click', () => {
+    sfxSelect();
+    if (battle.enemyHp === 0) openCaptureScreen();
+    else { battle.idx += 1; showQuestion(); }
+  });
+
+  // ===== Defeat (5 wrongs -> capture failed) =====
+  function openDefeatScreen() {
+    sfxFail();
+    document.body.classList.remove('in-battle'); document.getElementById('battleArena').classList.remove('is-grid'); document.getElementById('battleArena').style.display = 'none';
+    document.getElementById('captureScreen').style.display = 'block';
+    const b = document.getElementById('capBadge');
+    b.textContent = '포획 실패'; b.style.background = '#e53935'; b.style.color = '#fff';
+    document.getElementById('capTitle').textContent = `${battle.partner.name}이(가) 쓰러졌다!`;
+    document.getElementById('capSub').textContent = `5번 틀려서 야생 ${battle.mon.name}이(가) 도망쳤어...`;
+    document.getElementById('capVisual').innerHTML = `<img class="sprite-px" src="${sprFront(battle.mon.id)}" alt="${battle.mon.name}" style="opacity:0.4;filter:grayscale(1);" />`;
+    document.getElementById('capResult').textContent = '포켓몬센터에서 회복하고 다시 도전하자! (틀린 단어는 이모부관리에서 확인 가능)';
+    document.getElementById('capActions').style.display = 'none';
+    document.getElementById('btnAfterCap').style.display = 'inline-flex';
+  }
+
+  // ===== Capture Sequence =====
+  function openCaptureScreen() {
+    document.body.classList.remove('in-battle'); document.getElementById('battleArena').classList.remove('is-grid'); document.getElementById('battleArena').style.display = 'none';
+    document.getElementById('captureScreen').style.display = 'block';
+    const b = document.getElementById('capBadge');
+    b.textContent = '포획 찬스!'; b.style.background = '#ffcb05'; b.style.color = '#1f242d';
+    document.getElementById('capTitle').textContent = `야생 ${battle.mon.name}(Lv${battle.lv}) HP 0!`;
+    document.getElementById('capSub').innerHTML = `내 LV.${profile.lv} vs 야생 LV.${battle.lv} → 기본 포획률 <strong>${battle.baseRate}%</strong>`;
+    document.getElementById('capVisual').innerHTML = `<img class="sprite-px" src="${sprFront(battle.mon.id)}" alt="${battle.mon.name}" />`;
+    document.getElementById('capResult').textContent = '';
+    document.getElementById('capActions').style.display = 'grid';
+    document.getElementById('btnAfterCap').style.display = 'none';
+
+    const bs = document.getElementById('btnThrowSuper');
+    bs.textContent = `슈퍼볼 던지기 (+25% · 보유 ${profile.superBalls})`;
+    bs.disabled = profile.superBalls <= 0;
+    const bm = document.getElementById('btnThrowMaster');
+    bm.textContent = `마스터볼 던지기 (100% · 보유 ${profile.masterBalls})`;
+    bm.disabled = profile.masterBalls <= 0;
+  }
+
+  function throwBall(kind) {
+    let rate = battle.baseRate;
+    if (kind === 'super') {
+      if (profile.superBalls <= 0) return;
+      profile.superBalls -= 1; rate = Math.min(100, rate + 25);
+    } else if (kind === 'master') {
+      if (profile.masterBalls <= 0) return;
+      profile.masterBalls -= 1; rate = 100;
+    }
+    save('pk8_profile', profile);
+    renderHud();
+    document.getElementById('capActions').style.display = 'none';
+    const vis = document.getElementById('capVisual');
+    vis.innerHTML = `<svg viewBox="0 0 64 64" width="60" height="60"><circle cx="32" cy="32" r="28" fill="#dc2626" stroke="#1f242d" stroke-width="4"/><path d="M4 32 H60 A28 28 0 0 1 4 32 Z" fill="#fff" stroke="#1f242d" stroke-width="4"/><line x1="4" y1="32" x2="60" y2="32" stroke="#1f242d" stroke-width="5"/><circle cx="32" cy="32" r="9" fill="#fff" stroke="#1f242d" stroke-width="4"/></svg>`;
+    vis.classList.remove('wiggle'); void vis.offsetWidth; vis.classList.add('wiggle');
+    document.getElementById('capResult').textContent = '달칵... 달칵...';
+
+    setTimeout(() => {
+      const ok = Math.random() * 100 < rate;
+      const today = todayKey();
+      if (profile.lastDay !== today) { if (profile.lastDay) profile.streak += 1; profile.lastDay = today; }
+      profile.coins += 20; addXp(25);
+      if (ok) {
+        sfxCatch();
+        const loc = inventory.filter(x => x.loc === 'party').length < 6 ? 'party' : 'center';
+        inventory.push({ uid: 'p' + Date.now(), id: battle.mon.id, loc, lv: battle.lv });
+        if (!dexSeen.includes(battle.mon.id)) dexSeen.push(battle.mon.id);
+        save('pk8_inv', inventory); save('pk8_dex', dexSeen);
+        vis.innerHTML = `<img class="sprite-px" src="${sprFront(battle.mon.id)}" alt="${battle.mon.name}" />`;
+        document.getElementById('capResult').textContent =
+          `신난다! ${battle.mon.name}(을)를 잡았다! (${loc === 'party' ? '파티 합류' : '포켓몬센터 보관'}) · +20코인 +25XP`;
+      } else {
+        sfxFail();
+        vis.innerHTML = `<span style="font-size:36px;">💨</span>`;
+        document.getElementById('capResult').textContent =
+          `아깝다! 볼에서 빠져나가 도망쳤다... (그래도 +20코인 +25XP 획득!)`;
+      }
+      SYNC.log('포획', `${battle.mon.name} Lv${battle.lv}`, ok ? '포획 성공' : '도망', 20);
+      renderHud();
+      document.getElementById('btnAfterCap').style.display = 'inline-flex';
+    }, 950);
+  }
+
+  document.getElementById('btnThrowNormal').addEventListener('click', () => throwBall('normal'));
+  document.getElementById('btnThrowSuper').addEventListener('click', () => throwBall('super'));
+  document.getElementById('btnThrowMaster').addEventListener('click', () => throwBall('master'));
+  document.getElementById('btnAfterCap').addEventListener('click', () => {
+    sfxSelect();
+    document.getElementById('captureScreen').style.display = 'none';
+    document.getElementById('battleHub').style.display = 'block';
+  });
+
+  // ===== Party / Center / Dex / 3-for-1 Evolution =====
+  let activeSub = 'party';
+  document.querySelectorAll('.subtab').forEach(st => {
+    st.addEventListener('click', () => {
+      sfxSelect();
+      activeSub = st.dataset.sub;
+      document.querySelectorAll('.subtab').forEach(x => x.classList.remove('active'));
+      st.classList.add('active');
+      ['party','center','dex'].forEach(k => document.getElementById(`sub-${k}`).style.display = k === activeSub ? 'block' : 'none');
+    });
+  });
+
+  function findEvolvable() {
+    const cnt = {};
+    inventory.forEach(x => { cnt[x.id] = (cnt[x.id] || 0) + 1; });
+    for (const [idStr, n] of Object.entries(cnt)) {
+      const id = parseInt(idStr, 10);
+      if (n >= 3 && MON_MAP[id] && MON_MAP[id].next) return id;
+    }
+    return null;
+  }
+
+  document.getElementById('btnDoEvo').addEventListener('click', () => {
+    const id = findEvolvable();
+    if (!id) return;
+    const base = MON_MAP[id], next = MON_MAP[base.next];
+    let removed = 0;
+    inventory.sort((a, b) => (a.loc === 'center' ? -1 : 1));
+    const rem = [];
+    for (const it of inventory) {
+      if (it.id === id && removed < 3) { removed += 1; continue; }
+      rem.push(it);
+    }
+    const loc = rem.filter(x => x.loc === 'party').length < 6 ? 'party' : 'center';
+    rem.push({ uid: 'p' + Date.now(), id: next.id, loc, lv: profile.lv });
+    inventory = rem;
+    if (!dexSeen.includes(next.id)) dexSeen.push(next.id);
+    profile.coins += 40; addXp(30);
+    save('pk8_inv', inventory); save('pk8_dex', dexSeen);
+    sfxEvo();
+    toast(`${base.name} 3마리 → ${next.name} 진화! (+40코인)`);
+    SYNC.log('진화', `${base.name} 3마리 → ${next.name}`, '진화 성공', 40);
+    renderHud(); renderDexArea();
+  });
+
+  function renderDexArea() {
+    const party = inventory.filter(x => x.loc === 'party');
+    const center = inventory.filter(x => x.loc === 'center');
+    document.getElementById('cntParty').textContent = party.length;
+    document.getElementById('cntCenter').textContent = center.length;
+    document.getElementById('cntDex').textContent = dexSeen.length;
+
+    const evoId = findEvolvable();
+    const eb = document.getElementById('evoBanner');
+    if (evoId) {
+      eb.style.display = 'flex';
+      document.getElementById('evoBannerTxt').textContent = `${MON_MAP[evoId].name} 3마리 → ${MON_MAP[MON_MAP[evoId].next].name}!`;
+    } else eb.style.display = 'none';
+
+    const cnt = {};
+    inventory.forEach(x => { cnt[x.id] = (cnt[x.id] || 0) + 1; });
+    const partnerUid = party[0] ? party[0].uid : null;
+
+    const renderGroup = (list, el, moveLbl, toLoc) => {
+      if (!list.length) { el.innerHTML = `<p class="sub" style="grid-column:1/-1;">보관 중인 포켓몬이 없어요.</p>`; return; }
+      el.innerHTML = list.map(it => {
+        const m = MON_MAP[it.id];
+        const canEvo = cnt[it.id] >= 3 && m.next;
+        const isPartner = it.uid === partnerUid;
+        return `
+          <div class="m-card ${canEvo ? 'evo-ready' : ''} ${isPartner ? 'partner' : ''}">
+            <div class="m-art" data-info="${m.id}" title="눌러서 도감 정보 보기"><img class="sprite-px" src="${sprFront(m.id)}" alt="${m.name}" /></div>
+            <div data-info="${m.id}" style="cursor:pointer;">
+              <span class="type-tag t-${m.type}">${m.tLabel}</span>
+              <div style="font-size:15.5px;font-weight:700;margin-top:4px;">${isPartner ? '★ ' : ''}${m.name}</div>
+              <div style="font-size:12px;color:var(--muted);">LV.${it.lv} · ${cnt[it.id]}마리</div>
+            </div>
+            <button class="btn btn-white btn-sm" style="width:100%;" data-mv="${it.uid}" data-to="${toLoc}">${moveLbl}</button>
+          </div>
+        `;
+      }).join('');
+      el.querySelectorAll('[data-info]').forEach(node => node.addEventListener('click', () => openDexModal(parseInt(node.dataset.info, 10))));
+      el.querySelectorAll('[data-mv]').forEach(b => b.addEventListener('click', () => {
+        const to = b.dataset.to;
+        if (to === 'party' && inventory.filter(x => x.loc === 'party').length >= 6) {
+          toast('파티가 6마리 가득 찼어요!'); return;
+        }
+        const f = inventory.find(x => x.uid === b.dataset.mv);
+        if (f) {
+          f.loc = to; save('pk8_inv', inventory); sfxSelect();
+          toast(to === 'center' ? '센터에 보관!' : '파티로 이동!');
+          renderHud(); renderDexArea();
+        }
+      }));
+    };
+
+    renderGroup(party, document.getElementById('partyGrid'), '센터 보관', 'center');
+    renderGroup(center, document.getElementById('centerGrid'), '파티 이동', 'party');
+
+    document.getElementById('dexGrid').innerHTML = MONS.map(m => {
+      const ok = dexSeen.includes(m.id);
+      return `
+        <div class="m-card" data-info="${m.id}" style="cursor:pointer;${ok ? '' : 'opacity:0.55;'}">
+          <div class="m-art">${ok ? `<img class="sprite-px" src="${sprFront(m.id)}" alt="${m.name}" />` : `<span class="locked-q">?</span>`}</div>
+          <div>
+            <span class="type-tag t-${m.type}">${m.tLabel} · ${m.stage}단</span>
+            <div style="font-size:15.5px;font-weight:700;margin-top:4px;">${ok ? m.name : '???'}</div>
+            <div style="font-size:12px;color:var(--muted);">${ok ? `${m.no} · ${cnt[m.id] || 0}마리` : m.no}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('dexGrid').querySelectorAll('[data-info]').forEach(node => {
+      node.addEventListener('click', () => openDexModal(parseInt(node.dataset.info, 10)));
+    });
+  }
+
+  // ===== Pokedex Info Modal =====
+  function openDexModal(id) {
+    const m = MON_MAP[id];
+    if (!m) return;
+    sfxSelect();
+    const ownedCount = inventory.filter(x => x.id === id).length;
+    document.getElementById('dmNo').textContent = m.no;
+    document.getElementById('dmType').textContent = `${m.tLabel} 타입`;
+    document.getElementById('dmImg').src = sprFront(m.id);
+    document.getElementById('dmName').textContent = m.name;
+    document.getElementById('dmEn').textContent = m.en;
+    document.getElementById('dmCat').textContent = m.cat;
+    document.getElementById('dmStage').textContent = `${m.stage}단계 · 보유 ${ownedCount}마리`;
+    document.getElementById('dmH').textContent = m.h;
+    document.getElementById('dmW').textContent = m.w;
+    document.getElementById('dmEvo').textContent = m.evo;
+    document.getElementById('dmDesc').textContent = m.desc;
+    document.getElementById('dexModal').classList.add('open');
+  }
+  document.getElementById('btnCloseDex').addEventListener('click', () => {
+    sfxSelect();
+    document.getElementById('dexModal').classList.remove('open');
+  });
+  document.getElementById('dexModal').addEventListener('click', e => {
+    if (e.target.id === 'dexModal') document.getElementById('dexModal').classList.remove('open');
+  });
+  document.getElementById('enSpriteBox').addEventListener('click', () => {
+    if (battle) openDexModal(battle.mon.id);
+  });
+  document.getElementById('plSpriteBox').addEventListener('click', () => {
+    if (battle) openDexModal(battle.partner.id);
+  });
+
+  // ===== Doodle Board (1x/day enforced) =====
+  const canvas = document.getElementById('doodleCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  let brush = '#1f242d', drawing = false;
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return { x: (t.clientX - r.left) * (canvas.width / r.width), y: (t.clientY - r.top) * (canvas.height / r.height) };
+  }
+  canvas.addEventListener('mousedown', e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+  canvas.addEventListener('mousemove', e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.strokeStyle = brush; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.stroke(); });
+  window.addEventListener('mouseup', () => drawing = false);
+  canvas.addEventListener('touchstart', e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); }, { passive: false });
+  canvas.addEventListener('touchmove', e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.strokeStyle = brush; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.stroke(); e.preventDefault(); }, { passive: false });
+  canvas.addEventListener('touchend', () => drawing = false);
+  document.querySelectorAll('#colorRow .swatch').forEach(sw => sw.addEventListener('click', () => {
+    document.querySelectorAll('#colorRow .swatch').forEach(s => s.classList.remove('active'));
+    sw.classList.add('active'); brush = sw.dataset.c;
+  }));
+  document.getElementById('btnClearCanvas').addEventListener('click', () => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); });
+  function updateDoodleUi() {
+    const done = load('pk8_doodle_day', '') === todayKey();
+    const bd = document.getElementById('doodleBadge'), btn = document.getElementById('btnSaveDoodle');
+    if (done) { bd.textContent = '오늘 보상 완료'; bd.className = 'diff-badge d2'; btn.textContent = '그림 다시 저장하기 (보너스는 내일 또!)'; }
+    else { bd.textContent = '하루 1회 +10 코인'; bd.className = 'diff-badge d1'; btn.textContent = '그림 저장하고 +10 코인 받기'; }
+  }
+  document.getElementById('btnSaveDoodle').addEventListener('click', () => {
+    save('pk8_doodle', { img: canvas.toDataURL('image/png'), at: new Date().toLocaleString('ko-KR') });
+    const t = todayKey();
+    if (load('pk8_doodle_day', '') !== t) {
+      save('pk8_doodle_day', t); profile.coins += 10; save('pk8_profile', profile);
+      renderHud(); sfxCatch(); toast('그림 저장! 오늘 첫 보너스 +10 코인!');
+      SYNC.log('그림', '오늘의 그림 저장', '저장 (+10코인)', 10);
+    } else { sfxSelect(); toast('그림만 다시 저장! (+10코인은 하루 1번)'); SYNC.log('그림', '오늘의 그림 다시 저장', '저장', 0); }
+    updateDoodleUi();
+  });
+
+  // ===== Shop =====
+  function renderShop() {
+    document.getElementById('shopCoins').textContent = `${profile.coins} 코인`;
+    document.getElementById('gameShop').innerHTML = GAME_SHOP.map(it => `
+      <div class="shop-row">
+        <div><b style="font-size:13px;">${it.name}</b><div style="font-size:11px;color:var(--muted);">${it.desc}</div></div>
+        <button class="price-btn" data-gb="${it.id}" ${profile.coins < it.price ? 'disabled' : ''}>${it.price}C</button>
+      </div>
+    `).join('');
+    document.getElementById('realShop').innerHTML = REAL_SHOP.map(it => `
+      <div class="shop-row real">
+        <div><b style="font-size:13px;">${it.name}</b><div style="font-size:11px;color:var(--muted);">${it.desc}</div></div>
+        <button class="price-btn" data-rb="${it.id}" ${profile.coins < it.price ? 'disabled' : ''}>${it.price}C</button>
+      </div>
+    `).join('');
+    document.querySelectorAll('[data-gb]').forEach(b => b.addEventListener('click', () => {
+      const it = GAME_SHOP.find(x => x.id === b.dataset.gb);
+      if (profile.coins < it.price) return;
+      profile.coins -= it.price;
+      if (it.id === 'hint') profile.hints += 2;
+      if (it.id === 'super') profile.superBalls += 1;
+      if (it.id === 'master') profile.masterBalls += 1;
+      save('pk8_profile', profile); sfxHit(); toast(`${it.name} 구매!`);
+      SYNC.log('상점', `${it.name} 구매`, '구매', -it.price);
+      renderHud(); renderShop();
+    }));
+    document.querySelectorAll('[data-rb]').forEach(b => b.addEventListener('click', () => {
+      const it = REAL_SHOP.find(x => x.id === b.dataset.rb);
+      if (profile.coins < it.price) return;
+      profile.coins -= it.price; save('pk8_profile', profile);
+      requests.unshift({ id: Date.now(), name: it.name, price: it.price, status: 'wait', at: new Date().toLocaleDateString('ko-KR') });
+      save('pk8_reqs', requests); sfxCatch(); toast(`${it.name} 교환 요청!`);
+      SYNC.addRequest(requests[0]);
+      SYNC.log('보상', `${it.name} 교환 요청`, '요청', -it.price);
+      renderHud(); renderShop();
+    }));
+    const mr = document.getElementById('myReqList');
+    mr.innerHTML = requests.length
+      ? requests.map(r => `<div class="req-row"><span>${r.name} · ${r.at}</span><span class="badge ${r.status === 'ok' ? 'b-ok' : r.status === 'hold' ? 'b-hold' : 'b-wait'}">${r.status === 'ok' ? '이모부 승인!' : r.status === 'hold' ? '보류' : '대기중'}</span></div>`).join('')
+      : `<p class="sub" style="margin:4px 0 0;">아직 요청한 보상이 없어요.</p>`;
+  }
+
+  // ===== Admin (이모부관리) =====
+  let unlocked = false;
+  document.getElementById('btnUnlock').addEventListener('click', () => {
+    if (document.getElementById('adminPin').value.trim() === '1234') {
+      unlocked = true; document.getElementById('adminLock').style.display = 'none';
+      document.getElementById('adminBody').style.display = 'block'; sfxHit(); renderAdmin();
+    } else { sfxHurt(); toast('비밀번호가 달라요 (기본 1234)'); }
+  });
+  document.getElementById('btnLockAdmin').addEventListener('click', () => {
+    unlocked = false; document.getElementById('adminPin').value = '';
+    document.getElementById('adminLock').style.display = 'block';
+    document.getElementById('adminBody').style.display = 'none';
+  });
+  function renderAdmin() {
+    if (!unlocked) return;
+    document.getElementById('adSolved').textContent = profile.solved;
+    document.getElementById('adAcc').textContent = `${profile.solved ? Math.round((profile.correct / profile.solved) * 100) : 0}%`;
+    document.getElementById('adCaught').textContent = inventory.length;
+    const ar = document.getElementById('adReqList');
+    if (!requests.length) ar.innerHTML = `<p class="sub" style="margin:0;">대기 중인 보상 요청 없음</p>`;
+    else {
+      ar.innerHTML = requests.map(r => `
+        <div class="req-row">
+          <div><b>${r.name}</b> (${r.price}C · ${r.at})</div>
+          <div style="display:flex;gap:5px;">
+            ${r.status === 'wait'
+              ? `<button class="btn btn-green btn-sm" data-app="${r.id}">승인</button><button class="btn btn-white btn-sm" data-hold="${r.id}">보류</button>`
+              : `<span class="badge ${r.status === 'ok' ? 'b-ok' : 'b-hold'}">${r.status === 'ok' ? '승인됨' : '보류됨'}</span>`}
+          </div>
+        </div>
+      `).join('');
+      ar.querySelectorAll('[data-app]').forEach(b => b.addEventListener('click', () => {
+        const r = requests.find(x => String(x.id) === b.dataset.app);
+        if (r) { r.status = 'ok'; save('pk8_reqs', requests); SYNC.updateRequest(r.id, 'ok'); SYNC.log('보상', `${r.name} 교환`, '승인', 0); renderAdmin(); toast('승인 완료!'); }
+      }));
+      ar.querySelectorAll('[data-hold]').forEach(b => b.addEventListener('click', () => {
+        const r = requests.find(x => String(x.id) === b.dataset.hold);
+        if (r) { r.status = 'hold'; save('pk8_reqs', requests); SYNC.updateRequest(r.id, 'hold'); SYNC.log('보상', `${r.name} 교환`, '보류', 0); renderAdmin(); toast('보류 처리!'); }
+      }));
+    }
+    document.getElementById('adWeakList').innerHTML = weakWords.length
+      ? weakWords.map(w => `<span class="chip">${w}</span>`).join('')
+      : `<span class="sub" style="margin:0;">아직 틀린 단어 없음!</span>`;
+    const d = load('pk8_doodle', null);
+    if (d && d.img) { document.getElementById('adDoodleWrap').style.display = 'block'; document.getElementById('adDoodleImg').src = d.img; }
+    SYNC.renderStatus();
+  }
+  document.querySelectorAll('[data-bonus]').forEach(b => b.addEventListener('click', () => {
+    const a = parseInt(b.dataset.bonus, 10);
+    profile.coins += a; save('pk8_profile', profile); renderHud(); sfxHit(); toast(`칭찬 보너스 +${a}코인!`);
+    SYNC.log('칭찬', `칭찬 보너스 +${a}코인`, '지급', a);
+  }));
+  document.getElementById('btnAddQ').addEventListener('click', () => {
+    const d = parseInt(document.getElementById('newDiff').value, 10);
+    const q = document.getElementById('newQ').value.trim();
+    const ans = document.getElementById('newAns').value.trim();
+    const hint = document.getElementById('newHint').value.trim() || '천천히 다시 읽어 봐요!';
+    if (!q || !ans) { toast('문제와 정답을 입력해 줘요!'); return; }
+    const pool = ['apple','music','happy','star','jump','practice','friend','water'].filter(x => x !== ans).slice(0, 3);
+    customQs.unshift({ d, q, sub:'이모부 특별 문제!', ans, opts:[ans, ...pool], hint });
+    save('pk8_custom_q', customQs);
+    SYNC.addQuestion(customQs[0]);
+    document.getElementById('newQ').value = ''; document.getElementById('newAns').value = ''; document.getElementById('newHint').value = '';
+    sfxHit(); toast('문제 추가 완료!');
+  });
+
+  renderHud();
+  updateDoodleUi();
+  SYNC.start();
+})();
+</script>
+</body>
+</html>
