@@ -529,25 +529,62 @@ html, body {
   font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 14px; font-weight: 400; cursor: pointer;
 }
 .subtab.active { background: var(--sky); color: #103A4E; border-color: var(--line); box-shadow: 0 3px 0 var(--sky-deep); }
-.mon-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-@media (min-width: 560px) { .mon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* 4~5열 컴팩트 그리드: 접힘(390) = 4열 · gap 6px / 펼침(≥620) = 5열 · gap 8px */
+.mon-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (min-width: 620px) { .mon-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } }
 .m-card {
-  background: var(--paper); border: 2px solid var(--line); border-radius: 16px;
-  box-shadow: 0 3px 0 var(--shadow); padding: 9px; text-align: center;
-  display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+  background: var(--paper); border: 2px solid var(--line); border-radius: 12px;
+  box-shadow: 0 3px 0 var(--shadow); padding: 4px 3px 5px; text-align: center;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 3px;
+  min-width: 0; overflow: hidden;
 }
 .m-card.evo-ready { background: #FFFBE6; border-color: var(--orange); box-shadow: 0 3px 0 #FFD9A8; }
 .m-card.partner { border-color: var(--coral); box-shadow: 0 3px 0 #FFC2CC; }
 .m-art {
-  background: linear-gradient(180deg, #FFF7E6, #EAF7FF); border: 2px solid #F0DFC4; border-radius: 12px;
-  height: 118px; display: flex; align-items: center; justify-content: center;
+  position: relative;
+  background: linear-gradient(180deg, #FFF7E6, #EAF7FF); border: 1.5px solid #F0DFC4; border-radius: 9px;
+  width: 100%; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
   cursor: pointer; overflow: hidden;
 }
-.m-art img { width: 108px; height: 108px; object-fit: contain; }
-.locked-q { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 28px; color: #D8C7AE; }
+.m-art img { width: 84%; height: 84%; object-fit: contain; }
+.m-star {
+  position: absolute; top: 1px; left: 3px; z-index: 1;
+  font-size: 11px; line-height: 1; color: var(--coral-deep);
+  text-shadow: 0 1px 0 #fff; pointer-events: none;
+}
+.locked-q { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 22px; color: #D8C7AE; }
 .type-tag {
-  display: inline-block; font-size: 11px; font-weight: 800;
-  border: 1.5px solid var(--line); border-radius: 999px; padding: 2px 8px;
+  display: inline-block; font-size: 10.5px; font-weight: 800; line-height: 1.25;
+  border: 1.2px solid var(--line); border-radius: 999px; padding: 1px 5px;
+  white-space: nowrap; max-width: 100%;
+}
+.m-body { min-width: 0; cursor: pointer; }
+.m-name {
+  font-size: 12.5px; font-weight: 800; margin-top: 2px; line-height: 1.45; letter-spacing: -0.2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.m-sub {
+  font-size: 10.5px; color: var(--muted); font-weight: 700; line-height: 1.45;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.2px;
+}
+.m-sub-dex { font-size: 9.5px; letter-spacing: -0.3px; }
+.m-card .btn-sm {
+  width: 100%; min-height: 34px; font-size: 12px; padding: 3px 4px;
+  border-radius: 9px; box-shadow: 0 2px 0 var(--btn-sh); white-space: nowrap;
+}
+.m-card .btn-sm:active { transform: translateY(2px); box-shadow: 0 0 0 var(--btn-sh); }
+@media (min-width: 620px) {
+  .m-card { padding: 6px 5px 7px; gap: 4px; border-radius: 14px; }
+  .m-art { border-radius: 11px; }
+  .m-star { font-size: 14px; top: 2px; left: 4px; }
+  .locked-q { font-size: 28px; }
+  .type-tag { font-size: 12px; padding: 2px 8px; border-width: 1.5px; }
+  .m-name { font-size: 15px; margin-top: 3px; }
+  .m-sub { font-size: 12.5px; letter-spacing: 0; }
+  .m-sub-dex { font-size: 12px; }
+  .m-card .btn-sm { min-height: 38px; font-size: 13.5px; padding: 5px 6px; border-radius: 11px; box-shadow: 0 3px 0 var(--btn-sh); }
+  .m-card .btn-sm:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--btn-sh); }
 }
 .t-fire { background: #FFE1CC; color: #B4410B; }
 .t-water { background: #D8EFFF; color: #0C5A8C; }
@@ -585,6 +622,11 @@ html, body {
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
 }
 .shop-row.real { background: #FFFBF3; }
+.shop-row.real.delivery { flex-wrap: wrap; }
+.shop-row.real.delivery .shop-info { flex: 1 1 auto; min-width: 0; }
+.shop-row.real.delivery input[type="text"] {
+  flex: 1 1 100%; min-height: 42px; font-size: 13.5px; padding: 6px 10px; border-radius: 10px;
+}
 .price-btn {
   min-height: 46px; padding: 5px 13px;
   background: var(--yellow); color: var(--line);
@@ -1133,7 +1175,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       <span>▶ 현실 보상 교환 (1P = 1원)</span>
       <span class="lv-chip" id="shopPoints">0P = 0원</span>
     </div>
-    <p class="sub" style="margin:-2px 0 8px;">1P가 1원! 정답·미션으로 모은 포인트로 로벅스·간식·갖고 싶은 물건을 신청해요.</p>
+    <p class="sub" style="margin:-2px 0 8px;">1P가 1원! 정답·미션으로 모은 포인트로 로벅스·간식·배달 음식·갖고 싶은 물건을 신청해요.</p>
     <div class="shop-list" id="realShop"></div>
 
     <div class="px-box" style="margin-top:12px;">
@@ -3560,7 +3602,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     { id:'robux1000', name:'로벅스 1,000원', desc:'로블록스 기프트카드 1,000원', price:1000 },
     { id:'snack2000', name:'편의점 간식 2,000원', desc:'편의점에서 골라 먹기', price:2000 },
     { id:'robux3000', name:'로벅스 3,000원', desc:'로블록스 기프트카드 3,000원', price:3000 },
-    { id:'tteok18000', name:'엽기떡볶이 세트', desc:'최고 보상! 엽기떡볶이 세트', price:18000 }
+    { id:'delivery18000', name:'배달 음식 자유권', desc:'먹고 싶은 메뉴 자유롭게 배달 1회!', price:18000, menuInput: true }
   ];
   const CUSTOM_REWARD_MIN = 1000;
 
@@ -4191,7 +4233,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     };
     const lvOf = x => Number(x.lv) || 1;
 
-    const renderGroup = (list, el, moveLbl, toLoc) => {
+    const renderGroup = (list, el, moveLbl, toLoc, moveTitle) => {
       if (!list.length) { el.innerHTML = `<p class="sub" style="grid-column:1/-1;">보관 중인 포켓몬이 없어요.</p>`; return; }
       el.innerHTML = groupBySpecies(list).map(g => {
         const m = MON_MAP[g.id];
@@ -4203,13 +4245,13 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
         const isPartner = members.some(x => x.uid === partnerUid);
         return `
           <div class="m-card ${canEvo ? 'evo-ready' : ''} ${isPartner ? 'partner' : ''}" data-gid="${m.id}">
-            <div class="m-art" data-info="${m.id}" title="눌러서 도감 정보 보기"><img class="sprite-px" src="${sprFront(m.id)}" alt="${m.name}" /></div>
-            <div data-info="${m.id}" style="cursor:pointer;">
+            <div class="m-art" data-info="${m.id}" title="눌러서 도감 정보 보기">${isPartner ? '<span class="m-star" title="배틀 파트너">★</span>' : ''}<img class="sprite-px" src="${sprFront(m.id)}" alt="${m.name}" /></div>
+            <div class="m-body" data-info="${m.id}">
               <span class="type-tag t-${m.type}">${m.tLabel}</span>
-              <div style="font-size:15.5px;font-weight:700;margin-top:4px;">${isPartner ? '★ ' : ''}${m.name}</div>
-              <div style="font-size:12px;color:var(--muted);">LV.${maxLv} · ${n}마리</div>
+              <div class="m-name">${m.name}</div>
+              <div class="m-sub">LV.${maxLv} · ${n}마리</div>
             </div>
-            <button class="btn btn-white btn-sm" style="width:100%;" data-mv="${m.id}" data-to="${toLoc}">${moveLbl}</button>
+            <button class="btn btn-white btn-sm" data-mv="${m.id}" data-to="${toLoc}" title="${moveTitle}">${moveLbl}</button>
           </div>
         `;
       }).join('');
@@ -4244,18 +4286,18 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       }));
     };
 
-    renderGroup(party, document.getElementById('partyGrid'), '센터 보관', 'center');
-    renderGroup(center, document.getElementById('centerGrid'), '파티 이동', 'party');
+    renderGroup(party, document.getElementById('partyGrid'), '보관', 'center', '센터에 보관');
+    renderGroup(center, document.getElementById('centerGrid'), '이동', 'party', '파티로 이동');
 
     document.getElementById('dexGrid').innerHTML = MONS.map(m => {
       const ok = dexSeen.includes(m.id);
       return `
         <div class="m-card" data-info="${m.id}" style="cursor:pointer;${ok ? '' : 'opacity:0.55;'}">
           <div class="m-art">${ok ? `<img class="sprite-px" src="${sprFront(m.id)}" alt="${m.name}" />` : `<span class="locked-q">?</span>`}</div>
-          <div>
+          <div class="m-body">
             <span class="type-tag t-${m.type}">${m.tLabel} · ${m.stage}단</span>
-            <div style="font-size:15.5px;font-weight:700;margin-top:4px;">${ok ? m.name : '???'}</div>
-            <div style="font-size:12px;color:var(--muted);">${ok ? `${m.no} · ${cnt[m.id] || 0}마리` : m.no}</div>
+            <div class="m-name">${ok ? m.name : '???'}</div>
+            <div class="m-sub m-sub-dex">${ok ? `${m.no} · ${cnt[m.id] || 0}마리` : m.no}</div>
           </div>
         </div>
       `;
@@ -4303,14 +4345,14 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
   // 현실 보상 신청: 현실 포인트(points, 1P = 1원)를 차감하고 구글 시트 '보상요청' 탭에 연동한다.
-  function requestRealReward(name, price) {
+  function requestRealReward(name, price, memo) {
     const won = Math.round(price * POINTS_PER_WON);
     if (profile.points < price) {
       toast(`포인트가 ${fmtNum(price - profile.points)}P 부족해요! (지금 ${fmtNum(profile.points)}P)`);
       return false;
     }
     profile.points -= price; save('pk8_profile', profile);
-    requests.unshift({ id: Date.now(), name, price, status: 'wait', at: new Date().toLocaleDateString('ko-KR') });
+    requests.unshift({ id: Date.now(), name, price, status: 'wait', at: new Date().toLocaleDateString('ko-KR'), memo: memo || '' });
     save('pk8_reqs', requests); sfxCatch();
     toast(`${name} (${fmtNum(price)}P = ${fmtNum(won)}원) 교환 요청!`);
     SYNC.addRequest(requests[0]);
@@ -4327,9 +4369,10 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       </div>
     `).join('');
     document.getElementById('realShop').innerHTML = REAL_SHOP.map(it => `
-      <div class="shop-row real">
-        <div><b style="font-size:13px;">${it.name}</b><div style="font-size:11px;color:var(--muted);">${it.desc}</div></div>
+      <div class="shop-row real${it.menuInput ? ' delivery' : ''}">
+        <div class="shop-info"><b style="font-size:13px;">${it.name}</b><div style="font-size:11px;color:var(--muted);">${it.desc}</div></div>
         <button class="price-btn" data-rb="${it.id}" ${profile.points < it.price ? 'disabled' : ''}>${fmtNum(it.price)}P</button>
+        ${it.menuInput ? `<input type="text" id="deliveryMenuInput" placeholder="먹고 싶은 메뉴 (예: 엽떡·치킨·마라탕 등)" maxlength="30" autocomplete="off" aria-label="먹고 싶은 메뉴 (선택)" />` : ''}
       </div>
     `).join('');
     document.querySelectorAll('[data-gb]').forEach(b => b.addEventListener('click', () => {
@@ -4346,6 +4389,14 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     document.querySelectorAll('[data-rb]').forEach(b => b.addEventListener('click', () => {
       const it = REAL_SHOP.find(x => x.id === b.dataset.rb);
       if (!it || profile.points < it.price) return;
+      if (it.menuInput) {
+        // 원하는 메뉴는 선택 입력: 비워 두면 '배달 음식 자유권' 그대로 요청한다.
+        const el = document.getElementById('deliveryMenuInput');
+        const menu = el ? el.value.trim().replace(/\s+/g, ' ') : '';
+        const nm = menu ? `${it.name} (${menu})` : it.name;
+        requestRealReward(nm, it.price, menu);
+        return;
+      }
       requestRealReward(it.name, it.price);
     }));
     const mr = document.getElementById('myReqList');
