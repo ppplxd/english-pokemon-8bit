@@ -13,60 +13,60 @@
 /*
   Mockup A: Pure 1989 Nintendo Game Boy (DMG-01) 4-shade Monochrome/Green LCD.
   Palette strictly restricted to the iconic 4 Game Boy shades:
-  #0f380f (darkest ink), #306230 (mid-dark), #8bac0f (mid-light), #9bbc0f (LCD screen background).
+  #111111 (darkest ink), #555555 (mid-dark), #c8c8c8 (mid-light), #ededed (LCD screen background).
   All sprites get grayscale + contrast so they render like true Game Boy pixel art.
 */
 :root {
-  --bg: #8bac0f;
-  --bezel: #0f380f;
-  --bezel-dark: #0f380f;
-  --ink: #0f380f;
-  --paper: #9bbc0f;
-  --paper-2: #8bac0f;
-  --blue: #306230;
-  --yellow: #9bbc0f;
-  --green: #306230;
-  --red: #0f380f;
-  --orange: #306230;
-  --muted: #306230;
+  --bg: #c8c8c8;
+  --bezel: #111111;
+  --bezel-dark: #111111;
+  --ink: #111111;
+  --paper: #ededed;
+  --paper-2: #c8c8c8;
+  --blue: #555555;
+  --yellow: #ededed;
+  --green: #555555;
+  --red: #111111;
+  --orange: #555555;
+  --muted: #555555;
 }
 .sprite-px {
   filter: grayscale(100%) contrast(1.45) brightness(0.96);
   mix-blend-mode: multiply;
 }
 .battle-field {
-  background: #9bbc0f !important;
-  border-bottom: 3px solid #0f380f;
+  background: #ededed !important;
+  border-bottom: 3px solid #111111;
 }
 .plat-enemy, .plat-player {
-  background: #8bac0f !important;
-  border: 3px solid #0f380f !important;
+  background: #c8c8c8 !important;
+  border: 3px solid #111111 !important;
 }
 .hud-enemy, .hud-player, .rpg-dlg, .px-box, .m-card, .shop-row, .kpi-sq, .req-row, .evo-box, .proto-strip, .res-sprite, .m-art {
-  background: #9bbc0f !important;
-  color: #0f380f !important;
+  background: #ededed !important;
+  color: #111111 !important;
 }
 .cmd-btn, .subtab, .price-btn, .nav-btn, input, select {
-  background: #9bbc0f !important;
-  color: #0f380f !important;
-  border-color: #0f380f !important;
+  background: #ededed !important;
+  color: #111111 !important;
+  border-color: #111111 !important;
 }
 .cmd-btn.ok, .nav-btn.active, .subtab.active, .btn-red, .btn-blue, .btn-green {
-  background: #0f380f !important;
-  color: #9bbc0f !important;
+  background: #111111 !important;
+  color: #ededed !important;
 }
 .btn-yellow, .btn-white {
-  background: #8bac0f !important;
-  color: #0f380f !important;
+  background: #c8c8c8 !important;
+  color: #111111 !important;
 }
-.hp-outer, .exp-bg { background: #9bbc0f !important; }
-.hp-inner, .exp-fill { background: #0f380f !important; }
-.hp-lbl { background: #0f380f !important; color: #9bbc0f !important; }
-.top-bar { background: #0f380f !important; color: #9bbc0f !important; }
-.stat-sq { background: #8bac0f !important; color: #0f380f !important; }
-.lv-chip { background: #9bbc0f !important; color: #0f380f !important; }
-.battle-meta { background: #0f380f !important; color: #9bbc0f !important; }
-.type-tag, .diff-badge, .badge, .chip { background: #8bac0f !important; color: #0f380f !important; }
+.hp-outer, .exp-bg { background: #ededed !important; }
+.hp-inner, .exp-fill { background: #111111 !important; }
+.hp-lbl { background: #111111 !important; color: #ededed !important; }
+.top-bar { background: #111111 !important; color: #ededed !important; }
+.stat-sq { background: #c8c8c8 !important; color: #111111 !important; }
+.lv-chip { background: #ededed !important; color: #111111 !important; }
+.battle-meta { background: #111111 !important; color: #ededed !important; }
+.type-tag, .diff-badge, .badge, .chip { background: #c8c8c8 !important; color: #111111 !important; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
@@ -116,7 +116,7 @@ html, body {
 .title-row { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
 .pokeball-dot {
   width: 18px; height: 18px; border-radius: 50%;
-  background: linear-gradient(180deg, #fff 0%, #fff 46%, var(--ink) 46%, var(--ink) 56%, #ffcb05 56%, #ffcb05 100%);
+  background: linear-gradient(180deg, #fff 0%, #fff 46%, var(--ink) 46%, var(--ink) 56%, #888888 56%, #888888 100%);
   border: 2px solid var(--ink); flex-shrink: 0;
 }
 .title {
@@ -136,7 +136,7 @@ html, body {
   flex: 1; height: 10px; background: #fff;
   border: 2px solid var(--ink); overflow: hidden; min-width: 48px;
 }
-.exp-fill { height: 100%; background: #38bdf8; transition: width 0.25s steps(8); }
+.exp-fill { height: 100%; background: #888888; transition: width 0.25s steps(8); }
 .top-stats { display: flex; gap: 6px; }
 .stat-sq {
   background: var(--paper); color: var(--ink);
@@ -147,7 +147,7 @@ html, body {
 .stat-sq span { font-size: 11px; color: var(--muted); }
 
 .proto-strip {
-  background: #fff3c4;
+  background: #efefef;
   border: 2.5px solid var(--ink);
   padding: 7px 10px;
   font-size: 13px;
@@ -181,7 +181,7 @@ html, body {
 .sec-head {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   font-size: 17px; font-weight: 700; margin: 0 0 9px;
-  border-bottom: 2px dashed #b9c2b4; padding-bottom: 6px;
+  border-bottom: 2px dashed #c4c4c4; padding-bottom: 6px;
 }
 .sub { font-size: 14.5px; color: var(--muted); line-height: 1.5; margin: 0 0 9px; font-family: "Pretendard", "Galmuri11", sans-serif; }
 
@@ -189,14 +189,14 @@ html, body {
 .screen-frame {
   border: 4px solid var(--ink);
   box-shadow: 4px 4px 0 var(--ink);
-  background: #d8f4d0;
+  background: #e5e5e5;
   overflow: hidden;
   margin-bottom: 10px;
 }
 .battle-field {
   position: relative;
   height: 320px;
-  background: linear-gradient(180deg, #98d8f8 0%, #c8ecff 48%, #98d878 48%, #6cb448 100%);
+  background: linear-gradient(180deg, #cccccc 0%, #e5e5e5 48%, #bdbdbd 48%, #888888 100%);
   padding: 10px;
   overflow: hidden;
 }
@@ -204,13 +204,13 @@ html, body {
 .plat-enemy {
   position: absolute; right: 6px; top: 132px;
   width: 164px; height: 38px;
-  background: #b8e888; border: 3px solid #488030;
+  background: #d6d6d6; border: 3px solid #666666;
   border-radius: 50%;
 }
 .plat-player {
   position: absolute; left: 4px; bottom: 8px;
   width: 174px; height: 40px;
-  background: #b8e888; border: 3px solid #488030;
+  background: #d6d6d6; border: 3px solid #666666;
   border-radius: 50%;
 }
 .sprite-px {
@@ -237,14 +237,14 @@ html, body {
 .hud-enemy {
   position: absolute; left: 10px; top: 12px;
   width: 50%; max-width: 240px;
-  background: #f8f8e8; border: 3px solid var(--ink);
+  background: #f5f5f5; border: 3px solid var(--ink);
   box-shadow: 3px 3px 0 rgba(31,36,45,0.4);
   padding: 7px 9px; z-index: 3;
 }
 .hud-player {
   position: absolute; right: 10px; bottom: 14px;
   width: 52%; max-width: 250px;
-  background: #f8f8e8; border: 3px solid var(--ink);
+  background: #f5f5f5; border: 3px solid var(--ink);
   box-shadow: 3px 3px 0 rgba(31,36,45,0.4);
   padding: 7px 9px; z-index: 3;
 }
@@ -269,7 +269,7 @@ html, body {
 }
 #paidStrip {
   flex: 1 0 100%; text-align: center; font-size: 11px; font-weight: 700;
-  color: #d9f99d; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: #e6e6e6; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
 .shake { animation: pxShake 0.35s steps(4); }
@@ -292,14 +292,14 @@ html, body {
 
 /* Classic RPG Dialogue + 2x2 Command Menu */
 .rpg-dlg {
-  background: #fafaf2;
+  background: #f7f7f7;
   border: 3px solid var(--ink);
   box-shadow: 4px 4px 0 var(--ink);
   padding: 11px;
 }
 .q-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 .diff-badge { font-size: 12px; padding: 2px 7px; border: 2px solid var(--ink); font-weight: 700; }
-.d1 { background: #bbf7d0; } .d2 { background: #fef08a; } .d3 { background: #fecaca; }
+.d1 { background: #dcdcdc; } .d2 { background: #e8e8e8; } .d3 { background: #d9d9d9; }
 .q-title { font-size: 19px; font-weight: 700; line-height: 1.4; margin: 3px 0 5px; color: var(--ink); }
 .q-sub { font-size: 14.5px; color: var(--muted); margin-bottom: 10px; font-family: "Pretendard", "Galmuri11", sans-serif; }
 .cmd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -314,16 +314,16 @@ html, body {
   cursor: pointer; display: flex; align-items: center; gap: 7px;
 }
 .cmd-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
-.cmd-btn.ok { background: #bbf7d0; border-color: #15803d; }
-.cmd-btn.ng { background: #fecaca; border-color: #b91c1c; }
+.cmd-btn.ok { background: #dcdcdc; border-color: #333333; }
+.cmd-btn.ng { background: #d9d9d9; border-color: #222222; }
 .fb-strip {
   margin-top: 9px; padding: 9px 10px; font-size: 14px; line-height: 1.45;
   border: 2.5px solid var(--ink); display: none;
 }
 .fb-strip.show { display: block; }
-.fb-ok { background: #dcfce7; }
-.fb-ng { background: #fee2e2; }
-.fb-hint { background: #fef9c3; }
+.fb-ok { background: #efefef; }
+.fb-ng { background: #eaeaea; }
+.fb-hint { background: #f0f0f0; }
 .foot-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
 
 /* Subtabs / Monster Cards (150% sprites + 120% fonts) */
@@ -341,10 +341,10 @@ html, body {
   box-shadow: 3px 3px 0 var(--ink); padding: 9px; text-align: center;
   display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
 }
-.m-card.evo-ready { background: #fff9db; border-color: #d97706; }
+.m-card.evo-ready { background: #f4f4f4; border-color: #555555; }
 .m-card.partner { border-color: var(--bezel); }
 .m-art {
-  background: #e2ebd8; border: 2px solid var(--ink);
+  background: #e8e8e8; border: 2px solid var(--ink);
   height: 118px; display: flex; align-items: center; justify-content: center;
   cursor: pointer;
 }
@@ -354,14 +354,14 @@ html, body {
   display: inline-block; font-size: 11px; font-weight: 700;
   border: 1.5px solid var(--ink); padding: 2px 6px;
 }
-.t-fire { background: #ffb3a7; }
-.t-water { background: #a5e4ff; }
-.t-grass { background: #b8f2b0; }
-.t-elec { background: #ffef99; }
-.t-fairy { background: #ffd1ef; }
+.t-fire { background: #d4d4d4; }
+.t-water { background: #d8d8d8; }
+.t-grass { background: #dcdcdc; }
+.t-elec { background: #e5e5e5; }
+.t-fairy { background: #e5e5e5; }
 
 .evo-box {
-  background: #fff3bf; border: 3px solid var(--ink);
+  background: #efefef; border: 3px solid var(--ink);
   box-shadow: 3px 3px 0 var(--ink); padding: 10px; margin-bottom: 10px;
   display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
 }
@@ -370,7 +370,7 @@ html, body {
 .result-center { text-align: center; padding: 14px 10px; }
 .res-sprite {
   width: 160px; height: 160px; margin: 10px auto;
-  background: #d8f4d0; border: 3px solid var(--ink);
+  background: #e5e5e5; border: 3px solid var(--ink);
   display: flex; align-items: center; justify-content: center;
 }
 .res-sprite img { width: 144px; height: 144px; object-fit: contain; }
@@ -388,7 +388,7 @@ html, body {
   box-shadow: 3px 3px 0 var(--ink); padding: 9px 10px;
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
 }
-.shop-row.real { background: #fff5f5; }
+.shop-row.real { background: #f4f4f4; }
 .price-btn {
   min-height: 44px; padding: 5px 12px;
   background: var(--yellow); color: var(--ink);
@@ -407,7 +407,7 @@ html, body {
   margin-top: 7px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px;
 }
 .badge { font-size: 12px; font-weight: 700; border: 1.5px solid var(--ink); padding: 2px 7px; }
-.b-wait { background: #fef08a; } .b-ok { background: #bbf7d0; } .b-hold { background: #fecaca; }
+.b-wait { background: #e8e8e8; } .b-ok { background: #dcdcdc; } .b-hold { background: #d9d9d9; }
 
 input[type="text"], input[type="password"], select {
   width: 100%; min-height: 46px; background: #fff; color: var(--ink);
@@ -424,7 +424,7 @@ input[type="text"], input[type="password"], select {
 .swatch.active { outline: 3px solid var(--yellow); }
 .doodle-preview { width: 100%; max-height: 160px; object-fit: contain; border: 2.5px solid var(--ink); background: #fff; margin-top: 6px; }
 .chip-row { display: flex; gap: 5px; flex-wrap: wrap; }
-.chip { font-size: 11px; background: #fff3bf; border: 2px solid var(--ink); padding: 2px 7px; }
+.chip { font-size: 11px; background: #efefef; border: 2px solid var(--ink); padding: 2px 7px; }
 
 .hub-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
 .hub-stat {
@@ -450,23 +450,23 @@ input[type="text"], input[type="password"], select {
 
 /* Pokedex Detail Modal (8-bit DMG) */
 .modal-backdrop {
-  position: fixed; inset: 0; background: rgba(15, 56, 15, 0.72);
+  position: fixed; inset: 0; background: rgba(17, 17, 17, 0.72);
   display: none; align-items: center; justify-content: center;
   padding: 16px; z-index: 90;
 }
 .modal-backdrop.open { display: flex; }
 .modal-card {
   width: 100%; max-width: 420px;
-  background: #9bbc0f; color: #0f380f;
-  border: 4px solid #0f380f; box-shadow: 6px 6px 0 #0f380f;
+  background: #ededed; color: #111111;
+  border: 4px solid #111111; box-shadow: 6px 6px 0 #111111;
   padding: 14px;
 }
 .dex-top {
   display: flex; align-items: center; gap: 12px;
-  border-bottom: 3px dashed #0f380f; padding-bottom: 10px; margin-bottom: 10px;
+  border-bottom: 3px dashed #111111; padding-bottom: 10px; margin-bottom: 10px;
 }
 .dex-spr {
-  width: 112px; height: 112px; background: #8bac0f; border: 3px solid #0f380f;
+  width: 112px; height: 112px; background: #c8c8c8; border: 3px solid #111111;
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .dex-spr img { width: 102px; height: 102px; object-fit: contain; }
@@ -475,10 +475,10 @@ input[type="text"], input[type="password"], select {
   margin: 8px 0 10px; font-size: 13px;
 }
 .dex-stat-cell {
-  background: #8bac0f; border: 2px solid #0f380f; padding: 6px 8px;
+  background: #c8c8c8; border: 2px solid #111111; padding: 6px 8px;
 }
 .dex-desc {
-  background: #8bac0f; border: 2px solid #0f380f; padding: 9px;
+  background: #c8c8c8; border: 2px solid #111111; padding: 9px;
   font-size: 14px; line-height: 1.5; margin-bottom: 10px;
 }
 
@@ -570,10 +570,10 @@ body.in-battle .stat-sq { padding: 3px 6px; }
   text-align: center !important;
   font-size: 15px !important;
   font-weight: 700 !important;
-  background: #0f380f !important;
-  color: #9bbc0f !important;
-  border: 4px solid #9bbc0f !important;
-  box-shadow: 0 0 0 3px #0f380f, 6px 6px 0 rgba(15, 56, 15, 0.55) !important;
+  background: #111111 !important;
+  color: #ededed !important;
+  border: 4px solid #ededed !important;
+  box-shadow: 0 0 0 3px #111111, 6px 6px 0 rgba(17, 17, 17, 0.55) !important;
   pointer-events: none !important;
   display: none;
 }
@@ -614,12 +614,12 @@ body.in-battle .stat-sq { padding: 3px 6px; }
 
 /* High-contrast EXP bar inside dark top bar (DMG-01 4-shade) */
 .top-grid-1row .exp-bg {
-  background: #306230 !important;
-  border: 2px solid #9bbc0f !important;
+  background: #555555 !important;
+  border: 2px solid #ededed !important;
   height: 10px !important;
 }
 .top-grid-1row .exp-fill {
-  background: #9bbc0f !important;
+  background: #ededed !important;
   height: 100% !important;
 }
 </style>
@@ -943,7 +943,7 @@ body.in-battle .stat-sq { padding: 3px 6px; }
 <!-- Pokedex Info Modal -->
 <div class="modal-backdrop" id="dexModal">
   <div class="modal-card">
-    <div class="sec-head" style="border-color:#0f380f;">
+    <div class="sec-head" style="border-color:#111111;">
       <span id="dmNo">No.0025</span>
       <span id="dmType" class="type-tag">전기</span>
     </div>
