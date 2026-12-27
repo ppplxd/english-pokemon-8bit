@@ -621,7 +621,7 @@ body.in-battle .stat-sq { padding: 3px 6px; }
   </header>
 
   <div class="proto-strip">
-    초등 5~6학년 영어 <strong>120문제!</strong> · <strong>약함 5문제 / 비슷함 8~10문제 / 강함 15~18문제</strong> · 관리: <strong>1234</strong>
+    초등 5~6학년 영어 <strong>120문제!</strong> · <strong>약함 5문제 / 비슷함 8~10문제 / 강함 15~18문제</strong>
   </div>
 
   <!-- TAB 1: BATTLE -->
@@ -812,7 +812,7 @@ body.in-battle .stat-sq { padding: 3px 6px; }
   <section class="panel" id="tab-admin">
     <div id="adminLock" class="px-box" style="text-align:center;">
       <h2 style="font-size:16px;margin:4px 0 8px;">이모부 관리 화면</h2>
-      <p class="sub">학습 결과·오답 단어·보상 승인·칭찬 코인 관리 (시안 비밀번호: <strong>1234</strong>)</p>
+      <p class="sub">학습 결과·오답 단어·보상 승인·칭찬 코인 관리 (관리자 전용)</p>
       <div style="max-width:200px;margin:0 auto 10px;">
         <input type="password" id="adminPin" placeholder="비밀번호 4자리" inputmode="numeric" />
       </div>
@@ -3584,7 +3584,7 @@ body.in-battle .stat-sq { padding: 3px 6px; }
     if (document.getElementById('adminPin').value.trim() === '1234') {
       unlocked = true; document.getElementById('adminLock').style.display = 'none';
       document.getElementById('adminBody').style.display = 'block'; sfxHit(); renderAdmin();
-    } else { sfxHurt(); toast('비밀번호가 달라요 (기본 1234)'); }
+    } else { sfxHurt(); toast('비밀번호가 달라요.'); }
   });
   document.getElementById('btnLockAdmin').addEventListener('click', () => {
     unlocked = false; document.getElementById('adminPin').value = '';
