@@ -509,16 +509,99 @@ input::placeholder { color: #A8998A; }
   padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); z-index: 40;
   box-shadow: 0 -2px 0 rgba(61, 52, 46, 0.15);
 }
-.nav-inner { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.nav-inner { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
 .nav-btn {
   min-height: 52px; background: #FFF8EC; color: var(--ink);
-  border: 2px solid #FFF8EC; border-radius: 14px;
-  font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 14.5px; font-weight: 400;
+  border: 2px solid #FFF8EC; border-radius: 14px; padding: 0 2px; min-width: 0; white-space: nowrap;
+  font-family: "Jua", "Noto Sans KR", sans-serif; font-size: clamp(10.5px, 3.05vw, 14.5px); font-weight: 400;
   cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
   transition: background 0.12s ease;
 }
 .nav-btn.active { background: var(--yellow); color: var(--line); border-color: #FFB300; box-shadow: inset 0 -3px 0 var(--yellow-deep); }
-.nav-sub { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 9px; letter-spacing: 0.6px; opacity: 0.65; }
+.nav-sub { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: clamp(7.5px, 2.05vw, 9px); letter-spacing: 0.4px; opacity: 0.65; }
+
+/* ===== Wrong Answer Note (오답노트) ===== */
+.wn-nav-label { position: relative; display: inline-block; line-height: 1.2; }
+.wn-badge {
+  position: absolute; top: -9px; right: -12px;
+  min-width: 17px; height: 17px; padding: 0 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--coral); color: #fff; border: 1.5px solid #fff; border-radius: 999px;
+  font-family: "Noto Sans KR", sans-serif; font-size: 10px; font-weight: 800; line-height: 1;
+}
+.wn-badge.hide { display: none; }
+.nav-btn.active .wn-badge { border-color: var(--line); }
+
+.wn-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.wn-summary-nums { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 17px; color: var(--line); line-height: 1.3; }
+.wn-summary-nums b { color: var(--coral-deep); font-weight: 400; font-size: 21px; }
+.wn-summary-nums b.ok { color: var(--mint-deep); }
+.wn-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.wn-chip {
+  min-height: 40px; padding: 4px 13px; border: 2px solid var(--line); border-radius: 999px;
+  background: #FFF8EC; color: var(--ink); font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 14px; font-weight: 400;
+  box-shadow: 0 3px 0 var(--shadow); cursor: pointer; white-space: nowrap;
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+}
+.wn-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+.wn-chip.active { background: var(--orange); color: #fff; box-shadow: 0 3px 0 var(--orange-deep); }
+
+.wn-card { padding: 12px 13px; }
+.wn-card.mastered { background: #FFFEF8; }
+.wn-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 8px; }
+.wn-tag {
+  display: inline-block; font-size: 11.5px; font-weight: 800; line-height: 1.35;
+  border: 2px solid var(--line); border-radius: 999px; padding: 1px 9px;
+  background: var(--sky-soft); color: #0C5A8C; white-space: nowrap;
+}
+.wn-tag.count { background: var(--coral-soft); color: #A3243A; }
+.wn-tag.done { background: var(--mint-soft); color: #175E28; }
+.wn-q { font-size: 17px; font-weight: 800; line-height: 1.45; margin: 2px 0 4px; color: var(--ink); }
+.wn-sub { font-size: 13.5px; color: var(--muted); margin-bottom: 9px; line-height: 1.45; }
+.wn-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 9px; }
+.wn-ans { border-radius: 12px; padding: 8px 10px; font-size: 15px; font-weight: 800; line-height: 1.4; border: 2px solid; overflow-wrap: anywhere; }
+.wn-ans span { display: block; font-size: 11.5px; font-weight: 800; margin-bottom: 2px; }
+.wn-ans-pick { background: var(--coral-soft); border-color: var(--coral); color: #8B1E33; }
+.wn-ans-right { background: var(--mint-soft); border-color: var(--mint); color: #14532D; }
+.wn-why {
+  background: #FFF6D6; border: 2px solid var(--yellow); border-radius: 12px;
+  padding: 9px 11px; font-size: 15px; font-weight: 700; line-height: 1.5; color: var(--ink); margin-bottom: 9px;
+}
+.wn-why b { display: block; font-family: "Jua", "Noto Sans KR", sans-serif; font-weight: 400; font-size: 13.5px; color: #8A5A00; margin-bottom: 2px; }
+.wn-actions { display: grid; grid-template-columns: 1fr; gap: 7px; }
+.wn-actions .btn-sm { width: 100%; min-height: 46px; font-size: 15px; }
+.wn-easy {
+  margin-top: 0; border: 0 solid var(--orange); border-radius: 14px; background: #FFFBF3;
+  padding: 0 11px; max-height: 0; opacity: 0; overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.25s ease, padding 0.3s ease, margin-top 0.3s ease, border-width 0.3s ease;
+}
+.wn-easy.open { margin-top: 9px; border-width: 2px; border-style: dashed; max-height: 640px; opacity: 1; padding: 11px; animation: wnFade 0.3s ease; }
+@keyframes wnFade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.wn-easy-row + .wn-easy-row { margin-top: 10px; }
+.wn-easy-lbl {
+  display: inline-block; font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 13.5px;
+  background: var(--yellow); border: 2px solid var(--line); border-radius: 999px; padding: 1px 10px; margin-bottom: 5px; color: var(--line);
+}
+.wn-easy-txt { font-size: 16px; font-weight: 700; line-height: 1.6; color: var(--ink); }
+.wn-easy-ex { background: #E6F6FE; border: 2px solid var(--sky); border-radius: 12px; padding: 9px 11px; font-size: 16px; font-weight: 600; line-height: 1.55; color: #0E3A52; }
+.wn-retry { margin-top: 10px; border-top: 2px dashed #F0DFC4; padding-top: 10px; }
+.wn-retry-title { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 14.5px; color: var(--line); margin-bottom: 6px; }
+.wn-retry-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.wn-retry-grid .cmd-btn { min-height: 46px; font-size: 15px; }
+.wn-retry-fb { margin-top: 8px; font-size: 14.5px; font-weight: 800; line-height: 1.5; border-radius: 12px; padding: 9px 11px; }
+.wn-retry-fb.ok { background: var(--mint-soft); border: 2px solid var(--mint); color: #14532D; }
+.wn-retry-fb.ng { background: var(--coral-soft); border: 2px solid var(--coral); color: #8B1E33; }
+.wn-empty { text-align: center; padding: 24px 14px; }
+.wn-empty-emoji { font-size: 34px; line-height: 1.2; }
+.wn-empty-txt { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 18px; color: var(--line); margin-top: 6px; }
+
+/* 이모부관리: 많이 틀린 문제 TOP 5 */
+.ad-wn-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 5px 8px; padding: 8px 0; border-bottom: 2px dashed #F0DFC4; }
+.ad-wn-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+.ad-wn-main { display: flex; align-items: flex-start; gap: 6px; min-width: 0; flex: 1 1 100%; }
+.ad-wn-rank { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 16px; color: var(--orange-deep); line-height: 1.35; min-width: 15px; }
+.ad-wn-q { font-size: 13.5px; font-weight: 700; line-height: 1.45; color: var(--ink); flex: 1; min-width: 0; }
+.ad-wn-meta { display: flex; gap: 5px; flex-wrap: wrap; margin-left: 21px; }
 
 /* ===== Pokedex Detail Modal ===== */
 .modal-backdrop {
@@ -844,6 +927,21 @@ body.in-battle .stat-sq { padding: 2px 5px; }
     </div>
   </section>
 
+  <!-- TAB: WRONG ANSWER NOTE (오답노트) -->
+  <section class="panel" id="tab-wrong">
+    <div class="px-box">
+      <div class="wn-summary">
+        <div class="wn-summary-nums">다시 볼 문제 <b id="wnTodoN">0</b>개 · 마스터 완료 <b class="ok" id="wnDoneN">0</b>개</div>
+      </div>
+      <div class="wn-filters" id="wnFilters">
+        <button type="button" class="wn-chip active" data-wf="todo">다시 볼 문제</button>
+        <button type="button" class="wn-chip" data-wf="done">마스터 완료</button>
+        <button type="button" class="wn-chip" data-wf="all">전체</button>
+      </div>
+    </div>
+    <div id="wrongList"></div>
+  </section>
+
   <!-- TAB 3: FRIENDLY SHOP -->
   <section class="panel" id="tab-shop">
     <div class="sec-head">
@@ -950,6 +1048,11 @@ body.in-battle .stat-sq { padding: 2px 5px; }
         <div class="chip-row" id="adWeakList"></div>
       </div>
 
+      <div class="px-box" id="adTopWrongBox">
+        <div class="sec-head">▶ 많이 틀린 문제 TOP 5</div>
+        <div id="adTopWrong"></div>
+      </div>
+
       <div class="px-box" id="adDoodleWrap" style="display:none;">
         <div class="sec-head">▶ 최신 그림</div>
         <img id="adDoodleImg" class="doodle-preview" alt="최신 그림" />
@@ -1004,6 +1107,7 @@ body.in-battle .stat-sq { padding: 2px 5px; }
   <div class="nav-inner">
     <button class="nav-btn active" data-tab="battle"><span>배틀</span><span class="nav-sub">BATTLE</span></button>
     <button class="nav-btn" data-tab="dex"><span>도감·센터</span><span class="nav-sub">CENTER</span></button>
+    <button class="nav-btn" data-tab="wrong"><span class="wn-nav-label">오답노트<span class="wn-badge hide" id="navWrongBadge">0</span></span><span class="nav-sub">WRONG</span></button>
     <button class="nav-btn" data-tab="shop"><span>보상샵</span><span class="nav-sub">SHOP</span></button>
     <button class="nav-btn" data-tab="admin"><span>이모부관리</span><span class="nav-sub">ADMIN</span></button>
   </div>
@@ -1187,6 +1291,7 @@ body.in-battle .stat-sq { padding: 2px 5px; }
       try { renderDexArea(); } catch (_) {}
       try { if (document.getElementById('tab-shop').classList.contains('active')) renderShop(); } catch (_) {}
       try { if (unlocked) renderAdmin(); } catch (_) {}
+      try { if (document.getElementById('tab-wrong').classList.contains('active')) renderWrongNote(); } catch (_) {}
     }
 
     async function pull() {
@@ -1344,7 +1449,8 @@ body.in-battle .stat-sq { padding: 2px 5px; }
     hints: 2, superBalls: 1, masterBalls: 0,
     solved: 0, correct: 0, lastDay: '',
     points: 0, dailyPaid: 0, dailyPaidDay: '', dailyCorrect: 0,
-    dailyGoalBonusDay: '', lastStreakBonus: ''
+    dailyGoalBonusDay: '', lastStreakBonus: '',
+    wrongNotes: {}
   };
   // 기존 저장본(시트 포함)에 새 필드가 없어도 기본값으로 안전하게 채워 준다.
   function normalizeProfile(raw) {
@@ -1356,6 +1462,21 @@ body.in-battle .stat-sq { padding: 2px 5px; }
     ['lastDay','dailyPaidDay','dailyGoalBonusDay','lastStreakBonus'].forEach(k => {
       if (typeof out[k] !== 'string') out[k] = '';
     });
+    // 오답노트: 문제별 키(q.id || q.q) → { id, lastPick, count, mastered, ts } (+ 추가문제는 q·opts·ans·cat·d·sub·hint 스냅샷)
+    const wnRaw = (src.wrongNotes && typeof src.wrongNotes === 'object' && !Array.isArray(src.wrongNotes)) ? src.wrongNotes : {};
+    const wn = {};
+    Object.keys(wnRaw).forEach(k => {
+      const n = wnRaw[k];
+      if (!n || typeof n !== 'object' || Array.isArray(n)) return;
+      wn[k] = Object.assign({}, n, {
+        id: typeof n.id === 'string' && n.id ? n.id : k,
+        lastPick: typeof n.lastPick === 'string' ? n.lastPick : '',
+        count: Number(n.count) || 0,
+        mastered: !!n.mastered,
+        ts: Number(n.ts) || 0
+      });
+    });
+    out.wrongNotes = wn;
     return out;
   }
   let profile = normalizeProfile(load('pk8_profile', PROFILE_DEFAULTS));
@@ -3078,6 +3199,135 @@ body.in-battle .stat-sq { padding: 2px 5px; }
     }
   ];
 
+  // ===== 120문제 전부 '초등 5~6학년 눈높이 더 쉽게 설명' (BASE_QS 순서와 1:1) =====
+  // why = 왜 이게 정답인지 한 줄 핵심 · tip = 절대 안 까먹는 기억 꿀팁 · ex = 실생활 예문 + 한글 해석
+  const EASY_LIST = [
+    {"why": "1년에 네 번 돌아오는 봄·여름·가을·겨울, 그게 바로 season(계절)이야!", "tip": "문장 'four ____ in a year(1년에 네 개)'에서 '네 개'가 들어갈 말은 season뿐! '씨즌' 소리로 외워. lesson은 수업, pencil은 연필, kitchen은 부엌이야.", "ex": "My favorite season is winter. (내가 가장 좋아하는 계절은 겨울이야.)"},
+    {"why": "home(집) + work(일) = 집에서 하는 일, 숙제 homework!", "tip": "home+work를 쪼개서 '집에서 하는 일'로 외워! breakfast(아침)·umbrella(우산)·museum(박물관)과 헷갈리지 않게 하자.", "ex": "I do my homework after school. (나는 학교 끝나고 숙제를 해.)"},
+    {"why": "책(book)을 빌려서 읽는 곳, 도서관은 library야!", "tip": "hospital(병원)·bakery(빵집)·station(역)은 모두 다른 장소! '라이브러리' 소리를 기억해.", "ex": "I borrowed two books at the library. (나는 도서관에서 책 두 권을 빌렸어.)"},
+    {"why": "오늘 맑은지 비 오는지 알려 주는 날씨는 weather야!", "tip": "sweater(스웨터)·brother(형제)·teacher(선생님)와 소리가 비슷해! '웨더'의 첫소리 '웨'를 꼭 기억해.", "ex": "How is the weather today? It's sunny. (오늘 날씨 어때? 맑아.)"},
+    {"why": "비 오는 날(It's rainy!)에 쓰는 건 우산, umbrella야!", "tip": "an은 '어' 소리로 시작하는 um- 앞에 와! an umbrella를 붙여서 외우면 굳어져.", "ex": "Take an umbrella. It's going to rain. (우산 챙겨. 비 올 거야.)"},
+    {"why": "태어난 날(birth)을 기억하는 날(day) = birthday, 생일이야!", "tip": "birth(태어남) + day(날)로 쪼개면 절대 안 잊어! When is your birthday?는 '생일이 언제야?'", "ex": "My birthday is on May 5th. (내 생일은 5월 5일이야.)"},
+    {"why": "아침에 첫 번째로 먹는 식사가 breakfast, 아침 식사야!", "tip": "break(깨다) + fast(밤새 안 먹은 것) = 밤새 참은 걸 깨는 첫 식사! 7시 30분은 아침! lunch는 점심, dinner는 저녁.", "ex": "I eat breakfast at 7:30. (나는 7시 30분에 아침을 먹어.)"},
+    {"why": "실험하고 관찰하는 과목, science가 바로 과학이야!", "tip": "museum에 가면 science를 자주 봐! music(음악)·history(역사)·art(미술)와 구분하자.", "ex": "My favorite subject is science. (내가 제일 좋아하는 과목은 과학이야.)"},
+    {"why": "가까이 사는 사람이 neighbor, 이웃이야!", "tip": "painter(화가)·singer(가수)·driver(운전사)는 '직업'! 이웃은 사람이 가까이(next) 사는 거야.", "ex": "Our neighbor is very kind. (우리 이웃은 정말 친절해.)"},
+    {"why": "어디론가 떠나는 여행은 trip이야!", "tip": "trip은 t로 시작하는 짧은 단어! desk(책상)·lamp(램프)·coat(코트)는 물건이라 여행이 아니야.", "ex": "We went on a trip to Jeju. (우리는 제주로 여행을 갔어.)"},
+    {"why": "상자 '안'에 쏙 들어가 있으면 in이야!", "tip": "in=상자 안, on=표면 위(닿아서), at=콕 찍은 한 점! 세 개를 세트로 외워.", "ex": "The cat is in the box. (고양이가 상자 안에 있어.)"},
+    {"why": "책상 표면에 '딱 닿아서 위'에 있으니 on이야!", "tip": "on은 '닿아 있는 위'! in은 안쪽, under는 아래쪽이야.", "ex": "The book is on the desk. (책이 책상 위에 있어.)"},
+    {"why": "침대 밑, 아래를 뜻하는 단어는 under야!", "tip": "'언더' 소리 그대로! u로 시작하고, 반대말은 over(위)야.", "ex": "The shoes are under the bed. (신발이 침대 아래에 있어.)"},
+    {"why": "정확한 시각 앞에는 at을 써! get up at 7 o'clock.", "tip": "시계에 '콕' 찍는 느낌! 시각=at(7시), 요일=on(월요일), 달·계절=in(5월)!", "ex": "I get up at seven o'clock. (나는 7시에 일어나.)"},
+    {"why": "달(month) 앞에는 in을 써! in May = 5월에.", "tip": "긴 기간은 in! in May(5월에), in summer(여름에). on은 하루(날짜·요일)에만 써.", "ex": "My birthday is in May. (내 생일은 5월에 있어.)"},
+    {"why": "요일(하루) 앞에는 on을 써! on Sundays = 일요일마다.", "tip": "on은 '하루'에 딱 붙어! on Monday. Sundays처럼 s가 붙으면 '매주 일요일마다'라는 뜻!", "ex": "We play soccer on Sundays. (우리는 일요일마다 축구를 해.)"},
+    {"why": "'버스를 타고'처럼 교통수단 앞에는 by를 써! by bus = 버스로.", "tip": "by + 교통수단! by bus, by train, by car. '걸어서'는 on foot!", "ex": "I go to school by bus. (나는 버스를 타고 학교에 가.)"},
+    {"why": "'바로 옆'은 next to! next(다음)처럼 딱 붙어 있는 옆이야.", "tip": "next to(옆에) / far from(멀리) / up to(까지) / out of(밖으로) — to가 붙으면 '옆'!", "ex": "The park is next to the school. (공원은 학교 옆에 있어.)"},
+    {"why": "손을 물로 씻는 건 wash야!", "tip": "wash(씻다)·watch(보다)·walk(걷다)·wear(입다) — w로 시작하는 4총사! 소리로 구분하자.", "ex": "I wash my hands before meals. (나는 밥 먹기 전에 손을 씻어.)"},
+    {"why": "주어 She(그녀)는 한 사람이라 동사에 -s를 붙여 plays!", "tip": "He·She·It 뒤에는 동사에 -s 요정이 붙어! She plays, He plays.", "ex": "She plays the piano every day. (그녀는 매일 피아노를 쳐.)"},
+    {"why": "TV나 영화처럼 화면으로 '보다'는 watch야!", "tip": "watch는 TV·movie·game과 짝꿍! wash(씻다)와는 발음이 '와치' vs '워시'로 달라.", "ex": "We watch TV together. (우리는 함께 TV를 봐.)"},
+    {"why": "can(할 수 있다) 뒤에는 동사원형 그대로! 그래서 run이야.", "tip": "can·will·do 같은 조동사 뒤에는 '원형 그대로'! runs, running, ran은 안 돼.", "ex": "Can you run fast? (빨리 달릴 수 있어?)"},
+    {"why": "He(그는) 한 사람이라 동사에 -s! drink → drinks.", "tip": "He 뒤에도 -s 요정! every morning은 매일 반복이라 현재형을 써.", "ex": "He drinks milk every morning. (그는 매일 아침 우유를 마셔.)"},
+    {"why": "Let's(하자) 뒤에는 동사원형! 방을 깨끗하게 clean!", "tip": "Let's + 동사원형! Let's go, Let's eat처럼 뒤는 항상 원래 모습.", "ex": "Let's clean our room. (우리 방 청소하자.)"},
+    {"why": "창문을 여는 건 open, 닫는 건 close야!", "tip": "open ↔ close는 반대말 짝꿍! Please 뒤에도 동사원형이 와.", "ex": "Please open the window. (창문 좀 열어 줘.)"},
+    {"why": "They(그들은) 여러 명이라 동사원형 study를 그대로 써!", "tip": "They는 복수라서 -s를 붙이지 않아! studies는 He/She 옆에만 와.", "ex": "They study English at school. (그들은 학교에서 영어를 공부해.)"},
+    {"why": "코끼리처럼 몸집이 크면 big!", "tip": "big ↔ small(작은). thin(마른)·short(짧은)·cold(차가운)은 크기와 상관없어.", "ex": "The elephant is very big. (코끼리는 정말 커.)"},
+    {"why": "아이스크림은 차가워! 차가운은 cold야.", "tip": "cold ↔ hot(뜨거운). warm(따뜻한)의 반대는 cool이야.", "ex": "Ice cream is cold and sweet. (아이스크림은 차갑고 달아.)"},
+    {"why": "물이 땡길 때 '목마르다'는 thirsty야!", "tip": "thirsty(목마른)는 '물', hungry(배고픈)는 '밥'! drink water가 바로 힌트야.", "ex": "I am thirsty. Can I have some water? (나 목말라. 물 좀 마셔도 돼?)"},
+    {"why": "가방이 들기 힘들 만큼 무거우면 heavy!", "tip": "heavy ↔ light(가벼운)! easy(쉬운)·soft(부드러운)·kind(친절한)와 헷갈리지 말자.", "ex": "My bag is too heavy. (내 가방은 너무 무거워.)"},
+    {"why": "퍼즐이 풀기 쉬우면 easy!", "tip": "easy ↔ difficult(어려운). '이지!' 하고 소리 내면 쉬운 거!", "ex": "This puzzle is very easy. (이 퍼즐은 아주 쉬워.)"},
+    {"why": "도서관에서는 조용히 해야 해! 조용한은 quiet이야.", "tip": "quiet(조용한) ↔ loud(시끄러운). quick(빠른)·funny(웃긴)와 철자를 구분해: qu-i-e-t!", "ex": "Be quiet in the library. (도서관에서는 조용히 해.)"},
+    {"why": "남을 잘 도와주고 다정한 친구는 kind야!", "tip": "kind(친절한)는 '킨드' 소리! slow(느린)·dark(어두운)·sour(신)는 성격이 아니야.", "ex": "He is a kind friend. (그는 친절한 친구야.)"},
+    {"why": "Where(어디) + from(~에서)은 '어디에서 왔어?' 출신을 묻는 말이라 I'm from Korea로 답해!", "tip": "질문에 from이 나오면 대답에도 from이 나와야 해!", "ex": "Where are you from? — I'm from Korea. (어디에서 왔어? — 나는 한국에서 왔어.)"},
+    {"why": "favorite = 제일 좋아하는, food = 음식! 그래서 '제일 좋아하는 음식이 뭐야?'", "tip": "What's = What is! favorite만 알면 질문이 뚫려.", "ex": "What's your favorite food? — Pizza! (제일 좋아하는 음식이 뭐야? — 피자!)"},
+    {"why": "How are you?는 안부를 묻는 인사라 기분을 말해 주면 돼: I'm great, thanks!", "tip": "How are you? 다음엔 항상 '기분'! Yes나 No로 답하지 않아.", "ex": "How are you? — I'm great, thanks. (잘 지내? — 응, 아주 좋아. 고마워.)"},
+    {"why": "고맙다는 말에는 '천만에요' You're welcome이 정답이야!", "tip": "Thank you → You're welcome, Sorry → It's OK! 인사 짝꿍으로 외워.", "ex": "Thank you for your help. — You're welcome. (도와줘서 고마워. — 천만에.)"},
+    {"why": "May I ~?는 '~해도 될까요?' 허락을 묻는 정중한 말이야!", "tip": "May I = Can I = '해도 돼요?' sit은 앉다, here는 여기!", "ex": "May I sit here? — Sure. (여기 앉아도 돼요? — 그럼요.)"},
+    {"why": "It's time for + 명사 = '~할 시간이야'! lunch는 점심!", "tip": "time for 뒤에 밥이 오면 '먹을 시간'! breakfast면 아침, bed면 잠잘 시간이야.", "ex": "It's time for lunch. (점심 먹을 시간이야.)"},
+    {"why": "Whose는 '누구의'라는 뜻이라 누구 물건인지 주인을 묻는 질문이야!", "tip": "Who는 '누구', Whose는 '누구의'! 대답에 's(누구의 것)가 붙는 걸 기억해.", "ex": "Whose cap is this? — It's Minji's cap. (이 모자 누구 거야? — 민지 거야.)"},
+    {"why": "매일 오후에 피아노를 '연습하다'는 practice야!", "tip": "practice = 연습! protect(보호하다)·prepare(준비하다)·promise(약속하다)와는 뜻이 달라.", "ex": "I practice the piano every afternoon. (나는 매일 오후에 피아노를 연습해.)"},
+    {"why": "파티에 '초대하다'는 invite야!", "tip": "invitation(초대장)에서 invite를 떼어 왔어! invent(발명하다)·arrive(도착하다)와 헷갈리지 말자.", "ex": "I want to invite you to my party. (파티에 너를 초대하고 싶어.)"},
+    {"why": "집 주소를 적을 때 쓰는 말은 address야!", "tip": "address는 '어드레스' 소리! airport(공항)·answer(대답)·autumn(가을)은 a만 같아.", "ex": "Please write your home address. (집 주소를 적어 줘.)"},
+    {"why": "친구 지우개를 '잠깐 빌리다'는 borrow야!", "tip": "borrow(빌리다) ↔ lend(빌려주다)! Can I borrow ~?는 빌릴 때 쓰는 마법 문장!", "ex": "Can I borrow your eraser? (지우개 좀 빌려도 돼?)"},
+    {"why": "과학 전시를 보러 가는 곳은 museum, 박물관이야!", "tip": "science museum = 과학관! market(시장)·office(사무실)·island(섬)와 구분하자.", "ex": "We visited the science museum. (우리는 과학관에 갔어.)"},
+    {"why": "채소를 먹으면 '건강한' 상태, stay healthy가 돼!", "tip": "health(건강) + y = healthy(건강한)! wealthy(부유한)와 소리가 '헬씨' vs '웰씨'로 달라.", "ex": "Eat vegetables to stay healthy. (건강하게 지내려면 채소를 먹어.)"},
+    {"why": "1등 상을 타는 '대회'는 contest야!", "tip": "contest(대회) vs concert(음악회)! 가운데가 'tes'면 대회, 'cer'면 음악회야.", "ex": "He won first prize in the contest. (그는 대회에서 1등을 했어.)"},
+    {"why": "우산을 '잊지 마!'는 Don't forget!", "tip": "forget ↔ remember! for(잊고) + get, '포겟' 소리로 외워.", "ex": "Don't forget your umbrella! (우산 잊지 마!)"},
+    {"why": "두 곳 A와 B '사이에'는 between! between A and B!", "tip": "between은 '두 개 사이', among은 '여러 개 사이'! and가 보이면 between이야.", "ex": "The bank is between the post office and the park. (은행은 우체국과 공원 사이에 있어.)"},
+    {"why": "내 '뒤에' 서라는 말은 Stand behind me!", "tip": "behind ↔ in front of(앞에)! be(있어) + hind(뒤) = 뒤에!", "ex": "Stand behind me, please. (내 뒤에 서 줘.)"},
+    {"why": "길을 '가로질러' 맞은편이라는 뜻은 across from이야!", "tip": "across = 가로질러! across from A = A 건너편에!", "ex": "The bakery is across from the school. (빵집은 학교 건너편에 있어.)"},
+    {"why": "'두 블록만큼' 걸리는 거리·기간에는 for를 써!", "tip": "for + 숫자·기간! for two blocks(두 블록 동안), for three days(3일 동안)!", "ex": "Go straight for two blocks. (두 블록 곧장 가.)"},
+    {"why": "모퉁이처럼 '콕 찍은 한 지점'에서 돌면 at the corner!", "tip": "at=한 점(모퉁이·역·정류장), in=넓은 안! turn left at the corner!", "ex": "Turn left at the corner. (모퉁이에서 왼쪽으로 돌아.)"},
+    {"why": "책상 '앞'에 앉아 있다는 in front of야!", "tip": "in front of ↔ behind(뒤에)! front = 앞!", "ex": "She is sitting in front of her desk. (그녀는 책상 앞에 앉아 있어.)"},
+    {"why": "'~을 잘하다'는 be good at! 그래서 good at drawing이야.", "tip": "be good at + 동명사(-ing)! at은 '콕 찍어 잘하는 점'!", "ex": "I am good at drawing. (나는 그림을 잘 그려.)"},
+    {"why": "'~에서 멀다'는 far from! from은 '~로부터'야.", "tip": "far from(멀다) ↔ near(가깝다)! from은 출발점이야.", "ex": "My house is far from the station. (우리 집은 역에서 멀어.)"},
+    {"why": "주어 you는 be동사 are와 짝꿍! What are you doing?", "tip": "I am / You are / He is / They are! you를 보면 are!", "ex": "What are you doing right now? (지금 뭐 하고 있어?)"},
+    {"why": "'지금 하고 있는 중'은 be + -ing! is 뒤에는 flying!", "tip": "is·am·are 뒤에는 꼭 -ing! Look!은 '지금 이 순간'이라는 신호야.", "ex": "Look! The bird is flying in the sky. (봐! 새가 하늘을 날고 있어.)"},
+    {"why": "last weekend(지난 주말)는 과거라 go의 과거형 went를 써!", "tip": "go - went - gone! last, yesterday, ago가 보이면 과거!", "ex": "I went to Busan last weekend. (나는 지난 주말 부산에 갔어.)"},
+    {"why": "Did로 시작하는 과거 의문문은 뒤에 동사원형! 그래서 watch야.", "tip": "Did가 과거를 다 가져가서 동사는 원래 모습! Did you watch? (watched 아님!)", "ex": "Did you watch the movie yesterday? (어제 그 영화 봤어?)"},
+    {"why": "yesterday(어제)는 과거라 eat의 과거형 ate를 써!", "tip": "eat - ate - eaten! ate는 '엣'에 가깝게 소리 내.", "ex": "She ate pizza for lunch yesterday. (그녀는 어제 점심으로 피자를 먹었어.)"},
+    {"why": "'~할 예정이야' 미래 표현은 be going to + 동사원형!", "tip": "be going to + 동사원형 = ~할 거야! tomorrow가 미래 신호야.", "ex": "We are going to visit Grandma tomorrow. (우리는 내일 할머니를 뵐 거야.)"},
+    {"why": "doesn't(does not) 뒤에는 동사원형! 그래서 like야.", "tip": "doesn't가 -s를 가져갔어! doesn't like, don't like — 뒤엔 항상 원형!", "ex": "He doesn't like carrots. (그는 당근을 안 좋아해.)"},
+    {"why": "like 뒤에는 -ing(동명사)를 써서 '그림 그리기'를 좋아한다고 말해!", "tip": "like + -ing = ~하는 걸 좋아해! like drawing = 그림 그리기를 좋아해.", "ex": "I like drawing pictures in my free time. (나는 여가 시간에 그림 그리기를 좋아해.)"},
+    {"why": "yesterday라서 make의 과거형 made를 써!", "tip": "make - made - made! '메이드' 소리로 외워.", "ex": "My mom made a cake for me yesterday. (엄마가 어제 나를 위해 케이크를 만들어 줬어.)"},
+    {"why": "공원에서 본 건 지난 일이라 see의 과거형 saw를 써!", "tip": "see - saw - seen! look(보다)의 과거는 looked라서 달라!", "ex": "I saw a cute puppy at the park. (나는 공원에서 귀여운 강아지를 봤어.)"},
+    {"why": "than(~보다) 앞에는 비교급! tall + er = taller.", "tip": "than이 보이면 '더' = -er! tall → taller!", "ex": "A giraffe is taller than a dog. (기린은 개보다 키가 커.)"},
+    {"why": "big의 비교급은 g를 한 번 더 써서 bigger!", "tip": "짧은 모음 + 자음(big)은 자음을 한 번 더! bigger (biger 아님!)", "ex": "My bag is bigger than yours. (내 가방이 네 것보다 커.)"},
+    {"why": "exciting처럼 긴 형용사는 비교급을 more로 만들어! more exciting!", "tip": "긴 단어(3음절 이상)는 more + 원급! excitinger는 없어.", "ex": "This game is more exciting than that one. (이 게임이 저것보다 더 신나.)"},
+    {"why": "good의 비교급은 불규칙하게 better야!", "tip": "good - better - best! '굿-베러-베스트' 리듬으로 외워.", "ex": "Today's weather is better than yesterday. (오늘 날씨가 어제보다 좋아.)"},
+    {"why": "easy는 y를 i로 바꾸고 -er! easy → easier.", "tip": "'자음 + y'로 끝나면 y→i + er! easy→easier, happy→happier!", "ex": "Is this test easier than the last one? (이 시험이 지난번보다 쉬워?)"},
+    {"why": "heavy도 y를 i로 바꾸고 -er → heavier!", "tip": "heavy → heavier! y를 i로 바꾸고 er를 붙여.", "ex": "The elephant is heavier than the rabbit. (코끼리가 토끼보다 무거워.)"},
+    {"why": "A를 받아서 '뿌듯하고 자랑스러운' 기분은 proud야!", "tip": "I'm proud of you!(네가 자랑스러워!)에서 proud는 '자랑스러운'!", "ex": "I felt proud because I got an A. (A를 받아서 나는 뿌듯했어.)"},
+    {"why": "'~을 무서워하다'는 be afraid of!", "tip": "be afraid of ~ = ~을 무서워해! afraid만 기억하면 of가 따라와.", "ex": "Don't be afraid of the dark. (어둠을 무서워하지 마.)"},
+    {"why": "How(어떻게) + get to(가다) = '어떻게 가니?' 교통수단을 묻는 말이야!", "tip": "대답은 By bus / On foot! how가 '어떻게'면 방법·수단을 묻는 거야.", "ex": "How do you get to school? — By bus. (학교에 어떻게 가? — 버스 타고.)"},
+    {"why": "did + last weekend(지난 주말)라서 과거 시제야!", "tip": "did와 last가 보이면 과거! '지난 주말에 뭐 했어?'", "ex": "What did you do last weekend? (지난 주말에 뭐 했어?)"},
+    {"why": "How often은 '얼마나 자주'를 물어! 그래서 Three times a week(일주일에 세 번)라고 답해.", "tip": "How often → 횟수(times)! Where → 장소, How much → 양이야.", "ex": "How often do you exercise? — Three times a week. (운동 얼마나 자주 해? — 일주일에 세 번.)"},
+    {"why": "Why(왜)로 물었으니 Because(왜냐하면)로 답해!", "tip": "Why → Because! 짝꿍 세트로 외우면 절대 안 잊어.", "ex": "Why are you smiling? — Because I'm happy. (왜 웃고 있어? — 기뻐서.)"},
+    {"why": "Could you ~?는 '~해 주실 수 있나요?' 정중한 부탁, slowly는 천천히야!", "tip": "Could you는 Can you보다 더 공손한 말! slowly는 slow + ly(천천히)!", "ex": "Could you speak slowly? (천천히 말씀해 주실 수 있나요?)"},
+    {"why": "look forward to = '~을 기대하다'! 그래서 '정말 기대하고 있어.'", "tip": "forward는 '앞으로'! 앞당겨서 기다리는 느낌 = 기대! look forward to it!", "ex": "I'm looking forward to it. (정말 기대하고 있어.)"},
+    {"why": "자연과 지구를 둘러싼 '환경'은 environment야!", "tip": "protect the environment(환경을 보호하다)를 통째로 외워! experiment(실험)·equipment(장비)와 구분하자.", "ex": "We should protect the environment. (우리는 환경을 보호해야 해.)"},
+    {"why": "에디슨이 전구를 '발명했다'는 과거라 invented!", "tip": "invent(발명하다) → invented! invite(초대하다)와 철자가 inv-e-nt vs inv-i-te로 달라.", "ex": "Thomas Edison invented the light bulb. (토머스 에디슨이 전구를 발명했어.)"},
+    {"why": "평소에 '보통' 7시에 일어나니까 usually!", "tip": "빈도부사 순서: always(100%) > usually(80%) > often > sometimes > never(0%)!", "ex": "I usually wake up at 7:00. (나는 보통 7시에 일어나.)"},
+    {"why": "안전 규칙은 정말 '중요한' 것이라 important야!", "tip": "important(중요한)는 im으로 시작! different(다른)·difficult(어려운)·delicious(맛있는)와 구분!", "ex": "Safety rules are very important. (안전 규칙은 아주 중요해.)"},
+    {"why": "플라스틱 병을 '다시 돌려' 쓰는 게 재활용, recycle이야!", "tip": "re(다시) + cycle(순환)! re가 앞에 붙으면 '다시'라는 뜻이야.", "ex": "We should recycle plastic bottles. (우리는 플라스틱 병을 재활용해야 해.)"},
+    {"why": "직접 겪어 본 '경험'은 experience야!", "tip": "ex(밖으로) + 겪어 봄 → 직접 해 보는 것! education(교육)·difference(차이)와 구분하자.", "ex": "It was a great experience for me. (그건 나에게 정말 좋은 경험이었어.)"},
+    {"why": "제시간에 오겠다고 '약속하다'는 promise야!", "tip": "promise = 약속! provide(제공하다)·prefer(더 좋아하다)와는 뜻이 달라.", "ex": "I promise I'll be on time. (제시간에 오겠다고 약속할게.)"},
+    {"why": "지하철은 빠르고 '편리한' 교통수단이라 convenient야!", "tip": "convenient(편리한) ↔ inconvenient(불편한)! 편의점 convenience store에서 찾아 봐.", "ex": "Subways are fast and convenient. (지하철은 빠르고 편리해.)"},
+    {"why": "'~에 흥미가 있다'는 be interested in! 그래서 in science야.", "tip": "be interested in + 명사! 과학 '안(in)'에 흥미가 들어가 있다고 생각해!", "ex": "I am interested in science. (나는 과학에 흥미가 있어.)"},
+    {"why": "뒤에 the rain(명사)이 오니까 because of를 써!", "tip": "because of + 명사, because + 문장! 명사가 오면 of! the rain은 명사야.", "ex": "The game was canceled because of the rain. (비 때문에 경기가 취소됐어.)"},
+    {"why": "신발을 '벗다'는 take off! 들어가기 전에 신발을 벗어.", "tip": "take off(벗다) ↔ put on(입다)! off는 '떼어 내는' 느낌!", "ex": "Take off your shoes before coming in. (들어오기 전에 신발을 벗어.)"},
+    {"why": "나갈 때 불을 '끄다'는 turn off!", "tip": "turn on(켜다) ↔ turn off(끄다)! off는 꺼진 느낌!", "ex": "Please turn off the lights when you leave. (나갈 때 불 좀 꺼 줘.)"},
+    {"why": "나가는 '대신에' 집에 있었다 = instead of going out!", "tip": "instead of + -ing(동명사)! because of는 '이유', instead of는 '대신'!", "ex": "We stayed at home instead of going out. (우리는 나가는 대신 집에 있었어.)"},
+    {"why": "'~해 줘서 고마워'는 Thank you for + -ing! 그래서 for야.", "tip": "Thank you for + 명사·-ing! for가 '~에 대한' 고마움을 이어 줘.", "ex": "Thank you for coming to my party. (파티에 와 줘서 고마워.)"},
+    {"why": "나무가 그대로 보이는 '물리적 재료'는 made of야!", "tip": "made of = 모양이 남아 있는 재료(나무→책상), made from = 성질이 바뀐 재료(우유→치즈)!", "ex": "It is made of wood. (그것은 나무로 만들어졌어.)"},
+    {"why": "'~을 찾다'는 look for! 열쇠를 찾는 중이야.", "tip": "look for(찾다) / look at(보다) / look up(찾아보다) — for가 '찾는' 느낌!", "ex": "I'm looking for my keys. (나는 열쇠를 찾고 있어.)"},
+    {"why": "yesterday라서 buy의 불규칙 과거형 bought를 써!", "tip": "buy - bought - bought! '보트' 소리! brought(가져왔다)와 r 하나 차이야.", "ex": "She bought a new backpack yesterday. (그녀는 어제 새 가방을 샀어.)"},
+    {"why": "take photos(사진을 찍다)의 과거형 took!", "tip": "take - took - taken! take photos를 통째로 외워.", "ex": "We took a lot of photos at the zoo. (우리는 동물원에서 사진을 많이 찍었어.)"},
+    {"why": "last night(어젯밤)이라 write의 과거형 wrote를 써!", "tip": "write - wrote - written! '로트' 소리로 외워.", "ex": "He wrote a letter to his friend last night. (그는 어젯밤 친구에게 편지를 썼어.)"},
+    {"why": "bring(가져오다)의 과거형은 brought야!", "tip": "bring - brought - brought! bought(샀다)와 r 하나 차이: br-ing → br-ought!", "ex": "I brought you a gift from Japan. (일본에서 너 줄 선물 가져왔어.)"},
+    {"why": "'~해야 한다'는 충고·의무는 should야!", "tip": "should + 동사원형! should(해야 해), would(~할 텐데), could(할 수 있어), might(할지도)!", "ex": "You should brush your teeth after meals. (밥 먹고 나면 이를 닦아야 해.)"},
+    {"why": "tomorrow(내일)는 미래라 will을 써서 '비가 올 거야'!", "tip": "will + 동사원형! tomorrow, next가 보이면 will!", "ex": "Tomorrow it will rain in the afternoon. (내일 오후에 비가 올 거야.)"},
+    {"why": "Have you ever ~?는 '~해 본 적 있어?' 경험을 묻는 현재완료, '가 봤다'는 been!", "tip": "Have you ever been to + 장소? = ~에 가 본 적 있어? gone은 '가서 아직 안 돌아옴'이야.", "ex": "Have you ever been to Jeju Island? (제주도에 가 본 적 있어?)"},
+    {"why": "want는 뒤에 to + 동사원형을 써! want to be a doctor!", "tip": "want + to + 동사원형! to 부정사는 want, hope, plan 다음에 잘 와.", "ex": "She wants to be a doctor in the future. (그녀는 미래에 의사가 되고 싶어.)"},
+    {"why": "finish 뒤에는 -ing(동명사)! 그래서 doing이야.", "tip": "finish + -ing! finish, enjoy, stop은 뒤에 -ing를 좋아해.", "ex": "I finished doing my homework at 6 p.m. (나는 6시에 숙제를 끝냈어.)"},
+    {"why": "if(만약) 안에서는 미래라도 will을 쓰지 않고 현재형 is를 써!", "tip": "If 절엔 현재, 뒤엔 미래(will)! '내일'이 있어도 if 안은 is!", "ex": "If it is sunny tomorrow, we'll go hiking. (내일 맑으면 우리는 등산 갈 거야.)"},
+    {"why": "'세계에서 가장 높은'처럼 the + 최상급! high → highest.", "tip": "the + -est = '가장 ~하다'! in the world는 최상급 신호!", "ex": "Mt. Everest is the highest mountain in the world. (에베레스트는 세계에서 가장 높은 산이야.)"},
+    {"why": "good의 최상급은 불규칙하게 best야!", "tip": "good - better - best! '내가 본 것 중 최고'에는 the best!", "ex": "This is the best movie I've ever seen! (이건 내가 본 영화 중 최고야!)"},
+    {"why": "bad의 비교급은 불규칙하게 worse야!", "tip": "bad - worse - worst! good-better-best와 짝으로 외워.", "ex": "Today's score is worse than yesterday's. (오늘 점수가 어제보다 나빠.)"},
+    {"why": "우리 반에서 '가장 키 큰' 학생이라 the tallest!", "tip": "the + tall + est! in our class는 최상급 신호!", "ex": "He is the tallest student in our class. (그는 우리 반에서 가장 키가 커.)"},
+    {"why": "interesting처럼 긴 형용사는 최상급도 the most + 원급!", "tip": "긴 단어는 the most + 원급! interestingest는 없어.", "ex": "This is the most interesting book in the library. (이건 도서관에서 가장 재미있는 책이야.)"},
+    {"why": "길을 건널 때는 조심해야 해! 조심하는은 careful이야.", "tip": "careful(조심하는) ↔ careless(부주의한)! care(돌봄) + ful(가득)!", "ex": "Be careful when you cross the street. (길 건널 때 조심해.)"},
+    {"why": "as와 as 사이에는 원급 그대로! 그래서 smart야.", "tip": "as + 원급 + as = '~만큼 ~하다'! smarter, smartest는 안 돼.", "ex": "She is as smart as her sister. (그녀는 언니만큼 똑똑해.)"},
+    {"why": "same(같은)의 반대말은 different(다른)!", "tip": "same ↔ different! difficult(어려운)·delicious(맛있는)와 비슷한 소리라 조심!", "ex": "The two bags look different. (두 가방은 달라 보여.)"},
+    {"why": "How tall은 tall(키가 큰)라서 키를, How old는 old(나이 든)라서 나이를 물어!", "tip": "How + 형용사! How tall=키, How old=나이, How heavy=무게, How long=길이!", "ex": "How tall are you? / How old are you? (키가 몇이야? / 몇 살이야?)"},
+    {"why": "권유를 정중하게 거절할 때는 No, thank you.", "tip": "Would you like ~?는 정중한 권유! 받으면 Yes, please, 거절은 No, thank you!", "ex": "Would you like some juice? — No, thank you. (주스 좀 마실래? — 아니, 괜찮아. 고마워.)"},
+    {"why": "throat가 '목구멍'이라 sore throat는 목이 아프다는 뜻이야!", "tip": "sore = 아픈! sore throat(목), sore back(허리), sore eyes(눈)!", "ex": "I have a sore throat. (나 목이 아파.)"},
+    {"why": "up to you는 '너에게 달렸다' = 네가 정해!", "tip": "It's up to you = 네 마음대로 정해! '네 결정에 달렸어.'", "ex": "Where shall we eat? — It's up to you. (어디서 먹을까? — 네가 정해.)"},
+    {"why": "mean은 '의미하다'라서 What do you mean?은 '무슨 뜻이야?'라고 되묻는 말이야!", "tip": "mean = 의미하다! 뜻을 다시 물을 때 What do you mean?", "ex": "What do you mean? Can you say it again? (무슨 뜻이야? 다시 말해 줄래?)"},
+    {"why": "'기다릴 수가 없다(can't wait)'는 너무 보고 싶어서 못 참겠다는 뜻!", "tip": "I can't wait to + 동사 = 빨리 ~하고 싶어! 기대될 때 쓰는 표현!", "ex": "I can't wait to see you! (빨리 너를 보고 싶어!)"}
+  ];
+  const EASY_EXPLAIN = {};
+  BASE_QS.forEach((q, i) => { if (EASY_LIST[i]) EASY_EXPLAIN[q.q] = EASY_LIST[i]; });
+  // 이모부 추가문제(customQs)는 EASY_EXPLAIN에 없으므로 easyOf()가 힌트·정답으로 기본 설명을 만들어 준다.
+
+
   const GAME_SHOP = [
     { id:'hint', name:'힌트권 2장', desc:'배틀 중 힌트 바로 확인!', price:30 },
     { id:'super', name:'슈퍼볼 1개', desc:'포획 확률 +25% 상승!', price:60 },
@@ -3180,6 +3430,7 @@ body.in-battle .stat-sq { padding: 2px 5px; }
     document.getElementById('btnHintN').textContent = profile.hints;
     document.getElementById('shopCoins').textContent = `${profile.coins} 코인`;
     updatePointsUi();
+    try { updateWrongBadge(); } catch (_) {}
   }
 
   // ===== Nav =====
@@ -3193,6 +3444,7 @@ body.in-battle .stat-sq { padding: 2px 5px; }
       if (btn.dataset.tab === 'dex') { renderDexArea(); updateDoodleUi(); }
       if (btn.dataset.tab === 'shop') renderShop();
       if (btn.dataset.tab === 'admin') renderAdmin();
+      if (btn.dataset.tab === 'wrong') renderWrongNote();
       const arenaVis = document.getElementById('battleArena').style.display !== 'none';
       document.body.classList.toggle('in-battle', btn.dataset.tab === 'battle' && arenaVis);
     });
@@ -3381,6 +3633,7 @@ body.in-battle .stat-sq { padding: 2px 5px; }
       sfxHurt();
       battle.combo = 0;
       battle.playerHp = Math.max(0, battle.playerHp - 1);
+      recordWrong(q, chosen); // 📒 오답노트 자동 기록 (count+1 · lastPick · mastered=false · ts) + 저장/동기화
       if (!battle.wrongOnce) {
         battle.wrongOnce = true;
         if (!weakWords.includes(q.ans)) {
@@ -3843,6 +4096,27 @@ body.in-battle .stat-sq { padding: 2px 5px; }
     document.getElementById('adWeakList').innerHTML = weakWords.length
       ? weakWords.map(w => `<span class="chip">${w}</span>`).join('')
       : `<span class="sub" style="margin:0;">아직 틀린 단어 없음!</span>`;
+    // 많이 틀린 문제 TOP 5 (틀린 횟수 순 · 문제·카테고리·틀린 횟수·마스터 여부)
+    const adTop = document.getElementById('adTopWrong');
+    if (adTop) {
+      const top5 = wrongNoteEntries().slice().sort((a, b) =>
+        (Number(b.note.count) || 0) - (Number(a.note.count) || 0) || (Number(b.note.ts) || 0) - (Number(a.note.ts) || 0)
+      ).slice(0, 5);
+      adTop.innerHTML = top5.length
+        ? top5.map((x, i) => `
+            <div class="ad-wn-row">
+              <div class="ad-wn-main">
+                <span class="ad-wn-rank">${i + 1}</span>
+                <span class="wn-tag">${escHtml(wnCat(x.info.cat))}</span>
+                <span class="ad-wn-q">${escHtml(x.info.q)}</span>
+              </div>
+              <div class="ad-wn-meta">
+                <span class="wn-tag count">${Number(x.note.count) || 0}번 틀림</span>
+                <span class="wn-tag ${x.note.mastered ? 'done' : ''}">${x.note.mastered ? '✓ 마스터 완료' : '다시 볼 문제'}</span>
+              </div>
+            </div>`).join('')
+        : `<p class="sub" style="margin:0;">아직 틀린 문제가 없어요.</p>`;
+    }
     const d = load('pk8_doodle', null);
     if (d && d.img) { document.getElementById('adDoodleWrap').style.display = 'block'; document.getElementById('adDoodleImg').src = d.img; }
     SYNC.renderStatus();
@@ -3881,8 +4155,260 @@ body.in-battle .stat-sq { padding: 2px 5px; }
     sfxHit(); toast('문제 추가 완료!');
   });
 
+  // ===== 오답노트 (Wrong Answer Note) — 배틀 오답 자동 기록 · 쉬운 설명 · 다시 풀기(마스터) =====
+  const WN_CAT_LABEL = { '문장/대화': '문장·대화' };
+  let wrongFilter = 'todo';            // todo(다시 볼 문제) | done(마스터 완료) | all(전체)
+  const wrongOpen = new Set();         // 🐣 더 쉽게 설명을 펼쳐 둔 문제 키
+  const wrongRetryOpen = new Set();    // 🔁 다시 풀어 보기를 열어 둔 문제 키
+  const wrongRetryState = {};          // 문제 키 → { opts:[셔플된 4지선다], picked, result:'ok'|'ng' }
+  let renderedWrongKeys = [];          // 현재 화면에 그려진 카드의 문제 키 (data-idx로 연결)
+
+  function wnKey(q) { return q && (q.id || q.q); }
+  function wnCat(c) { const s = String(c || '추가'); return WN_CAT_LABEL[s] || s; }
+  function wnDiffLabel(d) { return d === 1 ? '초급' : d === 2 ? '중급' : '상급'; }
+
+  // 기본 120문제는 BASE_QS·customQs에서 원문을 찾고, 없으면 오답노트에 함께 저장해 둔 스냅샷(이모부 추가문제)을 쓴다.
+  function resolveWrongInfo(key, note) {
+    let src = BASE_QS.find(x => wnKey(x) === key) || customQs.find(x => wnKey(x) === key);
+    if (!src && note && note.q && note.ans) src = note;
+    if (!src || !src.ans) return null;
+    return {
+      q: src.q, sub: src.sub || '', ans: src.ans,
+      opts: Array.isArray(src.opts) ? src.opts.slice() : [],
+      cat: src.cat || '추가', d: Number(src.d) || 1, hint: src.hint || ''
+    };
+  }
+
+  // 🐣 더 쉽게 설명: 120문제 전부 EASY_EXPLAIN, 추가문제는 힌트·정답 기반 기본 설명
+  function easyOf(q) {
+    const e = EASY_EXPLAIN[q.q];
+    if (e) return e;
+    return {
+      why: `정답은 '${q.ans}'이야. ${q.hint ? '힌트: ' + q.hint : '문제를 천천히 다시 읽어 보자.'}`,
+      tip: `'${q.ans}'와 내가 고른 답을 나란히 놓고 어떤 점이 다른지 비교해 봐!`,
+      ex: `'${q.ans}'가 들어간 문장을 소리 내어 한 번 읽어 보면 기억에 오래 남아.`
+    };
+  }
+
+  function wrongNoteEntries() {
+    const notes = (profile && profile.wrongNotes && typeof profile.wrongNotes === 'object') ? profile.wrongNotes : {};
+    return Object.keys(notes).map(key => {
+      const note = notes[key];
+      const info = resolveWrongInfo(key, note);
+      return info ? { key, note, info } : null;
+    }).filter(Boolean).sort((a, b) => {
+      const am = a.note.mastered ? 1 : 0, bm = b.note.mastered ? 1 : 0;
+      if (am !== bm) return am - bm; // 다시 볼 문제 먼저
+      const c = (Number(b.note.count) || 0) - (Number(a.note.count) || 0);
+      if (c) return c;               // 많이 틀린 문제 먼저
+      return (Number(b.note.ts) || 0) - (Number(a.note.ts) || 0);
+    });
+  }
+
+  function wrongCounts() {
+    const all = wrongNoteEntries();
+    let done = 0;
+    all.forEach(x => { if (x.note.mastered) done += 1; });
+    return { total: all.length, done, todo: all.length - done };
+  }
+
+  function updateWrongBadge() {
+    const el = document.getElementById('navWrongBadge');
+    if (!el) return;
+    const todo = wrongCounts().todo;
+    el.textContent = todo > 99 ? '99+' : String(todo);
+    el.classList.toggle('hide', todo <= 0);
+  }
+
+  // 배틀 중 오답 선택 → 자동 기록. BASE_QS 밖(이모부 추가문제)은 카드에 보여 줄 원문도 함께 저장(pk8_profile JSON에 그대로 동기화).
+  function recordWrong(q, chosen) {
+    const key = wnKey(q);
+    if (!key) return;
+    if (!profile.wrongNotes || typeof profile.wrongNotes !== 'object') profile.wrongNotes = {};
+    const prev = (profile.wrongNotes[key] && typeof profile.wrongNotes[key] === 'object') ? profile.wrongNotes[key] : {};
+    const entry = {
+      id: key,
+      lastPick: String(chosen == null ? '' : chosen),
+      count: (Number(prev.count) || 0) + 1,
+      mastered: false,
+      ts: Date.now()
+    };
+    const isBase = BASE_QS.some(b => wnKey(b) === key);
+    if (!isBase) {
+      entry.q = q.q; entry.cat = q.cat || '추가'; entry.d = Number(q.d) || 1;
+      entry.sub = q.sub || '';
+      entry.opts = Array.isArray(q.opts) ? q.opts.slice(0, 6) : [];
+      entry.ans = q.ans; entry.hint = q.hint || '';
+    }
+    profile.wrongNotes[key] = entry;
+    save('pk8_profile', profile);
+    updateWrongBadge();
+  }
+
+  function wnShuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  function wnRetryHtml(idx, key, info) {
+    const st = wrongRetryState[key];
+    if (!st) return '';
+    const rows = st.opts.map((opt, i) => {
+      let cls = 'cmd-btn';
+      if (st.picked === opt) cls += st.result === 'ok' ? ' ok' : ' ng';
+      else if (st.result === 'ng' && opt === info.ans) cls += ' ok'; // 오답이면 정답도 함께 표시
+      const dis = (st.result === 'ok' || st.picked === opt) ? ' disabled' : '';
+      return `<button type="button" class="${cls}" data-wn-act="pick" data-idx="${idx}" data-oi="${i}"${dis}><span>▶</span><span>${escHtml(opt)}</span></button>`;
+    }).join('');
+    const fb = st.result === 'ok'
+      ? '완전 이해 완료! 🎉 이 문제는 마스터 완료! 다음에 또 나오면 바로 맞힐 수 있어.'
+      : st.result === 'ng'
+        ? '괜찮아! 다시 쉬운 설명을 보고 해 보자! (🐣 더 쉽게 설명을 펼쳐 뒀어!)'
+        : '';
+    return `
+      <div class="wn-retry">
+        <div class="wn-retry-title">🔁 다시 풀어 보기 — 알맞은 답을 골라 봐!</div>
+        <div class="wn-retry-grid">${rows}</div>
+        ${st.result ? `<div class="wn-retry-fb ${st.result === 'ok' ? 'ok' : 'ng'}">${fb}</div>` : ''}
+      </div>`;
+  }
+
+  function wnCardHtml(idx, entry) {
+    const { key, note, info } = entry;
+    const easy = easyOf(info);
+    const open = wrongOpen.has(key);
+    const retryOpen = wrongRetryOpen.has(key);
+    const mastered = !!note.mastered;
+    const count = Number(note.count) || 0;
+    const pick = note.lastPick || '(기록 없음)';
+    return `
+      <div class="px-box wn-card${mastered ? ' mastered' : ''}">
+        <div class="wn-card-head">
+          <span class="wn-tag">${escHtml(wnCat(info.cat))}</span>
+          <span class="diff-badge d${info.d}">${wnDiffLabel(info.d)}</span>
+          <span class="wn-tag count">${count}번 틀림</span>
+          ${mastered ? '<span class="wn-tag done">✓ 마스터 완료</span>' : ''}
+        </div>
+        <div class="wn-q">${escHtml(info.q)}</div>
+        ${info.sub ? `<div class="wn-sub">${escHtml(info.sub)}</div>` : ''}
+        <div class="wn-answers">
+          <div class="wn-ans wn-ans-pick"><span>내가 고른 답 ✕</span>${escHtml(pick)}</div>
+          <div class="wn-ans wn-ans-right"><span>정답 ✓</span>${escHtml(info.ans)}</div>
+        </div>
+        <div class="wn-why"><b>💡 한 줄 핵심 설명</b>${escHtml(easy.why)}</div>
+        <div class="wn-actions">
+          <button type="button" class="btn btn-yellow btn-sm" data-wn-act="easy" data-idx="${idx}" aria-expanded="${open ? 'true' : 'false'}">🐣 더 쉽게 설명 ${open ? '접기' : '보기'}</button>
+          <button type="button" class="btn btn-blue btn-sm" data-wn-act="retry" data-idx="${idx}">${mastered ? '🔁 다시 연습' : '🔁 다시 풀어 보기'}</button>
+        </div>
+        <div class="wn-easy${open ? ' open' : ''}">
+          <div class="wn-easy-row"><span class="wn-easy-lbl">🧠 기억 꿀팁</span><div class="wn-easy-txt">${escHtml(easy.tip)}</div></div>
+          <div class="wn-easy-row"><span class="wn-easy-lbl">🗣️ 실생활 예문</span><div class="wn-easy-ex">${escHtml(easy.ex)}</div></div>
+        </div>
+        ${retryOpen ? wnRetryHtml(idx, key, info) : ''}
+      </div>`;
+  }
+
+  function renderWrongNote() {
+    const listEl = document.getElementById('wrongList');
+    if (!listEl) return;
+    const all = wrongNoteEntries();
+    const done = all.filter(x => x.note.mastered);
+    const todo = all.filter(x => !x.note.mastered);
+    const tn = document.getElementById('wnTodoN'), dn = document.getElementById('wnDoneN');
+    if (tn) tn.textContent = todo.length;
+    if (dn) dn.textContent = done.length;
+    document.querySelectorAll('#wnFilters .wn-chip').forEach(ch => ch.classList.toggle('active', ch.dataset.wf === wrongFilter));
+    const list = wrongFilter === 'todo' ? todo : wrongFilter === 'done' ? done : all;
+    renderedWrongKeys = list.map(x => x.key);
+    if (!all.length) {
+      listEl.innerHTML = `<div class="px-box wn-empty"><div class="wn-empty-emoji">🌟</div><div class="wn-empty-txt">아직 틀린 문제가 없어! 최고야! 🌟</div><p class="sub" style="margin:7px 0 0;">배틀에서 틀린 문제는 여기에 자동으로 모여.</p></div>`;
+    } else if (!list.length) {
+      const msg = wrongFilter === 'done' ? '아직 마스터한 문제가 없어! 하나씩 다시 풀어 보자 💪' : '다시 볼 문제가 없어! 전부 마스터했어! 🎉';
+      listEl.innerHTML = `<div class="px-box wn-empty"><div class="wn-empty-emoji">🎉</div><div class="wn-empty-txt">${msg}</div></div>`;
+    } else {
+      listEl.innerHTML = list.map((x, i) => wnCardHtml(i, x)).join('');
+    }
+    updateWrongBadge();
+  }
+
+  // 다시 풀기 채점 — 정답: mastered=true(마스터 완료로 이동). 오답: count+1 · mastered=false · 쉬운 설명 자동 펼침.
+  // 재도전에서는 현실 포인트(P)를 지급하지 않는다(어뷰징 방지) — 칭찬 피드백만!
+  function wrongNoteAnswer(key, chosen) {
+    const note = profile.wrongNotes && profile.wrongNotes[key];
+    if (!note) return;
+    const info = resolveWrongInfo(key, note);
+    const st = wrongRetryState[key];
+    if (!info || !st) return;
+    if (chosen === info.ans) {
+      // 정답이면 마스터 완료로 이동! (내가 고른 답 ✕ 칸에는 마지막으로 틀렸던 답이 그대로 남는다)
+      note.mastered = true; note.ts = Date.now();
+      save('pk8_profile', profile);
+      st.picked = chosen; st.result = 'ok';
+      sfxHit();
+      toast('완전 이해 완료! 🎉');
+    } else {
+      note.count = (Number(note.count) || 0) + 1;
+      note.lastPick = chosen;
+      note.mastered = false;
+      note.ts = Date.now();
+      save('pk8_profile', profile);
+      st.picked = chosen; st.result = 'ng';
+      wrongOpen.add(key); // 쉬운 설명 자동 펼침
+      sfxHurt();
+      toast('괜찮아! 다시 쉬운 설명을 보고 해 보자!');
+    }
+    renderWrongNote();
+  }
+
+  document.querySelectorAll('#wnFilters .wn-chip').forEach(ch => {
+    ch.addEventListener('click', () => { sfxSelect(); wrongFilter = ch.dataset.wf; renderWrongNote(); });
+  });
+
+  (function bindWrongList() {
+    const listEl = document.getElementById('wrongList');
+    if (!listEl) return;
+    listEl.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-wn-act]');
+      if (!btn || btn.disabled) return;
+      const key = renderedWrongKeys[Number(btn.dataset.idx)];
+      if (!key) return;
+      const act = btn.dataset.wnAct;
+      if (act === 'easy') {
+        // 부드럽게 펼치기 위해 다시 그리지 않고 클래스만 토글
+        const card = btn.closest('.wn-card');
+        const box = card ? card.querySelector('.wn-easy') : null;
+        if (!box) return;
+        const isOpen = box.classList.toggle('open');
+        if (isOpen) wrongOpen.add(key); else wrongOpen.delete(key);
+        btn.textContent = isOpen ? '🐣 더 쉽게 설명 접기' : '🐣 더 쉽게 설명 보기';
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        sfxSelect();
+      } else if (act === 'retry') {
+        sfxSelect();
+        if (wrongRetryOpen.has(key)) {
+          wrongRetryOpen.delete(key); delete wrongRetryState[key];
+        } else {
+          const entry = wrongNoteEntries().find(x => x.key === key);
+          if (!entry) return;
+          const opts = entry.info.opts.length >= 2 ? wnShuffle(entry.info.opts) : [entry.info.ans];
+          wrongRetryOpen.add(key);
+          wrongRetryState[key] = { opts, picked: null, result: null };
+        }
+        renderWrongNote();
+      } else if (act === 'pick') {
+        const st = wrongRetryState[key];
+        if (!st || st.result === 'ok') return;
+        const chosen = st.opts[Number(btn.dataset.oi)];
+        if (chosen == null) return;
+        wrongNoteAnswer(key, chosen);
+      }
+    });
+  })();
+
   renderHud();
   updateDoodleUi();
+  renderWrongNote();
   SYNC.start();
 })();
 </script>
