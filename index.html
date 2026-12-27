@@ -101,11 +101,18 @@ html, body {
 }
 .top-left { flex: 1; min-width: 0; }
 .title-row { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
-.pokeball-dot {
-  width: 18px; height: 18px; border-radius: 50%;
-  background: linear-gradient(180deg, #FF6B81 0%, #FF6B81 44%, #3D342E 44%, #3D342E 56%, #FFFFFF 56%, #FFFFFF 100%);
-  border: 2px solid #FFF8EC; flex-shrink: 0;
+/* 왼쪽 상단 몬스터볼(관리자 진입) — 헤더 장식처럼 작고 귀엽게 */
+.pokeball-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; padding: 0; margin: -2px 0; flex-shrink: 0;
+  background: transparent; border: 0; border-radius: 50%; cursor: pointer;
+  opacity: 0.96; transition: transform 0.08s ease, opacity 0.12s ease;
 }
+.pokeball-btn svg { display: block; width: 21px; height: 21px; pointer-events: none; }
+.pokeball-btn:hover { opacity: 1; }
+.pokeball-btn:active { transform: scale(0.88) rotate(-14deg); }
+.pokeball-btn:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.top-grid-1row > .pokeball-btn { align-self: center; }
 .title {
   font-family: "Jua", "Noto Sans KR", sans-serif;
   font-size: 19px; font-weight: 400; margin: 0; color: #FFF8EC;
@@ -483,16 +490,31 @@ input[type="text"]:focus, input[type="password"]:focus, select:focus {
 }
 input::placeholder { color: #A8998A; }
 .field-grid { display: grid; gap: 8px; }
-#doodleCanvas {
-  width: 100%; height: 160px; background: #fff;
-  border: 2px solid var(--line); border-radius: 12px; touch-action: none; display: block;
-}
-.color-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
-.swatch { width: 30px; height: 30px; border: 2.5px solid var(--line); border-radius: 50%; cursor: pointer; }
-.swatch.active { outline: 3px solid var(--orange); outline-offset: 2px; }
-.doodle-preview { width: 100%; max-height: 160px; object-fit: contain; border: 2px solid var(--line); border-radius: 12px; background: #fff; margin-top: 6px; }
 .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip { font-size: 12px; font-weight: 700; background: var(--track); border: 2px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+
+/* ===== Rule mini cards (허브 규칙 요약) ===== */
+.rule-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rule-card {
+  background: #FFFDF7; border: 2px solid #F0DFC4; border-radius: 14px;
+  padding: 9px 10px 10px; min-width: 0;
+}
+.rc-head { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.rc-ico {
+  width: 26px; height: 26px; flex-shrink: 0; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 15px; line-height: 1; border: 1.5px solid rgba(61, 52, 46, 0.12);
+}
+.rc-i-battle { background: var(--coral-soft); }
+.rc-i-point { background: #FFF1BF; }
+.rc-i-coin { background: var(--mint-soft); }
+.rc-i-note { background: var(--sky-soft); }
+.rc-title { font-family: "Jua", "Noto Sans KR", sans-serif; font-weight: 400; font-size: 14.5px; color: var(--line); line-height: 1.2; }
+.rc-line { margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.5; color: var(--ink); word-break: keep-all; }
+.rc-line + .rc-line { margin-top: 2px; }
+.rc-line b { font-weight: 800; color: var(--line); }
+.rc-note { display: block; margin-top: 3px; font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--muted); }
+@media (max-width: 340px) { .rule-cards { grid-template-columns: 1fr; } }
 
 .hub-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
 .hub-stat {
@@ -509,16 +531,16 @@ input::placeholder { color: #A8998A; }
   padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); z-index: 40;
   box-shadow: 0 -2px 0 rgba(61, 52, 46, 0.15);
 }
-.nav-inner { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.nav-inner { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .nav-btn {
   min-height: 52px; background: #FFF8EC; color: var(--ink);
   border: 2px solid #FFF8EC; border-radius: 14px; padding: 0 2px; min-width: 0; white-space: nowrap;
-  font-family: "Jua", "Noto Sans KR", sans-serif; font-size: clamp(10.5px, 3.05vw, 14.5px); font-weight: 400;
+  font-family: "Jua", "Noto Sans KR", sans-serif; font-size: clamp(11px, 3.4vw, 15px); font-weight: 400;
   cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
   transition: background 0.12s ease;
 }
 .nav-btn.active { background: var(--yellow); color: var(--line); border-color: #FFB300; box-shadow: inset 0 -3px 0 var(--yellow-deep); }
-.nav-sub { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: clamp(7.5px, 2.05vw, 9px); letter-spacing: 0.4px; opacity: 0.65; }
+.nav-sub { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: clamp(7.5px, 2.1vw, 9.5px); letter-spacing: 0.4px; opacity: 0.65; }
 
 /* ===== Wrong Answer Note (오답노트) ===== */
 .wn-nav-label { position: relative; display: inline-block; line-height: 1.2; }
@@ -697,10 +719,10 @@ body.in-battle .stat-sq { padding: 2px 5px; }
   #battleArena.is-grid .cmd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* ===== Compact 5-cell one-row Top Bar ===== */
+/* ===== Compact one-row Top Bar (포켓볼 | LV | EXP | 코인 | P(원) | 보유) ===== */
 .top-bar.top-grid-1row {
   display: grid !important;
-  grid-template-columns: auto minmax(24px, 1fr) auto auto auto !important;
+  grid-template-columns: auto auto minmax(24px, 1fr) auto auto auto !important;
   align-items: center !important;
   gap: 4px !important;
   padding: 5px 6px !important;
@@ -714,8 +736,8 @@ body.in-battle .stat-sq { padding: 2px 5px; }
 .top-grid-1row .stat-sq { display: flex; align-items: baseline; gap: 3px; padding: 3px 6px !important; min-width: 0 !important; white-space: nowrap; }
 .top-grid-1row .stat-sq b { font-size: 12px !important; color: var(--ink); }
 .top-grid-1row .stat-sq span { font-size: 9px !important; color: var(--muted); }
-.top-grid-1row > .tg-cell:nth-child(4) b { color: #E0435C !important; }
-.top-grid-1row > .tg-cell:nth-child(4) span { color: #C2601A !important; }
+.top-grid-1row > .tg-cell:nth-child(5) b { color: #E0435C !important; }
+.top-grid-1row > .tg-cell:nth-child(5) span { color: #C2601A !important; }
 /* EXP bar inside dark header: cream track + sunshine→tangering fill */
 .top-grid-1row .exp-bg {
   background: var(--track) !important;
@@ -746,7 +768,8 @@ body.in-battle .stat-sq { padding: 2px 5px; }
 <div class="app">
   <!-- Header -->
   <header class="top-bar top-grid-1row">
-    <div class="tg-cell tg-lv"><span class="pokeball-dot"></span><span class="lv-chip" id="hudLv">LV.1</span></div>
+    <button type="button" class="pokeball-btn" id="btnAdminBall" aria-label="관리자" title=""><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="#FFFFFF"/><path d="M1.5 12a10.5 10.5 0 0 1 21 0Z" fill="#FF6B81"/><rect x="1.5" y="10.7" width="21" height="2.6" fill="#3D342E"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#3D342E" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="#FFFFFF" stroke="#3D342E" stroke-width="2.2"/><circle cx="12" cy="12" r="1.25" fill="#FFD54F"/></svg></button>
+    <div class="tg-cell tg-lv"><span class="lv-chip" id="hudLv">LV.1</span></div>
     <div class="tg-cell tg-exp">
       <div class="exp-row"><span>EXP</span><div class="exp-bg"><div class="exp-fill" id="hudXpFill" style="width:20%"></div></div><span id="hudXpTxt">20/100</span></div>
     </div>
@@ -791,13 +814,29 @@ body.in-battle .stat-sq { padding: 2px 5px; }
 
       <div class="px-box">
         <div class="sec-head">▶ 규칙 요약</div>
-        <p class="sub" style="margin:0;">
-          • <strong>정답 1문제당 1P = 1원</strong> 적립: 쉬움 <strong>+5P</strong> · 보통 <strong>+10P</strong> · 어려움 <strong>+15P</strong><br />
-          • 하루 <strong>목표 20문제</strong> 달성 → <strong>+50P</strong> · 하루 <strong>유급 상한 40문제</strong> (초과분은 코인·경험치만)<br />
-          • <strong>5일 연속 출석</strong> → <strong>+200P</strong> · 하루 그림 미션 → <strong>+10코인 +50P</strong><br />
-          • <strong>포인트(P)</strong>는 상점의 <strong>현실 보상</strong> 교환 전용, <strong>코인</strong>은 <strong>게임 아이템</strong> 구매 전용!<br />
-          • 같은 포켓몬 <strong>3마리</strong> 모으면 진화! 남는 포켓몬은 센터 보관!
-        </p>
+        <div class="rule-cards">
+          <div class="rule-card">
+            <div class="rc-head"><span class="rc-ico rc-i-battle">⚔️</span><span class="rc-title">배틀·포획</span></div>
+            <div class="rc-line">맞히면 상대 <b>HP 감소</b> (쉬움 5 · 비슷함 8~10 · 강함 15~18문제)</div>
+            <div class="rc-line"><b>5번 틀리면 실패</b> · 같은 포켓몬 <b>3마리 모으면 진화!</b></div>
+          </div>
+          <div class="rule-card">
+            <div class="rc-head"><span class="rc-ico rc-i-point">💎</span><span class="rc-title">포인트 (1P = 1원)</span></div>
+            <div class="rc-line">쉬움 <b>+5P</b> · 보통 <b>+10P</b> · 어려움 <b>+15P</b></div>
+            <div class="rc-line">하루 <b>20문제 달성 +50P</b> · <b>5일 연속 +200P</b></div>
+            <div class="rc-note">유급은 하루 40문제까지</div>
+          </div>
+          <div class="rule-card">
+            <div class="rc-head"><span class="rc-ico rc-i-coin">🪙</span><span class="rc-title">게임 코인</span></div>
+            <div class="rc-line">배틀·포획으로 모아서 <b>힌트권·슈퍼볼·마스터볼</b> 구매</div>
+            <div class="rc-note">현실 포인트랑 따로 써서 안 아까워!</div>
+          </div>
+          <div class="rule-card">
+            <div class="rc-head"><span class="rc-ico rc-i-note">📒</span><span class="rc-title">오답노트</span></div>
+            <div class="rc-line">틀린 문제 자동 저장</div>
+            <div class="rc-line"><b>🐣 쉬운 설명</b> 보고 <b>다시 맞히면 마스터!</b></div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -905,26 +944,6 @@ body.in-battle .stat-sq { padding: 2px 5px; }
       <p class="sub">5계열 × 3단계 진화 = 총 15마리! 전부 모아 보자.</p>
       <div class="mon-grid" id="dexGrid"></div>
     </div>
-
-    <!-- Doodle Bonus Board (1/day enforced) -->
-    <div class="px-box" style="margin-top:14px;">
-      <div class="sec-head">
-        <span>▶ 오늘의 그림 보드</span>
-        <span class="diff-badge d1" id="doodleBadge">하루 1회 +10코인 +50P</span>
-      </div>
-      <p class="sub">좋아하는 포켓몬을 그려 저장하면 이모부 화면에 보이고, 하루 첫 저장에 +10코인 +50P!</p>
-      <canvas id="doodleCanvas" width="640" height="280"></canvas>
-      <div class="color-row" id="colorRow">
-        <button class="swatch active" data-c="#1f242d" style="background:#1f242d;"></button>
-        <button class="swatch" data-c="#dc2626" style="background:#dc2626;"></button>
-        <button class="swatch" data-c="#2a75bb" style="background:#2a75bb;"></button>
-        <button class="swatch" data-c="#ffcb05" style="background:#ffcb05;"></button>
-        <button class="swatch" data-c="#38c149" style="background:#38c149;"></button>
-        <button class="swatch" data-c="#f472b6" style="background:#f472b6;"></button>
-        <button class="btn btn-white btn-sm" id="btnClearCanvas" style="margin-left:auto;">지우기</button>
-      </div>
-      <button class="btn btn-blue" id="btnSaveDoodle">그림 저장하고 +10코인 +50P 받기</button>
-    </div>
   </section>
 
   <!-- TAB: WRONG ANSWER NOTE (오답노트) -->
@@ -985,12 +1004,16 @@ body.in-battle .stat-sq { padding: 2px 5px; }
         <input type="password" id="adminPin" placeholder="비밀번호 4자리" inputmode="numeric" />
       </div>
       <button class="btn btn-red" style="max-width:200px;" id="btnUnlock">열기</button>
+      <button class="btn btn-white" style="max-width:200px;margin:7px auto 0;display:flex;" id="btnAdminBack">← 돌아가기</button>
     </div>
 
     <div id="adminBody" style="display:none;">
       <div class="sec-head">
         <span>▶ 학습 현황</span>
-        <button class="btn btn-white btn-sm" id="btnLockAdmin">잠그기</button>
+        <span style="display:flex;gap:5px;flex-shrink:0;">
+          <button class="btn btn-white btn-sm" id="btnAdminBack2">← 돌아가기</button>
+          <button class="btn btn-white btn-sm" id="btnLockAdmin">잠그기</button>
+        </span>
       </div>
       <div class="kpi-grid">
         <div class="kpi-sq"><b id="adSolved">0</b><span>푼 문제</span></div>
@@ -1053,11 +1076,6 @@ body.in-battle .stat-sq { padding: 2px 5px; }
         <div id="adTopWrong"></div>
       </div>
 
-      <div class="px-box" id="adDoodleWrap" style="display:none;">
-        <div class="sec-head">▶ 최신 그림</div>
-        <img id="adDoodleImg" class="doodle-preview" alt="최신 그림" />
-      </div>
-
       <div class="px-box">
         <div class="sec-head">▶ 새 문제 추가</div>
         <div class="field-grid">
@@ -1109,7 +1127,6 @@ body.in-battle .stat-sq { padding: 2px 5px; }
     <button class="nav-btn" data-tab="dex"><span>도감·센터</span><span class="nav-sub">CENTER</span></button>
     <button class="nav-btn" data-tab="wrong"><span class="wn-nav-label">오답노트<span class="wn-badge hide" id="navWrongBadge">0</span></span><span class="nav-sub">WRONG</span></button>
     <button class="nav-btn" data-tab="shop"><span>보상샵</span><span class="nav-sub">SHOP</span></button>
-    <button class="nav-btn" data-tab="admin"><span>이모부관리</span><span class="nav-sub">ADMIN</span></button>
   </div>
 </nav>
 
@@ -1146,7 +1163,7 @@ body.in-battle .stat-sq { padding: 2px 5px; }
   // ===== Cloud Sync (선택) — Google Sheets(Apps Script 웹 앱) 양방향 동기화 =====
   // 기본 연결: 배포된 Apps Script 웹 앱 URL을 DEFAULT_API_URL 로 내장 — 주소만 열면 자동 동기화.
   // 우선순위: ?api=<WEB_APP_URL> (한 번 열면 localStorage.pk8_api_url 에 저장) → 저장된 URL → DEFAULT_API_URL.
-  // 이모부관리 탭에서 웹 앱 URL을 직접 붙여넣어도 된다. URL이 없으면 기존과 동일하게 로컬 저장만 사용한다.
+  // 이모부관리 화면(헤더 몬스터볼)에서 웹 앱 URL을 직접 붙여넣어도 된다. URL이 없으면 기존과 동일하게 로컬 저장만 사용한다.
   const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzmwbrFZN4WnkTnOnvZ2fPslVVaAIgZlIiQXT-gFyXuRVBDn_-ew2DiUiDnLs62lR8GAw/exec';
   const SYNC = (() => {
     const QS = new URLSearchParams(location.search);
@@ -1158,7 +1175,7 @@ body.in-battle .stat-sq { padding: 2px 5px; }
     if (qApi) { api = qApi; lsSet('pk8_api_url', qApi); }
     else api = (lsGet('pk8_api_url') || '').trim() || DEFAULT_API_URL;
 
-    const STATE_KEYS = ['pk8_profile', 'pk8_inv', 'pk8_dex', 'pk8_weak', 'pk8_doodle_day', 'pk8_doodle'];
+    const STATE_KEYS = ['pk8_profile', 'pk8_inv', 'pk8_dex', 'pk8_weak'];
     let stateTs = load('pk8_state_ts', {}) || {};
     let queue = load('pk8_queue', []) || [];
     let cloudTs = {};
@@ -1265,9 +1282,6 @@ body.in-battle .stat-sq { padding: 2px 5px; }
           const raw = lsGet(k);
           if (raw == null) return;
           let value; try { value = JSON.parse(raw); } catch (_) { value = raw; }
-          if (k === 'pk8_doodle' && value && typeof value === 'object' && value.img && value.img.length > 45000) {
-            value = { at: value.at || '', img: '' }; // 시트 셀 글자 수 한도(50,000자) 보호
-          }
           items.push({ key: k, value, ts });
         }
       });
@@ -1287,7 +1301,6 @@ body.in-battle .stat-sq { padding: 2px 5px; }
 
     function refreshUi() {
       try { renderHud(); } catch (_) {}
-      try { updateDoodleUi(); } catch (_) {}
       try { renderDexArea(); } catch (_) {}
       try { if (document.getElementById('tab-shop').classList.contains('active')) renderShop(); } catch (_) {}
       try { if (unlocked) renderAdmin(); } catch (_) {}
@@ -1307,7 +1320,6 @@ body.in-battle .stat-sq { padding: 2px 5px; }
         const cloudT = c ? (Number(c.ts) || 0) : 0;
         if (c && cloudT > localTs) {
           const v = c.value;
-          if (k === 'pk8_doodle' && (!v || !v.img)) { cloudTs[k] = cloudT; return; } // 빈 그림은 로컬 그림을 덮지 않음
           lsSet(k, JSON.stringify(v));
           applyState(k, v);
           stateTs[k] = cloudT; cloudTs[k] = cloudT; changed = true;
@@ -1440,7 +1452,6 @@ body.in-battle .stat-sq { padding: 2px 5px; }
   const DAILY_PAID_LIMIT = 40;       // 하루 유급 상한: 포인트를 주는 정답 최대 40문제
   const DAILY_GOAL = 20;             // 일일 목표: 오늘 정답 20문제
   const DAILY_GOAL_BONUS = 50;       // 목표 달성 하루 1회 +50P
-  const DOODLE_BONUS = 50;           // 하루 그림 미션 +50P (1일 1회)
   const STREAK_EVERY = 5;            // 5일 연속 출석마다
   const STREAK_BONUS = 200;          // +200P
 
@@ -3433,21 +3444,37 @@ body.in-battle .stat-sq { padding: 2px 5px; }
     try { updateWrongBadge(); } catch (_) {}
   }
 
-  // ===== Nav =====
+  // ===== Nav (하단 탭: 배틀 | 도감·센터 | 오답노트 | 보상샵) =====
+  // 이모부관리(관리자)는 하단 탭이 아니라 헤더 왼쪽 위 몬스터볼(#btnAdminBall)로만 들어간다.
+  let lastNavTab = 'battle';
+  function switchTab(tab) {
+    if (tab !== 'admin') lastNavTab = tab;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    const panel = document.getElementById(`tab-${tab}`);
+    if (panel) panel.classList.add('active');
+    if (tab === 'dex') renderDexArea();
+    if (tab === 'shop') renderShop();
+    if (tab === 'admin') renderAdmin();
+    if (tab === 'wrong') renderWrongNote();
+    const arenaVis = document.getElementById('battleArena').style.display !== 'none';
+    document.body.classList.toggle('in-battle', tab === 'battle' && arenaVis);
+  }
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       sfxSelect();
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
-      if (btn.dataset.tab === 'dex') { renderDexArea(); updateDoodleUi(); }
-      if (btn.dataset.tab === 'shop') renderShop();
-      if (btn.dataset.tab === 'admin') renderAdmin();
-      if (btn.dataset.tab === 'wrong') renderWrongNote();
-      const arenaVis = document.getElementById('battleArena').style.display !== 'none';
-      document.body.classList.toggle('in-battle', btn.dataset.tab === 'battle' && arenaVis);
+      switchTab(btn.dataset.tab);
     });
+  });
+  // 왼쪽 상단 몬스터볼 클릭 → 이모부관리(관리자) 화면
+  document.getElementById('btnAdminBall').addEventListener('click', () => {
+    sfxSelect();
+    switchTab('admin');
+  });
+  // 관리자 화면의 돌아가기 버튼 → 직전 탭으로 복귀
+  ['btnAdminBack', 'btnAdminBack2'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', () => { sfxSelect(); switchTab(lastNavTab || 'battle'); });
   });
 
   // ===== Battle Engine (Dynamic HP: Weak=5 / Similar=8~10 / Strong=15~18, Player HP=5) =====
@@ -3930,44 +3957,6 @@ body.in-battle .stat-sq { padding: 2px 5px; }
     if (battle) openDexModal(battle.partner.id);
   });
 
-  // ===== Doodle Board (1x/day enforced) =====
-  const canvas = document.getElementById('doodleCanvas');
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  let brush = '#1f242d', drawing = false;
-  function getPos(e) {
-    const r = canvas.getBoundingClientRect();
-    const t = e.touches ? e.touches[0] : e;
-    return { x: (t.clientX - r.left) * (canvas.width / r.width), y: (t.clientY - r.top) * (canvas.height / r.height) };
-  }
-  canvas.addEventListener('mousedown', e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
-  canvas.addEventListener('mousemove', e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.strokeStyle = brush; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.stroke(); });
-  window.addEventListener('mouseup', () => drawing = false);
-  canvas.addEventListener('touchstart', e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); }, { passive: false });
-  canvas.addEventListener('touchmove', e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.strokeStyle = brush; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.stroke(); e.preventDefault(); }, { passive: false });
-  canvas.addEventListener('touchend', () => drawing = false);
-  document.querySelectorAll('#colorRow .swatch').forEach(sw => sw.addEventListener('click', () => {
-    document.querySelectorAll('#colorRow .swatch').forEach(s => s.classList.remove('active'));
-    sw.classList.add('active'); brush = sw.dataset.c;
-  }));
-  document.getElementById('btnClearCanvas').addEventListener('click', () => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); });
-  function updateDoodleUi() {
-    const done = load('pk8_doodle_day', '') === todayKey();
-    const bd = document.getElementById('doodleBadge'), btn = document.getElementById('btnSaveDoodle');
-    if (done) { bd.textContent = '오늘 보상 완료'; bd.className = 'diff-badge d2'; btn.textContent = '그림 다시 저장하기 (보너스는 내일 또!)'; }
-    else { bd.textContent = '하루 1회 +10코인 +50P'; bd.className = 'diff-badge d1'; btn.textContent = '그림 저장하고 +10코인 +50P 받기'; }
-  }
-  document.getElementById('btnSaveDoodle').addEventListener('click', () => {
-    save('pk8_doodle', { img: canvas.toDataURL('image/png'), at: new Date().toLocaleString('ko-KR') });
-    const t = todayKey();
-    if (load('pk8_doodle_day', '') !== t) {
-      save('pk8_doodle_day', t); profile.coins += 10; profile.points += DOODLE_BONUS; save('pk8_profile', profile);
-      renderHud(); sfxCatch(); toast(`그림 저장! 오늘 첫 보너스 +10코인 +${DOODLE_BONUS}P!`);
-      SYNC.log('그림', '오늘의 그림 저장', `저장 (+10코인 +${DOODLE_BONUS}P)`, 10);
-    } else { sfxSelect(); toast('그림만 다시 저장! (+10코인 +50P는 하루 1번)'); SYNC.log('그림', '오늘의 그림 다시 저장', '저장', 0); }
-    updateDoodleUi();
-  });
-
   // ===== Shop =====
   function escHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -4117,8 +4106,6 @@ body.in-battle .stat-sq { padding: 2px 5px; }
             </div>`).join('')
         : `<p class="sub" style="margin:0;">아직 틀린 문제가 없어요.</p>`;
     }
-    const d = load('pk8_doodle', null);
-    if (d && d.img) { document.getElementById('adDoodleWrap').style.display = 'block'; document.getElementById('adDoodleImg').src = d.img; }
     SYNC.renderStatus();
   }
   document.querySelectorAll('[data-bonus]').forEach(b => b.addEventListener('click', () => {
@@ -4407,7 +4394,6 @@ body.in-battle .stat-sq { padding: 2px 5px; }
   })();
 
   renderHud();
-  updateDoodleUi();
   renderWrongNote();
   SYNC.start();
 })();
