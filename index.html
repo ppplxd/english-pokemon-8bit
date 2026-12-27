@@ -263,8 +263,13 @@ html, body {
 .battle-meta {
   background: #2b3440; color: #f8fafc;
   padding: 6px 10px; font-size: 13px;
-  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  display: flex; justify-content: space-between; align-items: center; gap: 2px 6px;
+  flex-wrap: wrap;
   border-top: 3px solid var(--ink);
+}
+#paidStrip {
+  flex: 1 0 100%; text-align: center; font-size: 11px; font-weight: 700;
+  color: #d9f99d; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
 .shake { animation: pxShake 0.35s steps(4); }
@@ -580,11 +585,24 @@ body.in-battle .stat-sq { padding: 3px 6px; }
 
 .top-bar.top-grid-1row {
   display: grid !important;
-  grid-template-columns: auto minmax(0, 1fr) auto auto !important;
+  grid-template-columns: auto minmax(28px, 1fr) auto auto auto !important;
   align-items: center !important;
-  gap: 6px !important;
-  padding: 5px 7px !important;
+  gap: 4px !important;
+  padding: 4px 6px !important;
   margin-bottom: 6px !important;
+}
+.top-grid-1row .stat-sq { padding: 2px 5px !important; gap: 2px !important; }
+.top-grid-1row .stat-sq b { font-size: 11.5px !important; }
+.top-grid-1row .stat-sq span { font-size: 8.5px !important; }
+@media (max-width: 430px) {
+  .top-bar.top-grid-1row { gap: 3px !important; padding: 4px 5px !important; }
+  .top-grid-1row .stat-sq { padding: 2px 4px !important; gap: 1px !important; }
+  .top-grid-1row .stat-sq b { font-size: 11px !important; }
+  .top-grid-1row .stat-sq span { font-size: 8px !important; }
+  .top-grid-1row .lv-chip { font-size: 8px !important; padding: 2px 4px !important; }
+  .top-grid-1row .tg-lv { gap: 3px !important; }
+  .top-grid-1row .tg-exp .exp-row { font-size: 9px !important; gap: 3px !important; }
+  .top-grid-1row .exp-bg { height: 9px !important; }
 }
 .tg-lv { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 .tg-exp { min-width: 0; }
@@ -617,11 +635,12 @@ body.in-battle .stat-sq { padding: 3px 6px; }
       <div class="exp-row"><span>EXP</span><div class="exp-bg"><div class="exp-fill" id="hudXpFill" style="width:20%"></div></div><span id="hudXpTxt">20/100</span></div>
     </div>
     <div class="tg-cell stat-sq"><b id="hudCoins">150</b><span>코인</span></div>
+    <div class="tg-cell stat-sq" title="현실 포인트 · 1P = 1원"><b id="hudPoints">0</b><span>P(원)</span></div>
     <div class="tg-cell stat-sq"><b id="hudCaught">2</b><span>보유</span></div>
   </header>
 
   <div class="proto-strip">
-    초등 5~6학년 영어 <strong>120문제!</strong> · <strong>약함 5문제 / 비슷함 8~10문제 / 강함 15~18문제</strong>
+    초등 5~6학년 영어 <strong>120문제!</strong> · 정답 <strong>1P = 1원</strong>(쉬움 5P · 보통 10P · 어려움 15P) · 하루 목표 20문제 <strong>+50P</strong> · 유급 상한 40문제
   </div>
 
   <!-- TAB 1: BATTLE -->
@@ -639,6 +658,8 @@ body.in-battle .stat-sq { padding: 3px 6px; }
         <div class="hub-grid">
           <div class="hub-stat"><span>연속 출석</span><b id="hubStreak">1일</b></div>
           <div class="hub-stat"><span>파티 수</span><b id="hubParty">2 / 6</b></div>
+          <div class="hub-stat"><span>오늘 목표</span><b id="hubToday">0 / 20</b></div>
+          <div class="hub-stat"><span>오늘 유급</span><b id="hubPaid">0 / 40</b></div>
           <div class="hub-stat"><span>힌트권</span><b id="hubHints">2개</b></div>
           <div class="hub-stat"><span>특수볼</span><b id="hubBalls">슈퍼1·마스터0</b></div>
         </div>
@@ -655,9 +676,10 @@ body.in-battle .stat-sq { padding: 3px 6px; }
       <div class="px-box">
         <div class="sec-head">▶ 규칙 요약</div>
         <p class="sub" style="margin:0;">
-          • <strong>약한 포켓몬(내 LV-3 이하)</strong>: 5문제 · 쉬움 위주<br />
-          • <strong>비슷한 포켓몬(±2)</strong>: 8~10문제 · 5~6학년 핵심 위주<br />
-          • <strong>강한 포켓몬(내 LV+3 이상)</strong>: 15~18문제 · 6학년 심화 + 보상 ↑<br />
+          • <strong>정답 1문제당 1P = 1원</strong> 적립: 쉬움 <strong>+5P</strong> · 보통 <strong>+10P</strong> · 어려움 <strong>+15P</strong><br />
+          • 하루 <strong>목표 20문제</strong> 달성 → <strong>+50P</strong> · 하루 <strong>유급 상한 40문제</strong> (초과분은 코인·경험치만)<br />
+          • <strong>5일 연속 출석</strong> → <strong>+200P</strong> · 하루 그림 미션 → <strong>+10코인 +50P</strong><br />
+          • <strong>포인트(P)</strong>는 상점의 <strong>현실 보상</strong> 교환 전용, <strong>코인</strong>은 <strong>게임 아이템</strong> 구매 전용!<br />
           • 같은 포켓몬 <strong>3마리</strong> 모으면 진화! 남는 포켓몬은 센터 보관!
         </p>
       </div>
@@ -700,6 +722,7 @@ body.in-battle .stat-sq { padding: 3px 6px; }
         <div class="battle-meta">
           <span id="catchRateStrip">포획 확률 90%</span>
           <span id="comboStrip">COMBO 0</span>
+          <span id="paidStrip">오늘 0/20 목표 · 유급 0/40</span>
         </div>
       </div>
 
@@ -771,9 +794,9 @@ body.in-battle .stat-sq { padding: 3px 6px; }
     <div class="px-box" style="margin-top:14px;">
       <div class="sec-head">
         <span>▶ 오늘의 그림 보드</span>
-        <span class="diff-badge d1" id="doodleBadge">하루 1회 +10 코인</span>
+        <span class="diff-badge d1" id="doodleBadge">하루 1회 +10코인 +50P</span>
       </div>
-      <p class="sub">좋아하는 포켓몬을 그려 저장하면 이모부 화면에 보이고, 하루 첫 저장에 +10 코인!</p>
+      <p class="sub">좋아하는 포켓몬을 그려 저장하면 이모부 화면에 보이고, 하루 첫 저장에 +10코인 +50P!</p>
       <canvas id="doodleCanvas" width="640" height="280"></canvas>
       <div class="color-row" id="colorRow">
         <button class="swatch active" data-c="#1f242d" style="background:#1f242d;"></button>
@@ -784,23 +807,37 @@ body.in-battle .stat-sq { padding: 3px 6px; }
         <button class="swatch" data-c="#f472b6" style="background:#f472b6;"></button>
         <button class="btn btn-white btn-sm" id="btnClearCanvas" style="margin-left:auto;">지우기</button>
       </div>
-      <button class="btn btn-blue" id="btnSaveDoodle">그림 저장하고 +10 코인 받기</button>
+      <button class="btn btn-blue" id="btnSaveDoodle">그림 저장하고 +10코인 +50P 받기</button>
     </div>
   </section>
 
   <!-- TAB 3: FRIENDLY SHOP -->
   <section class="panel" id="tab-shop">
     <div class="sec-head">
-      <span>▶ 프렌들리숍</span>
+      <span>▶ 게임 아이템 (게임 코인)</span>
       <span class="lv-chip" id="shopCoins">150 코인</span>
     </div>
     <div class="shop-list" id="gameShop"></div>
 
     <div class="sec-head" style="margin-top:14px;">
-      <span>▶ 이모부 현실 보상 교환</span>
-      <span style="font-size:10px;color:var(--muted);">요청 → 승인</span>
+      <span>▶ 현실 보상 교환 (1P = 1원)</span>
+      <span class="lv-chip" id="shopPoints">0P = 0원</span>
     </div>
+    <p class="sub" style="margin:-2px 0 8px;">1P가 1원! 정답·미션으로 모은 포인트로 로벅스·간식·갖고 싶은 물건을 신청해요.</p>
     <div class="shop-list" id="realShop"></div>
+
+    <div class="px-box" style="margin-top:12px;">
+      <div class="sec-head">
+        <span>▶ 갖고 싶은 물건 적립 (직접 입력)</span>
+        <span style="font-size:10px;color:var(--muted);">1,000P 이상</span>
+      </div>
+      <div class="field-grid">
+        <input type="text" id="customRewardName" placeholder="갖고 싶은 물건 이름 (예: 레고 미니피규어)" maxlength="40" />
+        <input type="text" id="customRewardAmt" inputmode="numeric" placeholder="필요한 포인트 (예: 5000 · 1,000P 이상)" />
+        <button class="btn btn-green" id="btnCustomReward">이 물건으로 신청하기</button>
+      </div>
+      <p class="sub" style="margin:7px 0 0;">포인트가 모자라면 부족한 만큼 더 모은 뒤 신청하면 돼요!</p>
+    </div>
 
     <div class="px-box" style="margin-top:12px;">
       <div class="sec-head">▶ 내 보상 요청 내역</div>
@@ -812,7 +849,7 @@ body.in-battle .stat-sq { padding: 3px 6px; }
   <section class="panel" id="tab-admin">
     <div id="adminLock" class="px-box" style="text-align:center;">
       <h2 style="font-size:16px;margin:4px 0 8px;">이모부 관리 화면</h2>
-      <p class="sub">학습 결과·오답 단어·보상 승인·칭찬 코인 관리 (관리자 전용)</p>
+      <p class="sub">학습 결과·오답 단어·보상 승인·포인트/코인 관리 (관리자 전용)</p>
       <div style="max-width:200px;margin:0 auto 10px;">
         <input type="password" id="adminPin" placeholder="비밀번호 4자리" inputmode="numeric" />
       </div>
@@ -851,11 +888,27 @@ body.in-battle .stat-sq { padding: 3px 6px; }
       </div>
 
       <div class="px-box">
-        <div class="sec-head">▶ 칭찬 보너스 지급</div>
+        <div class="sec-head">▶ 현실 포인트 · 게임 코인 지급</div>
+        <div class="hub-grid" style="margin-bottom:9px;grid-template-columns:1fr;">
+          <div class="hub-stat"><span>현실 포인트 (1P = 1원)</span><b id="adPoints">0P (0원)</b></div>
+          <div class="hub-stat"><span>게임 코인 (게임 아이템 전용)</span><b id="adCoins">150C</b></div>
+          <div class="hub-stat"><span>오늘 정답 · 유급</span><b id="adDaily">0/20 · 0/40</b></div>
+        </div>
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:5px;">현실 포인트 (1P = 1원) — 현금 보상 전용</div>
+        <div style="display:flex;gap:6px;margin-bottom:7px;">
+          <button class="btn btn-yellow btn-sm" style="flex:1;" data-pdelta="100">+100P</button>
+          <button class="btn btn-blue btn-sm" style="flex:1;" data-pdelta="500">+500P</button>
+          <button class="btn btn-red btn-sm" style="flex:1;" data-pdelta="-100">-100P</button>
+        </div>
+        <div class="field-grid" style="margin-bottom:10px;">
+          <input type="text" id="adPointAmt" inputmode="numeric" placeholder="직접 입력 (P, 예: 300 또는 -300)" />
+          <button class="btn btn-blue" id="btnApplyPoint">포인트 직접 지급 / 차감</button>
+        </div>
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:5px;">게임 코인 — 힌트권·볼 구매 전용 (칭찬 보너스)</div>
         <div style="display:flex;gap:6px;">
-          <button class="btn btn-yellow btn-sm" style="flex:1;" data-bonus="30">+30</button>
-          <button class="btn btn-blue btn-sm" style="flex:1;" data-bonus="50">+50</button>
-          <button class="btn btn-red btn-sm" style="flex:1;" data-bonus="100">+100</button>
+          <button class="btn btn-yellow btn-sm" style="flex:1;" data-bonus="30">+30C</button>
+          <button class="btn btn-blue btn-sm" style="flex:1;" data-bonus="50">+50C</button>
+          <button class="btn btn-red btn-sm" style="flex:1;" data-bonus="100">+100C</button>
         </div>
       </div>
 
@@ -1089,7 +1142,7 @@ body.in-battle .stat-sq { padding: 3px 6px; }
 
     // 클라우드 값을 메모리 변수에 반영(상태 키별 최신 시각 우선)
     function applyState(k, v) {
-      if (k === 'pk8_profile') { if (v && typeof v === 'object') profile = Object.assign({}, profile, v); }
+      if (k === 'pk8_profile') { if (v && typeof v === 'object') profile = normalizeProfile(Object.assign({}, profile, v)); }
       else if (k === 'pk8_inv') { if (Array.isArray(v)) inventory = v; }
       else if (k === 'pk8_dex') { if (Array.isArray(v)) dexSeen = v; }
       else if (k === 'pk8_weak') { if (Array.isArray(v)) weakWords = v; }
@@ -1243,11 +1296,36 @@ body.in-battle .stat-sq { padding: 3px 6px; }
     SYNC.onLocalSave(k);
   };
 
-  let profile = load('pk8_profile', {
+  // ===== 보상 체계: 1P = 1원 (현실 포인트) / 게임 코인 분리 =====
+  const POINTS_PER_WON = 1;          // 1P = 1원
+  const POINT_RULES = { 1: 5, 2: 10, 3: 15 }; // 쉬움 +5P / 보통 +10P / 어려움 +15P
+  const DAILY_PAID_LIMIT = 40;       // 하루 유급 상한: 포인트를 주는 정답 최대 40문제
+  const DAILY_GOAL = 20;             // 일일 목표: 오늘 정답 20문제
+  const DAILY_GOAL_BONUS = 50;       // 목표 달성 하루 1회 +50P
+  const DOODLE_BONUS = 50;           // 하루 그림 미션 +50P (1일 1회)
+  const STREAK_EVERY = 5;            // 5일 연속 출석마다
+  const STREAK_BONUS = 200;          // +200P
+
+  const PROFILE_DEFAULTS = {
     lv: 1, xp: 20, coins: 150, streak: 1,
     hints: 2, superBalls: 1, masterBalls: 0,
-    solved: 0, correct: 0, lastDay: ''
-  });
+    solved: 0, correct: 0, lastDay: '',
+    points: 0, dailyPaid: 0, dailyPaidDay: '', dailyCorrect: 0,
+    dailyGoalBonusDay: '', lastStreakBonus: ''
+  };
+  // 기존 저장본(시트 포함)에 새 필드가 없어도 기본값으로 안전하게 채워 준다.
+  function normalizeProfile(raw) {
+    const src = (raw && typeof raw === 'object') ? raw : {};
+    const out = Object.assign({}, PROFILE_DEFAULTS, src);
+    ['lv','xp','coins','streak','hints','superBalls','masterBalls','solved','correct','points','dailyPaid','dailyCorrect'].forEach(k => {
+      const n = Number(out[k]); out[k] = Number.isFinite(n) ? n : PROFILE_DEFAULTS[k];
+    });
+    ['lastDay','dailyPaidDay','dailyGoalBonusDay','lastStreakBonus'].forEach(k => {
+      if (typeof out[k] !== 'string') out[k] = '';
+    });
+    return out;
+  }
+  let profile = normalizeProfile(load('pk8_profile', PROFILE_DEFAULTS));
   let inventory = load('pk8_inv', [
     { uid: 'p1', id: 25, loc: 'party', lv: 1 }, // 피카츄 partner
     { uid: 'p2', id: 4, loc: 'party', lv: 1 }   // 파이리
@@ -2972,13 +3050,49 @@ body.in-battle .stat-sq { padding: 3px 6px; }
     { id:'super', name:'슈퍼볼 1개', desc:'포획 확률 +25% 상승!', price:60 },
     { id:'master', name:'마스터볼 1개', desc:'100% 확정 포획!', price:180 }
   ];
+  // 현실 보상: 1P = 1원. 실제 현금/보상으로 바꾸는 전용 포인트(points)로 신청한다.
   const REAL_SHOP = [
-    { id:'snack', name:'달콤 간식 쿠폰', desc:'이모부가 간식 사 주기', price:300 },
-    { id:'sticker', name:'스티커·그림 도구', desc:'원하는 펜/스케치북 1개', price:500 },
-    { id:'robux', name:'로벅스 기프트카드', desc:'스페셜 빅 보상!', price:1000 }
+    { id:'robux1000', name:'로벅스 1,000원', desc:'로블록스 기프트카드 1,000원', price:1000 },
+    { id:'snack2000', name:'편의점 간식 2,000원', desc:'편의점에서 골라 먹기', price:2000 },
+    { id:'robux3000', name:'로벅스 3,000원', desc:'로블록스 기프트카드 3,000원', price:3000 },
+    { id:'tteok18000', name:'엽기떡볶이 세트', desc:'최고 보상! 엽기떡볶이 세트', price:18000 }
   ];
+  const CUSTOM_REWARD_MIN = 1000;
 
   // ===== Helpers =====
+  function fmtNum(n) {
+    const v = Number(n);
+    return (Number.isFinite(v) ? Math.round(v) : 0).toLocaleString('ko-KR');
+  }
+  // 날짜가 바뀌면 하루 카운터(유급 정답·오늘 정답)를 새로 시작
+  function ensureDailyProfile() {
+    const today = todayKey();
+    if (profile.dailyPaidDay !== today) {
+      profile.dailyPaidDay = today;
+      profile.dailyPaid = 0;
+      profile.dailyCorrect = 0;
+    }
+    return today;
+  }
+  // 정답 1문제에 대한 현실 포인트 적립. 반환값으로 실제 지급량/상한/목표 보너스를 알려 준다.
+  function awardCorrectPoints(difficulty) {
+    const today = ensureDailyProfile();
+    profile.dailyCorrect += 1;
+    const base = POINT_RULES[difficulty] || POINT_RULES[1];
+    let gained = 0, capped = false;
+    if (profile.dailyPaid < DAILY_PAID_LIMIT) {
+      gained = base; profile.dailyPaid += 1; profile.points += gained;
+    } else {
+      capped = true;
+    }
+    let goalBonus = 0;
+    if (profile.dailyCorrect >= DAILY_GOAL && profile.dailyGoalBonusDay !== today) {
+      profile.dailyGoalBonusDay = today;
+      goalBonus = DAILY_GOAL_BONUS;
+      profile.points += goalBonus;
+    }
+    return { gained, capped, goalBonus };
+  }
   function toast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg; el.classList.add('show');
@@ -3006,6 +3120,16 @@ body.in-battle .stat-sq { padding: 3px 6px; }
   function getPartner() {
     return inventory.find(x => x.loc === 'party') || inventory[0] || { id: 25, lv: 1 };
   }
+  function updatePointsUi() {
+    ensureDailyProfile();
+    const goalNow = Math.min(profile.dailyCorrect, DAILY_GOAL);
+    const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    set('hudPoints', fmtNum(profile.points));
+    set('hubToday', `${goalNow} / ${DAILY_GOAL}${profile.dailyCorrect >= DAILY_GOAL ? ' ✓' : ''}`);
+    set('hubPaid', `${profile.dailyPaid} / ${DAILY_PAID_LIMIT}`);
+    set('paidStrip', `오늘 ${goalNow}/${DAILY_GOAL} 목표 · 유급 ${profile.dailyPaid}/${DAILY_PAID_LIMIT} · ${fmtNum(profile.points)}P`);
+    set('shopPoints', `${fmtNum(profile.points)}P = ${fmtNum(profile.points * POINTS_PER_WON)}원`);
+  }
   function renderHud() {
     const d = currentDiff();
     const db = document.getElementById('diffBadge');
@@ -3022,6 +3146,7 @@ body.in-battle .stat-sq { padding: 3px 6px; }
     document.getElementById('hubBalls').textContent = `슈퍼${profile.superBalls}·마스터${profile.masterBalls}`;
     document.getElementById('btnHintN').textContent = profile.hints;
     document.getElementById('shopCoins').textContent = `${profile.coins} 코인`;
+    updatePointsUi();
   }
 
   // ===== Nav =====
@@ -3135,6 +3260,7 @@ body.in-battle .stat-sq { padding: 3px 6px; }
 
     document.getElementById('catchRateStrip').textContent = `${battle.tierLabel} · 포획률 ${battle.baseRate}% (내LV.${profile.lv} vs LV.${battle.lv})`;
     document.getElementById('comboStrip').textContent = `COMBO ${battle.combo}`;
+    updatePointsUi();
   }
 
   function showFx(side, text) {
@@ -3186,25 +3312,33 @@ body.in-battle .stat-sq { padding: 3px 6px; }
       sfxHit();
       battle.enemyHp = Math.max(0, battle.enemyHp - 1);
       profile.solved += 1;
+      const pt = awardCorrectPoints(q.d);
+      const ptTxt = pt.gained > 0 ? ` +${pt.gained}P(${pt.gained * POINTS_PER_WON}원)` : '';
+      const capTxt = pt.capped ? ` · 오늘 유급 ${DAILY_PAID_LIMIT}문제 완료, P는 내일 또!` : '';
+      const goalTxt = pt.goalBonus ? ` ★ 목표 ${DAILY_GOAL}문제 달성 +${pt.goalBonus}P!` : '';
       if (!battle.wrongOnce) {
         battle.combo += 1;
         profile.correct += 1;
         const bonus = battle.enemyMax >= 15 ? 4 : battle.enemyMax >= 8 ? 2 : 0;
         profile.coins += (6 + bonus);
         addXp(8 + bonus);
-        fb.textContent = `효과는 굉장했다! 상대 HP -1 (+${6 + bonus}코인, +${8 + bonus}XP)`;
-        SYNC.log('학습', `[${q.cat || '영어'}] ${q.q} (답: ${q.ans})`, '정답', 6 + bonus);
+        fb.textContent = `효과는 굉장했다! 상대 HP -1 (+${6 + bonus}코인 +${8 + bonus}XP${ptTxt})${capTxt}${goalTxt}`;
+        SYNC.log('학습', `[${q.cat || '영어'}] ${q.q} (답: ${q.ans})`, pt.gained > 0 ? `정답 (+${pt.gained}P)` : '정답 (유급 한도 초과)', 6 + bonus);
       } else {
         battle.combo = 0;
         profile.coins += 3;
         addXp(4);
-        fb.textContent = `반격 성공! 상대 HP -1 (+3코인, +4XP)`;
-        SYNC.log('학습', `[${q.cat || '영어'}] ${q.q} (답: ${q.ans})`, '정답(재시도)', 3);
+        fb.textContent = `반격 성공! 상대 HP -1 (+3코인 +4XP${ptTxt})${capTxt}${goalTxt}`;
+        SYNC.log('학습', `[${q.cat || '영어'}] ${q.q} (답: ${q.ans})`, pt.gained > 0 ? `정답(재시도) (+${pt.gained}P)` : '정답(재시도) (유급 한도 초과)', 3);
+      }
+      if (pt.goalBonus) {
+        SYNC.log('포인트', `일일 목표 ${DAILY_GOAL}문제 달성 보너스`, `+${pt.goalBonus}P`, 0);
+        setTimeout(() => toast(`일일 목표 ${DAILY_GOAL}문제 달성! +${pt.goalBonus}P 보너스!`), 450);
       }
       showFx('enemy', battle.combo >= 3 ? 'CRITICAL -1!' : 'HP -1');
       save('pk8_profile', profile);
       renderBattleHud();
-      fb.className = 'fb-strip show fb-ok'; clearTimeout(fb._t); fb._t = setTimeout(() => fb.classList.remove('show'), 1100);
+      fb.className = 'fb-strip show fb-ok'; clearTimeout(fb._t); fb._t = setTimeout(() => fb.classList.remove('show'), pt.goalBonus ? 1900 : 1100);
       const nxt = document.getElementById('btnNextQ');
       nxt.textContent = battle.enemyHp === 0 ? '포획 도전! →' : '다음 →';
       nxt.style.visibility = 'visible'; nxt.style.display = 'inline-flex';
@@ -3316,7 +3450,18 @@ body.in-battle .stat-sq { padding: 3px 6px; }
     setTimeout(() => {
       const ok = Math.random() * 100 < rate;
       const today = todayKey();
-      if (profile.lastDay !== today) { if (profile.lastDay) profile.streak += 1; profile.lastDay = today; }
+      let streakBonus = 0;
+      if (profile.lastDay !== today) {
+        if (profile.lastDay) profile.streak += 1;
+        profile.lastDay = today;
+        if (profile.streak > 0 && profile.streak % STREAK_EVERY === 0 && profile.lastStreakBonus !== today) {
+          profile.lastStreakBonus = today;
+          profile.points += STREAK_BONUS;
+          streakBonus = STREAK_BONUS;
+          SYNC.log('포인트', `${profile.streak}일 연속 출석 보너스`, `+${STREAK_BONUS}P`, 0);
+        }
+      }
+      const streakTxt = streakBonus ? ` · ${profile.streak}일 연속 출석 보너스 +${streakBonus}P!` : '';
       profile.coins += 20; addXp(25);
       if (ok) {
         sfxCatch();
@@ -3326,13 +3471,14 @@ body.in-battle .stat-sq { padding: 3px 6px; }
         save('pk8_inv', inventory); save('pk8_dex', dexSeen);
         vis.innerHTML = `<img class="sprite-px" src="${sprFront(battle.mon.id)}" alt="${battle.mon.name}" />`;
         document.getElementById('capResult').textContent =
-          `신난다! ${battle.mon.name}(을)를 잡았다! (${loc === 'party' ? '파티 합류' : '포켓몬센터 보관'}) · +20코인 +25XP`;
+          `신난다! ${battle.mon.name}(을)를 잡았다! (${loc === 'party' ? '파티 합류' : '포켓몬센터 보관'}) · +20코인 +25XP${streakTxt}`;
       } else {
         sfxFail();
         vis.innerHTML = `<span style="font-size:36px;">💨</span>`;
         document.getElementById('capResult').textContent =
-          `아깝다! 볼에서 빠져나가 도망쳤다... (그래도 +20코인 +25XP 획득!)`;
+          `아깝다! 볼에서 빠져나가 도망쳤다... (그래도 +20코인 +25XP 획득!)${streakTxt}`;
       }
+      if (streakBonus) setTimeout(() => toast(`${profile.streak}일 연속 출석 보너스 +${streakBonus}P!`), 250);
       SYNC.log('포획', `${battle.mon.name} Lv${battle.lv}`, ok ? '포획 성공' : '도망', 20);
       renderHud();
       document.getElementById('btnAfterCap').style.display = 'inline-flex';
@@ -3523,20 +3669,39 @@ body.in-battle .stat-sq { padding: 3px 6px; }
     const done = load('pk8_doodle_day', '') === todayKey();
     const bd = document.getElementById('doodleBadge'), btn = document.getElementById('btnSaveDoodle');
     if (done) { bd.textContent = '오늘 보상 완료'; bd.className = 'diff-badge d2'; btn.textContent = '그림 다시 저장하기 (보너스는 내일 또!)'; }
-    else { bd.textContent = '하루 1회 +10 코인'; bd.className = 'diff-badge d1'; btn.textContent = '그림 저장하고 +10 코인 받기'; }
+    else { bd.textContent = '하루 1회 +10코인 +50P'; bd.className = 'diff-badge d1'; btn.textContent = '그림 저장하고 +10코인 +50P 받기'; }
   }
   document.getElementById('btnSaveDoodle').addEventListener('click', () => {
     save('pk8_doodle', { img: canvas.toDataURL('image/png'), at: new Date().toLocaleString('ko-KR') });
     const t = todayKey();
     if (load('pk8_doodle_day', '') !== t) {
-      save('pk8_doodle_day', t); profile.coins += 10; save('pk8_profile', profile);
-      renderHud(); sfxCatch(); toast('그림 저장! 오늘 첫 보너스 +10 코인!');
-      SYNC.log('그림', '오늘의 그림 저장', '저장 (+10코인)', 10);
-    } else { sfxSelect(); toast('그림만 다시 저장! (+10코인은 하루 1번)'); SYNC.log('그림', '오늘의 그림 다시 저장', '저장', 0); }
+      save('pk8_doodle_day', t); profile.coins += 10; profile.points += DOODLE_BONUS; save('pk8_profile', profile);
+      renderHud(); sfxCatch(); toast(`그림 저장! 오늘 첫 보너스 +10코인 +${DOODLE_BONUS}P!`);
+      SYNC.log('그림', '오늘의 그림 저장', `저장 (+10코인 +${DOODLE_BONUS}P)`, 10);
+    } else { sfxSelect(); toast('그림만 다시 저장! (+10코인 +50P는 하루 1번)'); SYNC.log('그림', '오늘의 그림 다시 저장', '저장', 0); }
     updateDoodleUi();
   });
 
   // ===== Shop =====
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  // 현실 보상 신청: 현실 포인트(points, 1P = 1원)를 차감하고 구글 시트 '보상요청' 탭에 연동한다.
+  function requestRealReward(name, price) {
+    const won = Math.round(price * POINTS_PER_WON);
+    if (profile.points < price) {
+      toast(`포인트가 ${fmtNum(price - profile.points)}P 부족해요! (지금 ${fmtNum(profile.points)}P)`);
+      return false;
+    }
+    profile.points -= price; save('pk8_profile', profile);
+    requests.unshift({ id: Date.now(), name, price, status: 'wait', at: new Date().toLocaleDateString('ko-KR') });
+    save('pk8_reqs', requests); sfxCatch();
+    toast(`${name} (${fmtNum(price)}P = ${fmtNum(won)}원) 교환 요청!`);
+    SYNC.addRequest(requests[0]);
+    SYNC.log('보상', `${name} 신청 (${fmtNum(price)}P = ${fmtNum(won)}원)`, '요청', 0);
+    renderHud(); renderShop();
+    return true;
+  }
   function renderShop() {
     document.getElementById('shopCoins').textContent = `${profile.coins} 코인`;
     document.getElementById('gameShop').innerHTML = GAME_SHOP.map(it => `
@@ -3548,12 +3713,12 @@ body.in-battle .stat-sq { padding: 3px 6px; }
     document.getElementById('realShop').innerHTML = REAL_SHOP.map(it => `
       <div class="shop-row real">
         <div><b style="font-size:13px;">${it.name}</b><div style="font-size:11px;color:var(--muted);">${it.desc}</div></div>
-        <button class="price-btn" data-rb="${it.id}" ${profile.coins < it.price ? 'disabled' : ''}>${it.price}C</button>
+        <button class="price-btn" data-rb="${it.id}" ${profile.points < it.price ? 'disabled' : ''}>${fmtNum(it.price)}P</button>
       </div>
     `).join('');
     document.querySelectorAll('[data-gb]').forEach(b => b.addEventListener('click', () => {
       const it = GAME_SHOP.find(x => x.id === b.dataset.gb);
-      if (profile.coins < it.price) return;
+      if (!it || profile.coins < it.price) return;
       profile.coins -= it.price;
       if (it.id === 'hint') profile.hints += 2;
       if (it.id === 'super') profile.superBalls += 1;
@@ -3564,19 +3729,28 @@ body.in-battle .stat-sq { padding: 3px 6px; }
     }));
     document.querySelectorAll('[data-rb]').forEach(b => b.addEventListener('click', () => {
       const it = REAL_SHOP.find(x => x.id === b.dataset.rb);
-      if (profile.coins < it.price) return;
-      profile.coins -= it.price; save('pk8_profile', profile);
-      requests.unshift({ id: Date.now(), name: it.name, price: it.price, status: 'wait', at: new Date().toLocaleDateString('ko-KR') });
-      save('pk8_reqs', requests); sfxCatch(); toast(`${it.name} 교환 요청!`);
-      SYNC.addRequest(requests[0]);
-      SYNC.log('보상', `${it.name} 교환 요청`, '요청', -it.price);
-      renderHud(); renderShop();
+      if (!it || profile.points < it.price) return;
+      requestRealReward(it.name, it.price);
     }));
     const mr = document.getElementById('myReqList');
     mr.innerHTML = requests.length
-      ? requests.map(r => `<div class="req-row"><span>${r.name} · ${r.at}</span><span class="badge ${r.status === 'ok' ? 'b-ok' : r.status === 'hold' ? 'b-hold' : 'b-wait'}">${r.status === 'ok' ? '이모부 승인!' : r.status === 'hold' ? '보류' : '대기중'}</span></div>`).join('')
+      ? requests.map(r => `<div class="req-row"><span>${escHtml(r.name)} · ${fmtNum(r.price)}P (${fmtNum(Number(r.price) * POINTS_PER_WON)}원) · ${escHtml(r.at)}</span><span class="badge ${r.status === 'ok' ? 'b-ok' : r.status === 'hold' ? 'b-hold' : 'b-wait'}">${r.status === 'ok' ? '이모부 승인!' : r.status === 'hold' ? '보류' : '대기중'}</span></div>`).join('')
       : `<p class="sub" style="margin:4px 0 0;">아직 요청한 보상이 없어요.</p>`;
   }
+  document.getElementById('btnCustomReward').addEventListener('click', () => {
+    const nameEl = document.getElementById('customRewardName'), amtEl = document.getElementById('customRewardAmt');
+    const nm = nameEl.value.trim();
+    const rawAmt = amtEl.value.replace(/[,\s원Pp]/g, '');
+    const amt = Number(rawAmt);
+    if (!nm) { toast('갖고 싶은 물건 이름을 적어 주세요!'); nameEl.focus(); return; }
+    if (!/^\d+$/.test(rawAmt) || !Number.isInteger(amt) || amt < CUSTOM_REWARD_MIN) {
+      toast(`금액은 ${fmtNum(CUSTOM_REWARD_MIN)}P 이상 숫자로 적어 주세요!`); amtEl.focus(); return;
+    }
+    if (profile.points < amt) {
+      toast(`포인트가 ${fmtNum(amt - profile.points)}P 부족해요! (지금 ${fmtNum(profile.points)}P, 필요 ${fmtNum(amt)}P)`); return;
+    }
+    if (requestRealReward(`갖고 싶은 물건: ${nm}`, amt)) { nameEl.value = ''; amtEl.value = ''; }
+  });
 
   // ===== Admin (이모부관리) =====
   let unlocked = false;
@@ -3607,12 +3781,16 @@ body.in-battle .stat-sq { padding: 3px 6px; }
     document.getElementById('adSolved').textContent = profile.solved;
     document.getElementById('adAcc').textContent = `${profile.solved ? Math.round((profile.correct / profile.solved) * 100) : 0}%`;
     document.getElementById('adCaught').textContent = inventory.length;
+    document.getElementById('adPoints').textContent = `${fmtNum(profile.points)}P (${fmtNum(profile.points * POINTS_PER_WON)}원)`;
+    document.getElementById('adCoins').textContent = `${profile.coins}C`;
+    ensureDailyProfile();
+    document.getElementById('adDaily').textContent = `${Math.min(profile.dailyCorrect, DAILY_GOAL)}/${DAILY_GOAL} · ${profile.dailyPaid}/${DAILY_PAID_LIMIT}`;
     const ar = document.getElementById('adReqList');
     if (!requests.length) ar.innerHTML = `<p class="sub" style="margin:0;">대기 중인 보상 요청 없음</p>`;
     else {
       ar.innerHTML = requests.map(r => `
         <div class="req-row">
-          <div><b>${r.name}</b> (${r.price}C · ${r.at})</div>
+          <div><b>${escHtml(r.name)}</b> (${fmtNum(r.price)}P = ${fmtNum(Number(r.price) * POINTS_PER_WON)}원 · ${escHtml(r.at)})</div>
           <div style="display:flex;gap:5px;">
             ${r.status === 'wait'
               ? `<button class="btn btn-green btn-sm" data-app="${r.id}">승인</button><button class="btn btn-white btn-sm" data-hold="${r.id}">보류</button>`
@@ -3638,9 +3816,24 @@ body.in-battle .stat-sq { padding: 3px 6px; }
   }
   document.querySelectorAll('[data-bonus]').forEach(b => b.addEventListener('click', () => {
     const a = parseInt(b.dataset.bonus, 10);
-    profile.coins += a; save('pk8_profile', profile); renderHud(); sfxHit(); toast(`칭찬 보너스 +${a}코인!`);
-    SYNC.log('칭찬', `칭찬 보너스 +${a}코인`, '지급', a);
+    profile.coins += a; save('pk8_profile', profile); renderHud(); renderAdmin(); sfxHit(); toast(`칭찬 보너스 +${a}코인!`);
+    SYNC.log('칭찬', `칭찬 보너스 +${a}코인 (게임 코인)`, '지급', a);
   }));
+  // 이모부관리: 현실 포인트(1P = 1원) 직접 지급 / 차감
+  function applyPointDelta(rawDelta) {
+    const d = Math.trunc(Number(rawDelta));
+    if (!rawDelta || !Number.isFinite(d) || d === 0) { toast('지급할 포인트를 숫자로 입력해 주세요!'); return false; }
+    if (profile.points + d < 0) { toast(`포인트가 부족해 차감할 수 없어요 (지금 ${fmtNum(profile.points)}P)`); return false; }
+    profile.points += d; save('pk8_profile', profile); renderHud(); renderAdmin(); sfxHit();
+    toast(`현실 포인트 ${d > 0 ? '+' : ''}${fmtNum(d)}P (${d > 0 ? '+' : ''}${fmtNum(d * POINTS_PER_WON)}원) · 지금 ${fmtNum(profile.points)}P`);
+    SYNC.log('포인트', `이모부 직접 ${d > 0 ? '지급' : '차감'} ${d > 0 ? '+' : ''}${fmtNum(d)}P`, d > 0 ? '지급' : '차감', 0);
+    return true;
+  }
+  document.querySelectorAll('[data-pdelta]').forEach(b => b.addEventListener('click', () => applyPointDelta(parseInt(b.dataset.pdelta, 10))));
+  document.getElementById('btnApplyPoint').addEventListener('click', () => {
+    const el = document.getElementById('adPointAmt');
+    if (applyPointDelta(el.value.replace(/[,\s원Pp+]/g, ''))) el.value = '';
+  });
   document.getElementById('btnAddQ').addEventListener('click', () => {
     const d = parseInt(document.getElementById('newDiff').value, 10);
     const q = document.getElementById('newQ').value.trim();
