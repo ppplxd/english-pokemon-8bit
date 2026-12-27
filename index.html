@@ -640,6 +640,55 @@ html, body {
 .shop-row.real .price-btn:active:not(:disabled) { box-shadow: 0 1px 0 var(--orange-deep); }
 .price-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
+/* ===== 꾸미기 · 스킨 오버레이 (파트너 위에 SVG 악세서리 · 공식 스킨 스프라이트) ===== */
+.spr-wrap { position: relative; display: block; width: 100%; height: 100%; }
+.spr-wrap > img { width: 100%; height: 100%; object-fit: contain; }
+.acc-layer { position: absolute; inset: 0; pointer-events: none; }
+.acc-ov { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; overflow: visible; }
+.hero-wrap .acc-layer { position: absolute; inset: 0; pointer-events: none; }
+.m-art .spr-wrap { width: 84%; height: 84%; }
+.m-art .spr-wrap img { width: 100%; height: 100%; }
+.enemy-sprite-box .spr-wrap, .player-sprite-box .spr-wrap { width: 156px; height: 156px; }
+body.in-battle .enemy-sprite-box .spr-wrap, body.in-battle .player-sprite-box .spr-wrap { width: 100%; height: 100%; }
+.enemy-sprite-box .spr-wrap > img, .player-sprite-box .spr-wrap > img { width: 100%; height: 100%; }
+.dex-spr .spr-wrap { width: 102px; height: 102px; }
+.dex-spr .spr-wrap img { width: 100%; height: 100%; }
+
+/* ===== 꾸미기 · 스킨 샵 ===== */
+.shop-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+.shop-chips .wn-chip { min-height: 36px; font-size: 13.5px; padding: 3px 12px; }
+.shop-group[hidden] { display: none !important; }
+.deco-sub { display: flex; align-items: baseline; gap: 6px; font-size: 13px; font-weight: 800; color: var(--line); margin: 4px 0 7px; }
+.deco-sub small { font-size: 11px; font-weight: 600; color: var(--muted); }
+.deco-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 620px) { .deco-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
+.deco-card {
+  background: var(--paper); border: 2px solid var(--line); border-radius: 14px;
+  box-shadow: 0 3px 0 var(--shadow); padding: 8px 8px 9px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; min-width: 0;
+}
+.deco-card.on { background: #FFF9E8; border-color: #F0B33F; box-shadow: 0 3px 0 #F0D28A; }
+.deco-thumb {
+  position: relative; width: 100%; height: 64px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #FFF7E6, #EAF7FF); border: 1.5px solid #F0DFC4; border-radius: 10px; overflow: hidden;
+}
+.deco-thumb .spr-wrap { width: 58px; height: 58px; flex: none; }
+.deco-name { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 14px; color: var(--line); line-height: 1.25; }
+.deco-desc { font-size: 10.5px; font-weight: 700; color: var(--muted); line-height: 1.35; }
+.deco-btn {
+  width: 100%; min-height: 40px; margin-top: 3px; padding: 4px 4px;
+  background: var(--yellow); color: var(--line);
+  border: 2px solid var(--line); border-radius: 11px; box-shadow: 0 3px 0 var(--yellow-deep);
+  font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 14px; font-weight: 400;
+  cursor: pointer; white-space: nowrap; transition: transform .06s ease, box-shadow .06s ease;
+}
+.deco-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--yellow-deep); }
+.deco-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.deco-btn.equip { background: var(--sky); color: #103A4E; box-shadow: 0 3px 0 var(--sky-deep); }
+.deco-btn.equip:active:not(:disabled) { box-shadow: 0 1px 0 var(--sky-deep); }
+.deco-btn.on { background: var(--mint); color: #0F3D18; box-shadow: 0 3px 0 var(--mint-deep); }
+.deco-btn.on:active:not(:disabled) { box-shadow: 0 1px 0 var(--mint-deep); }
+
 .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
 .kpi-sq { background: var(--paper); border: 2px solid var(--line); border-radius: 16px; box-shadow: 0 3px 0 var(--shadow); padding: 11px 8px; text-align: center; }
 .kpi-sq b { font-family: "Jua", "Noto Sans KR", sans-serif; font-weight: 400; font-size: 23px; display: block; color: var(--orange-deep); margin-bottom: 2px; line-height: 1.2; }
@@ -1008,7 +1057,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
             <ellipse cx="175" cy="262" rx="46" ry="8.5" fill="#2F7A3A" opacity=".22"/>
           </svg>
           <div class="bubble" id="homeBubble">20문제만 더 풀면 <b>+50원!</b></div>
-          <div class="hero-wrap"><img id="homePartner" class="px" src="sprites/25_f.png" alt="피카츄" /></div>
+          <div class="hero-wrap"><img id="homePartner" class="px" src="sprites/25_f.png" alt="피카츄" /><div class="acc-layer" id="homeAcc"></div></div>
         </section>
 
         <!-- 오늘의 목표: 5 · 10 · 15 · 20🎁 한 줄 진행 바 -->
@@ -1067,7 +1116,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
           <!-- Player Status -->
           <div class="plat-player"></div>
           <div class="player-sprite-box" id="plSpriteBox">
-            <img id="plImg" class="sprite-px" src="" alt="내 포켓몬" />
+            <span class="spr-wrap"><img id="plImg" class="sprite-px" src="" alt="내 포켓몬" /><span class="acc-layer" id="plAcc"></span></span>
           </div>
           <div class="hud-player">
             <div class="m-row"><span id="plName">피카츄</span><span class="m-lv" id="plLv">Lv1</span></div>
@@ -1190,35 +1239,60 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       <span class="sstat">보유 <b data-st="caught">2마리</b></span>
       <span class="sstat">오늘 유급 <b data-st="paid">0/40</b></span>
     </div>
-    <div class="sec-head">
-      <span>▶ 게임 아이템 (게임 코인)</span>
-      <span class="lv-chip" id="shopCoins">150 코인</span>
+    <div class="shop-chips" id="shopChips" aria-label="보상샵 구분">
+      <button type="button" class="wn-chip active" data-sf="all">전체</button>
+      <button type="button" class="wn-chip" data-sf="deco">꾸미기</button>
+      <button type="button" class="wn-chip" data-sf="real">현실 보상</button>
+      <button type="button" class="wn-chip" data-sf="game">게임</button>
     </div>
-    <div class="shop-list" id="gameShop"></div>
 
-    <div class="sec-head" style="margin-top:14px;">
-      <span>▶ 현실 보상 교환 (1P = 1원)</span>
-      <span class="lv-chip" id="shopPoints">0P = 0원</span>
-    </div>
-    <p class="sub" style="margin:-2px 0 8px;">1P가 1원! 정답·미션으로 모은 포인트로 로벅스·간식·배달 음식·갖고 싶은 물건을 신청해요.</p>
-    <div class="shop-list" id="realShop"></div>
-
-    <div class="px-box" style="margin-top:12px;">
+    <!-- 1) 포켓몬 꾸미기 · 스킨 (현실 포인트 P) -->
+    <div class="shop-group" data-sg="deco" id="sgDeco">
       <div class="sec-head">
-        <span>▶ 갖고 싶은 물건 적립 (직접 입력)</span>
-        <span style="font-size:10px;color:var(--muted);">1,000P 이상</span>
+        <span>🎀 포켓몬 꾸미기 · 스킨</span>
+        <span class="lv-chip" id="shopPoints">0P = 0원</span>
       </div>
-      <div class="field-grid">
-        <input type="text" id="customRewardName" placeholder="갖고 싶은 물건 이름 (예: 레고 미니피규어)" maxlength="40" />
-        <input type="text" id="customRewardAmt" inputmode="numeric" placeholder="필요한 포인트 (예: 5000 · 1,000P 이상)" />
-        <button class="btn btn-green" id="btnCustomReward">이 물건으로 신청하기</button>
-      </div>
-      <p class="sub" style="margin:7px 0 0;">포인트가 모자라면 부족한 만큼 더 모은 뒤 신청하면 돼요!</p>
+      <p class="sub" style="margin:-2px 0 8px;">정답으로 모은 포인트(P)로 파트너를 꾸며요! 악세서리는 파트너가 바로 착용하고, 스킨은 종마다 입힐 수 있어요.</p>
+      <div class="deco-sub">▸ 착용 악세서리 <small>파트너 한 마리가 착용 · 악세서리는 1개만</small></div>
+      <div class="deco-grid" id="accShop"></div>
+      <div class="deco-sub" style="margin-top:12px;">▸ 공식 버전별 스킨 <small>종별로 1개 · 실제 포켓몬 공식 스프라이트</small></div>
+      <div class="deco-grid" id="skinShop"></div>
     </div>
 
-    <div class="px-box" style="margin-top:12px;">
-      <div class="sec-head">▶ 내 보상 요청 내역</div>
-      <div id="myReqList"></div>
+    <!-- 2) 현실 보상 교환 (1P = 1원) -->
+    <div class="shop-group" data-sg="real" id="sgReal">
+      <div class="sec-head" style="margin-top:14px;">
+        <span>🎁 현실 보상 교환 (1P = 1원)</span>
+      </div>
+      <p class="sub" style="margin:-2px 0 8px;">1P가 1원! 정답·미션으로 모은 포인트로 로벅스·간식·배달 음식·갖고 싶은 물건을 신청해요.</p>
+      <div class="shop-list" id="realShop"></div>
+
+      <div class="px-box" style="margin-top:12px;">
+        <div class="sec-head">
+          <span>▶ 갖고 싶은 물건 적립 (직접 입력)</span>
+          <span style="font-size:10px;color:var(--muted);">1,000P 이상</span>
+        </div>
+        <div class="field-grid">
+          <input type="text" id="customRewardName" placeholder="갖고 싶은 물건 이름 (예: 레고 미니피규어)" maxlength="40" />
+          <input type="text" id="customRewardAmt" inputmode="numeric" placeholder="필요한 포인트 (예: 5000 · 1,000P 이상)" />
+          <button class="btn btn-green" id="btnCustomReward">이 물건으로 신청하기</button>
+        </div>
+        <p class="sub" style="margin:7px 0 0;">포인트가 모자라면 부족한 만큼 더 모은 뒤 신청하면 돼요!</p>
+      </div>
+
+      <div class="px-box" style="margin-top:12px;">
+        <div class="sec-head">▶ 내 보상 요청 내역</div>
+        <div id="myReqList"></div>
+      </div>
+    </div>
+
+    <!-- 3) 게임 아이템 (게임 코인) -->
+    <div class="shop-group" data-sg="game" id="sgGame">
+      <div class="sec-head" style="margin-top:14px;">
+        <span>🪙 게임 아이템 (게임 코인)</span>
+        <span class="lv-chip" id="shopCoins">150 코인</span>
+      </div>
+      <div class="shop-list" id="gameShop"></div>
     </div>
   </section>
 
@@ -1358,7 +1432,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       <span id="dmType" class="type-tag">전기</span>
     </div>
     <div class="dex-top">
-      <div class="dex-spr"><img id="dmImg" class="sprite-px" src="" alt="" /></div>
+      <div class="dex-spr"><span class="spr-wrap"><img id="dmImg" class="sprite-px" src="" alt="" /><span class="acc-layer" id="dmAcc"></span></span></div>
       <div style="min-width:0;">
         <div id="dmName" style="font-size:21px;font-weight:700;">피카츄</div>
         <div id="dmEn" style="font-size:14px;margin-top:2px;">Pikachu</div>
@@ -1787,12 +1861,41 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
   const STREAK_EVERY = 5;            // 5일 연속 출석마다
   const STREAK_BONUS = 200;          // +200P
 
+  // ===== 꾸미기 · 스킨 샵: 현실 포인트(P)로 구매 → 파트너 포켓몬이 실제로 착용·입기 =====
+  // 악세서리: 인라인 SVG 오버레이 — 어떤 파트너 포켓몬한테든 착용 가능(한 번에 1개).
+  const ACC_SHOP = [
+    { id:'ribbon', name:'🎀 핑크 리본',   desc:'귀여운 핑크 리본',     price:50 },
+    { id:'shades', name:'🕶️ 쿨 선글라스', desc:'눈부신 쿨 선글라스',   price:70 },
+    { id:'flower', name:'🌸 봄 꽃화관',   desc:'봄날의 꽃화관',       price:80 },
+    { id:'magic',  name:'🎩 마술사 모자', desc:'신비한 마술사 모자',   price:100 },
+    { id:'grad',   name:'🎓 박사 학사모', desc:'똑똑이 박사 학사모',   price:120 },
+    { id:'crown',  name:'👑 황금 왕관',   desc:'반짝반짝 황금 왕관',   price:150 }
+  ];
+  // 스킨: PokéAPI 공개 공식 스프라이트를 sprites/ 에 로컬 저장(96x96). img = 앞면, imgB = 뒷면(배틀 내 파트너).
+  // 종(sp)마다 한 개만 입힐 수 있다 → profile.equippedSkin = { "25": "shiny_25" }
+  const SKIN_SHOP = [
+    { id:'shiny_1',      name:'이로치 이상해씨', sp:1,   price:150, img:'sprites/shiny_1_f.png',      imgB:'sprites/shiny_1_b.png' },
+    { id:'shiny_4',      name:'이로치 파이리',   sp:4,   price:150, img:'sprites/shiny_4_f.png',      imgB:'sprites/shiny_4_b.png' },
+    { id:'shiny_7',      name:'이로치 꼬부기',   sp:7,   price:150, img:'sprites/shiny_7_f.png',      imgB:'sprites/shiny_7_b.png' },
+    { id:'shiny_172',    name:'이로치 피츄',     sp:172, price:150, img:'sprites/shiny_172_f.png',    imgB:'sprites/shiny_172_b.png' },
+    { id:'shiny_174',    name:'이로치 푸푸린',   sp:174, price:150, img:'sprites/shiny_174_f.png',    imgB:'sprites/shiny_174_b.png' },
+    { id:'shiny_25',     name:'이로치 피카츄',   sp:25,  price:200, img:'sprites/shiny_25_f.png',     imgB:'sprites/shiny_25_b.png' },
+    { id:'shiny_39',     name:'이로치 푸린',     sp:39,  price:200, img:'sprites/shiny_39_f.png',     imgB:'sprites/shiny_39_b.png' },
+    { id:'pika_cap',     name:'모자 피카츄',     sp:25,  price:200, img:'sprites/pika_cap_f.png',     imgB:'sprites/pika_cap_b.png' },
+    { id:'pika_belle',   name:'벨 피카츄',       sp:25,  price:250, img:'sprites/pika_belle_f.png',   imgB:'sprites/pika_belle_b.png' },
+    { id:'pika_popstar', name:'팝스타 피카츄',   sp:25,  price:250, img:'sprites/pika_popstar_f.png', imgB:'sprites/pika_popstar_b.png' },
+    { id:'pika_phd',     name:'박사 피카츄',     sp:25,  price:300, img:'sprites/pika_phd_f.png',     imgB:'sprites/pika_phd_b.png' }
+  ];
+  const ACC_MAP = Object.fromEntries(ACC_SHOP.map(x => [x.id, x]));
+  const SKIN_MAP = Object.fromEntries(SKIN_SHOP.map(x => [x.id, x]));
+
   const PROFILE_DEFAULTS = {
     lv: 1, xp: 20, coins: 150, streak: 1,
     hints: 2, superBalls: 1, masterBalls: 0,
     solved: 0, correct: 0, lastDay: '',
     points: 0, dailyPaid: 0, dailyPaidDay: '', dailyCorrect: 0,
     dailyGoalBonusDay: '', lastStreakBonus: '',
+    ownedAcc: [], equippedAcc: '', ownedSkins: [], equippedSkin: {},
     wrongNotes: {}
   };
   // 기존 저장본(시트 포함)에 새 필드가 없어도 기본값으로 안전하게 채워 준다.
@@ -1820,6 +1923,19 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       });
     });
     out.wrongNotes = wn;
+    // 꾸미기·스킨: 구매한 악세서리·스킨 목록과 현재 착용 상태 → pk8_profile JSON 안에 그대로 시트로 동기화된다.
+    const accOwnedRaw = Array.isArray(src.ownedAcc) ? src.ownedAcc : [];
+    out.ownedAcc = accOwnedRaw.filter((x, i) => typeof x === 'string' && ACC_MAP[x] && accOwnedRaw.indexOf(x) === i);
+    out.equippedAcc = (typeof src.equippedAcc === 'string' && ACC_MAP[src.equippedAcc]) ? src.equippedAcc : '';
+    const skinOwnedRaw = Array.isArray(src.ownedSkins) ? src.ownedSkins : [];
+    out.ownedSkins = skinOwnedRaw.filter((x, i) => typeof x === 'string' && SKIN_MAP[x] && skinOwnedRaw.indexOf(x) === i);
+    const eqRaw = (src.equippedSkin && typeof src.equippedSkin === 'object' && !Array.isArray(src.equippedSkin)) ? src.equippedSkin : {};
+    const eqSkin = {};
+    Object.keys(eqRaw).forEach(k => {
+      const sid = eqRaw[k];
+      if (typeof sid === 'string' && SKIN_MAP[sid] && String(SKIN_MAP[sid].sp) === String(k)) eqSkin[String(SKIN_MAP[sid].sp)] = sid;
+    });
+    out.equippedSkin = eqSkin;
     return out;
   }
   let profile = normalizeProfile(load('pk8_profile', PROFILE_DEFAULTS));
@@ -1857,6 +1973,143 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
   const MON_MAP = Object.fromEntries(MONS.map(m => [m.id, m]));
   const sprFront = id => `sprites/${id}_f.png`;
   const sprBack = id => `sprites/${id}_b.png`;
+
+  // ===== 꾸미기 · 스킨 렌더 도우미 =====
+  // 해당 종에 스킨을 입혀 두었으면 공식 스킨 스프라이트를, 아니면 기본 스프라이트를 쓴다.
+  function skinOfSpecies(spId) {
+    const map = (profile && profile.equippedSkin && typeof profile.equippedSkin === 'object') ? profile.equippedSkin : {};
+    const sid = map[String(spId)];
+    return (sid && SKIN_MAP[sid]) ? SKIN_MAP[sid] : null;
+  }
+  function sprMonFront(id) { const sk = skinOfSpecies(id); return sk ? sk.img : sprFront(id); }
+  function sprMonBack(id) { const sk = skinOfSpecies(id); return sk ? (sk.imgB || sk.img) : sprBack(id); }
+
+  // 악세서리 오버레이 위치: 스프라이트는 전부 96x96 공식 스프라이트.
+  // 머리 꼭대기(top) · 가로 중심(cx) · 머리 폭(w) · 눈높이(eye) 를 96칸 좌표로 잡아 두면 어떤 포켓몬이든 자연스럽게 얹힌다.
+  const ACC_ANCHOR = {
+    front: {
+      1:   { cx: 46.5, top: 36,   w: 21, eye: 45.5 },
+      2:   { cx: 50.5, top: 51,   w: 24, eye: 61 },
+      3:   { cx: 58,   top: 51,   w: 30, eye: 62 },
+      4:   { cx: 49,   top: 29,   w: 19, eye: 38 },
+      5:   { cx: 50,   top: 22,   w: 18, eye: 33 },
+      6:   { cx: 37,   top: 24,   w: 23, eye: 34 },
+      7:   { cx: 45,   top: 28,   w: 20, eye: 37 },
+      8:   { cx: 45,   top: 27,   w: 20, eye: 39 },
+      9:   { cx: 36,   top: 17,   w: 24, eye: 31 },
+      25:  { cx: 44,   top: 35,   w: 20, eye: 41 },
+      26:  { cx: 42,   top: 31,   w: 20, eye: 38.5 },
+      39:  { cx: 48,   top: 36,   w: 24, eye: 44 },
+      40:  { cx: 49,   top: 34,   w: 24, eye: 40 },
+      172: { cx: 47,   top: 36,   w: 17, eye: 41 },
+      174: { cx: 49.5, top: 40,   w: 18, eye: 46 }
+    },
+    back: {
+      1:   { cx: 37, top: 33, w: 16, eye: 42 },
+      2:   { cx: 54, top: 32, w: 22, eye: 42 },
+      3:   { cx: 44, top: 12, w: 28, eye: 24 },
+      4:   { cx: 52, top: 30, w: 18, eye: 38 },
+      5:   { cx: 54, top: 20, w: 20, eye: 30 },
+      6:   { cx: 58, top: 14, w: 24, eye: 28 },
+      7:   { cx: 46, top: 28, w: 18, eye: 37 },
+      8:   { cx: 51, top: 24, w: 20, eye: 34 },
+      9:   { cx: 55, top: 20, w: 22, eye: 30 },
+      25:  { cx: 45, top: 32, w: 18, eye: 40 },
+      26:  { cx: 40, top: 25, w: 20, eye: 35 },
+      39:  { cx: 48, top: 34, w: 22, eye: 42 },
+      40:  { cx: 47, top: 32, w: 24, eye: 40 },
+      172: { cx: 49, top: 34, w: 15, eye: 40 },
+      174: { cx: 49, top: 38, w: 16, eye: 46 }
+    }
+  };
+
+  // 인라인 SVG 악세서리 그래픽 — 로컬 좌표: 머리 꼭대기 중앙 = (0,0), 단위 = 머리 폭(w). +y 는 머리 안쪽.
+  function accArt(accId) {
+    if (accId === 'crown') {
+      return `
+        <path d="M-0.60 0.02 L-0.68 -0.46 L-0.34 -0.22 L0 -0.62 L0.34 -0.22 L0.68 -0.46 L0.60 0.02 Z" fill="#FFD43B" stroke="#A86A00" stroke-width="0.055" stroke-linejoin="round"/>
+        <path d="M-0.60 0.03 L0.60 0.03 L0.585 -0.12 L-0.585 -0.12 Z" fill="#FFB300" stroke="#A86A00" stroke-width="0.05" stroke-linejoin="round"/>
+        <circle cx="-0.68" cy="-0.49" r="0.075" fill="#FFF6C2" stroke="#A86A00" stroke-width="0.035"/>
+        <circle cx="0" cy="-0.66" r="0.08" fill="#FFF6C2" stroke="#A86A00" stroke-width="0.035"/>
+        <circle cx="0.68" cy="-0.49" r="0.075" fill="#FFF6C2" stroke="#A86A00" stroke-width="0.035"/>
+        <circle cx="0" cy="-0.045" r="0.06" fill="#FF6B81" stroke="#A86A00" stroke-width="0.028"/>
+        <circle cx="-0.30" cy="-0.045" r="0.048" fill="#4FC3F7" stroke="#A86A00" stroke-width="0.026"/>
+        <circle cx="0.30" cy="-0.045" r="0.048" fill="#4FC3F7" stroke="#A86A00" stroke-width="0.026"/>`;
+    }
+    if (accId === 'ribbon') {
+      return `
+        <g transform="rotate(-6)">
+          <path d="M0 -0.16 C -0.22 -0.52 -0.62 -0.46 -0.56 -0.16 C -0.52 0.04 -0.20 0.02 0 -0.16 Z" fill="#FF8FB8" stroke="#C2426E" stroke-width="0.055" stroke-linejoin="round"/>
+          <path d="M0 -0.16 C 0.22 -0.52 0.62 -0.46 0.56 -0.16 C 0.52 0.04 0.20 0.02 0 -0.16 Z" fill="#FF8FB8" stroke="#C2426E" stroke-width="0.055" stroke-linejoin="round"/>
+          <path d="M-0.06 -0.08 L -0.30 0.24 L -0.12 0.16 Z" fill="#FF6FA3" stroke="#C2426E" stroke-width="0.04" stroke-linejoin="round"/>
+          <path d="M0.06 -0.08 L 0.30 0.24 L 0.12 0.16 Z" fill="#FF6FA3" stroke="#C2426E" stroke-width="0.04" stroke-linejoin="round"/>
+          <circle cx="0" cy="-0.16" r="0.14" fill="#FF5C97" stroke="#C2426E" stroke-width="0.05"/>
+          <path d="M-0.46 -0.30 C -0.40 -0.36 -0.32 -0.36 -0.26 -0.30" fill="none" stroke="#FFD1E3" stroke-width="0.05" stroke-linecap="round"/>
+          <path d="M0.46 -0.30 C 0.40 -0.36 0.32 -0.36 0.26 -0.30" fill="none" stroke="#FFD1E3" stroke-width="0.05" stroke-linecap="round"/>
+        </g>`;
+    }
+    if (accId === 'shades') {
+      return `
+        <path d="M-0.62 -0.08 L-0.47 -0.11 L-0.47 0.02 L-0.54 0.02 Z" fill="#1E2028"/>
+        <path d="M0.62 -0.08 L0.47 -0.11 L0.47 0.02 L0.54 0.02 Z" fill="#1E2028"/>
+        <rect x="-0.49" y="-0.17" width="0.43" height="0.30" rx="0.11" fill="#1E2028" stroke="#0E0F14" stroke-width="0.05"/>
+        <rect x="0.06" y="-0.17" width="0.43" height="0.30" rx="0.11" fill="#1E2028" stroke="#0E0F14" stroke-width="0.05"/>
+        <path d="M-0.06 -0.08 Q 0 -0.14 0.06 -0.08" fill="none" stroke="#0E0F14" stroke-width="0.07" stroke-linecap="round"/>
+        <path d="M-0.42 -0.12 L-0.27 -0.14" stroke="#8FD3FF" stroke-width="0.055" stroke-linecap="round" opacity=".9"/>
+        <path d="M0.14 -0.12 L0.29 -0.14" stroke="#8FD3FF" stroke-width="0.055" stroke-linecap="round" opacity=".9"/>`;
+    }
+    if (accId === 'flower') {
+      const flower = (fx, fy, r, col, line) => {
+        let s = '';
+        for (let k = 0; k < 5; k++) {
+          const a = (-90 + k * 72) * Math.PI / 180;
+          s += `<circle cx="${(fx + Math.cos(a) * r * 0.58).toFixed(3)}" cy="${(fy + Math.sin(a) * r * 0.58).toFixed(3)}" r="${(r * 0.5).toFixed(3)}" fill="${col}" stroke="${line}" stroke-width="0.025"/>`;
+        }
+        s += `<circle cx="${fx}" cy="${fy}" r="${(r * 0.42).toFixed(3)}" fill="#FFE066" stroke="#C79A1E" stroke-width="0.025"/>`;
+        return s;
+      };
+      return `
+        <path d="M-0.58 0.16 Q -0.34 -0.26 0 -0.26 Q 0.34 -0.26 0.58 0.16" fill="none" stroke="#4CAF50" stroke-width="0.10" stroke-linecap="round"/>
+        <ellipse cx="-0.42" cy="0.02" rx="0.13" ry="0.07" fill="#66BB6A" transform="rotate(-32 -0.42 0.02)"/>
+        <ellipse cx="0.42" cy="0.02" rx="0.13" ry="0.07" fill="#66BB6A" transform="rotate(32 0.42 0.02)"/>
+        ${flower(-0.54, 0.12, 0.15, '#FF9EC4', '#C2708F')}
+        ${flower(-0.30, -0.13, 0.16, '#FFFFFF', '#C9B3CF')}
+        ${flower(0, -0.26, 0.18, '#FFD86B', '#C79A1E')}
+        ${flower(0.30, -0.13, 0.16, '#FF9EC4', '#C2708F')}
+        ${flower(0.54, 0.12, 0.15, '#FFFFFF', '#C9B3CF')}`;
+    }
+    if (accId === 'magic') {
+      return `
+        <g transform="rotate(-7)">
+          <ellipse cx="0" cy="0.02" rx="0.80" ry="0.17" fill="#2A2533" stroke="#15121B" stroke-width="0.05"/>
+          <path d="M-0.44 0 L-0.53 -0.80 Q 0 -0.95 0.53 -0.80 L0.44 0 Z" fill="#3A3248" stroke="#15121B" stroke-width="0.055" stroke-linejoin="round"/>
+          <path d="M-0.45 -0.14 L0.45 -0.14 L0.46 -0.28 L-0.46 -0.28 Z" fill="#E8455C" stroke="#15121B" stroke-width="0.035" stroke-linejoin="round"/>
+          <path d="M0 -0.66 l0.07 0.15 l0.16 0.02 l-0.12 0.12 l0.03 0.16 l-0.14 -0.08 l-0.14 0.08 l0.03 -0.16 l-0.12 -0.12 l0.16 -0.02 z" fill="#FFD54F"/>
+          <path d="M-0.30 -0.34 L-0.36 -0.74" stroke="#FFFFFF" stroke-width="0.05" stroke-linecap="round" opacity=".22"/>
+        </g>`;
+    }
+    if (accId === 'grad') {
+      return `
+        <g transform="rotate(-6)">
+          <path d="M-0.36 0.02 L-0.36 -0.18 Q 0 -0.28 0.36 -0.18 L0.36 0.02 Z" fill="#2F3350" stroke="#1B1E30" stroke-width="0.05" stroke-linejoin="round"/>
+          <path d="M0 -0.66 L0.86 -0.32 L0 -0.12 L-0.86 -0.32 Z" fill="#3A3F66" stroke="#1B1E30" stroke-width="0.055" stroke-linejoin="round"/>
+          <path d="M0 -0.58 L0.74 -0.32 L0 -0.17 L-0.74 -0.32 Z" fill="none" stroke="#5B6394" stroke-width="0.03" opacity=".85"/>
+          <path d="M0.72 -0.30 L0.78 0.10" fill="none" stroke="#FFD54F" stroke-width="0.055" stroke-linecap="round"/>
+          <circle cx="0.79" cy="0.13" r="0.085" fill="#FFD54F" stroke="#A86A00" stroke-width="0.03"/>
+        </g>`;
+    }
+    return '';
+  }
+
+  // 착용 중인 악세서리 한 개를 96x96 스프라이트 좌표 위에 얹는 오버레이 SVG.
+  // view: 'front' (홈 무대·도감·도감모달) | 'back' (배틀 내 파트너 뒷모습)
+  function accOverlayHtml(accId, spId, view) {
+    if (!accId || !ACC_MAP[accId]) return '';
+    const table = ACC_ANCHOR[view] || ACC_ANCHOR.front;
+    const a = table[spId] || table[25];
+    const ty = accId === 'shades' ? a.eye : a.top;
+    return `<svg class="acc-ov" viewBox="0 0 96 96" data-acc-ov="${accId}" data-view="${view || 'front'}" aria-hidden="true"><g transform="translate(${a.cx} ${ty}) scale(${a.w})">${accArt(accId)}</g></svg>`;
+  }
 
   // ===== Question Bank: Elementary 5-6 Grade Curriculum (120 Questions) =====
   const BASE_QS = [
@@ -3786,7 +4039,10 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     const p = getPartner() || { id: 25 };
     const mon = MON_MAP[p.id] || MON_MAP[25];
     const img = document.getElementById('homePartner');
-    if (img && mon) { img.src = sprFront(mon.id); img.alt = mon.name; }
+    if (img && mon) { img.src = sprMonFront(mon.id); img.alt = mon.name; }
+    // 착용 중인 악세서리를 홈 무대 파트너 위에 그대로 얹는다.
+    const accBox = document.getElementById('homeAcc');
+    if (accBox && mon) accBox.innerHTML = accOverlayHtml(profile.equippedAcc, mon.id, 'front');
   }
   function updatePointsUi() {
     ensureDailyProfile();
@@ -3998,7 +4254,9 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
 
     document.getElementById('plName').textContent = battle.partner.name;
     document.getElementById('plLv').textContent = `Lv${battle.partnerLv}`;
-    document.getElementById('plImg').src = sprBack(battle.partner.id);
+    document.getElementById('plImg').src = sprMonBack(battle.partner.id);
+    const plAcc = document.getElementById('plAcc');
+    if (plAcc) plAcc.innerHTML = accOverlayHtml(profile.equippedAcc, battle.partner.id, 'back');
     const pf = document.getElementById('plHpFill');
     pf.style.width = `${pp}%`; pf.style.background = hpColor(pp);
     document.getElementById('plHpTxt').textContent = `${battle.playerHp} / ${battle.playerMax}`;
@@ -4300,6 +4558,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     const cnt = {};
     inventory.forEach(x => { cnt[x.id] = (cnt[x.id] || 0) + 1; });
     const partnerUid = party[0] ? party[0].uid : null;
+    const partnerId = party[0] ? Number(party[0].id) : null;
 
     // 같은 포켓몬(같은 id)은 화면에서만 한 카드로 합친다. inventory 원본 배열·개별 객체는 절대 건드리지 않는다!
     const groupBySpecies = list => {
@@ -4325,7 +4584,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
         const isPartner = members.some(x => x.uid === partnerUid);
         return `
           <div class="m-card ${canEvo ? 'evo-ready' : ''} ${isPartner ? 'partner' : ''}" data-gid="${m.id}">
-            <div class="m-art" data-info="${m.id}" title="눌러서 도감 정보 보기">${isPartner ? '<span class="m-star" title="배틀 파트너">★</span>' : ''}<img class="sprite-px" src="${sprFront(m.id)}" alt="${m.name}" /></div>
+            <div class="m-art" data-info="${m.id}" title="눌러서 도감 정보 보기">${isPartner ? '<span class="m-star" title="배틀 파트너">★</span>' : ''}<span class="spr-wrap"><img class="sprite-px" src="${sprMonFront(m.id)}" alt="${m.name}" />${isPartner ? accOverlayHtml(profile.equippedAcc, m.id, 'front') : ''}</span></div>
             <div class="m-body" data-info="${m.id}">
               <span class="type-tag t-${m.type}">${m.tLabel}</span>
               <div class="m-name">${m.name}</div>
@@ -4373,7 +4632,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       const ok = dexSeen.includes(m.id);
       return `
         <div class="m-card" data-info="${m.id}" style="cursor:pointer;${ok ? '' : 'opacity:0.55;'}">
-          <div class="m-art">${ok ? `<img class="sprite-px" src="${sprFront(m.id)}" alt="${m.name}" />` : `<span class="locked-q">?</span>`}</div>
+          <div class="m-art">${ok ? `<span class="spr-wrap"><img class="sprite-px" src="${sprMonFront(m.id)}" alt="${m.name}" />${m.id === partnerId ? accOverlayHtml(profile.equippedAcc, m.id, 'front') : ''}</span>` : `<span class="locked-q">?</span>`}</div>
           <div class="m-body">
             <span class="type-tag t-${m.type}">${m.tLabel} · ${m.stage}단</span>
             <div class="m-name">${ok ? m.name : '???'}</div>
@@ -4395,7 +4654,10 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     const ownedCount = inventory.filter(x => x.id === id).length;
     document.getElementById('dmNo').textContent = m.no;
     document.getElementById('dmType').textContent = `${m.tLabel} 타입`;
-    document.getElementById('dmImg').src = sprFront(m.id);
+    document.getElementById('dmImg').src = sprMonFront(m.id);
+    const _pObj = getPartner();
+    const _dmAcc = document.getElementById('dmAcc');
+    if (_dmAcc) _dmAcc.innerHTML = (_pObj && Number(_pObj.id) === m.id) ? accOverlayHtml(profile.equippedAcc, m.id, 'front') : '';
     document.getElementById('dmName').textContent = m.name;
     document.getElementById('dmEn').textContent = m.en;
     document.getElementById('dmCat').textContent = m.cat;
@@ -4440,8 +4702,117 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     renderHud(); renderShop();
     return true;
   }
+  // ===== 보상샵 상단 필터 칩 (전체 · 꾸미기 · 현실 보상 · 게임) =====
+  let shopFilter = 'all';
+  function applyShopFilter() {
+    document.querySelectorAll('#shopChips [data-sf]').forEach(ch => ch.classList.toggle('active', ch.dataset.sf === shopFilter));
+    document.querySelectorAll('#tab-shop .shop-group').forEach(g => { g.hidden = !(shopFilter === 'all' || g.dataset.sg === shopFilter); });
+  }
+  document.querySelectorAll('#shopChips [data-sf]').forEach(ch => ch.addEventListener('click', () => {
+    sfxSelect(); shopFilter = ch.dataset.sf; applyShopFilter();
+  }));
+
+  function decoAccThumbHtml(accId, partnerMon) {
+    return `<span class="spr-wrap"><img class="sprite-px" src="${sprMonFront(partnerMon.id)}" alt="${partnerMon.name}" />${accOverlayHtml(accId, partnerMon.id, 'front')}</span>`;
+  }
+
+  // 꾸미기·스킨 샵: 포인트(P)로 구매 → 착용하기/착용 중 ✓ · 입히기/입히는 중 ✓
+  function renderDecoShop() {
+    const accBox = document.getElementById('accShop');
+    const skinBox = document.getElementById('skinShop');
+    if (!accBox || !skinBox) return;
+    const _pObj = getPartner() || { id: 25 };
+    const partnerMon = MON_MAP[_pObj.id] || MON_MAP[25];
+    const ownedAcc = Array.isArray(profile.ownedAcc) ? profile.ownedAcc : [];
+    const ownedSkins = Array.isArray(profile.ownedSkins) ? profile.ownedSkins : [];
+    const eqMap = (profile.equippedSkin && typeof profile.equippedSkin === 'object') ? profile.equippedSkin : {};
+
+    accBox.innerHTML = ACC_SHOP.map(it => {
+      const owned = ownedAcc.includes(it.id);
+      const on = profile.equippedAcc === it.id;
+      const st = on ? 'equipped' : owned ? 'equip' : 'buy';
+      const lbl = on ? '착용 중 ✓' : owned ? '착용하기' : `${fmtNum(it.price)}P`;
+      const cls = on ? 'on' : owned ? 'equip' : '';
+      return `
+        <div class="deco-card${on ? ' on' : ''}" data-acc-card="${it.id}">
+          <div class="deco-thumb">${decoAccThumbHtml(it.id, partnerMon)}</div>
+          <div class="deco-name">${it.name}</div>
+          <div class="deco-desc">${it.desc}</div>
+          <button type="button" class="deco-btn ${cls}" data-acc="${it.id}" data-state="${st}" ${(!owned && profile.points < it.price) ? 'disabled' : ''}>${lbl}</button>
+        </div>`;
+    }).join('');
+
+    skinBox.innerHTML = SKIN_SHOP.map(it => {
+      const owned = ownedSkins.includes(it.id);
+      const on = eqMap[String(it.sp)] === it.id;
+      const st = on ? 'equipped' : owned ? 'equip' : 'buy';
+      const lbl = on ? '입히는 중 ✓' : owned ? '입히기' : `${fmtNum(it.price)}P`;
+      const cls = on ? 'on' : owned ? 'equip' : '';
+      const spName = (MON_MAP[it.sp] || {}).name || '포켓몬';
+      return `
+        <div class="deco-card${on ? ' on' : ''}" data-skin-card="${it.id}">
+          <div class="deco-thumb"><span class="spr-wrap"><img class="sprite-px" src="${it.img}" alt="${it.name}" /></span></div>
+          <div class="deco-name">${it.name}</div>
+          <div class="deco-desc">${spName} 전용 스킨</div>
+          <button type="button" class="deco-btn ${cls}" data-skin="${it.id}" data-state="${st}" ${(!owned && profile.points < it.price) ? 'disabled' : ''}>${lbl}</button>
+        </div>`;
+    }).join('');
+
+    accBox.querySelectorAll('[data-acc]').forEach(b => b.addEventListener('click', () => {
+      const it = ACC_MAP[b.dataset.acc];
+      if (!it) return;
+      const st = b.dataset.state;
+      if (st === 'buy') {
+        if (profile.points < it.price) { toast(`포인트가 ${fmtNum(it.price - profile.points)}P 부족해요! (지금 ${fmtNum(profile.points)}P)`); return; }
+        profile.points -= it.price;
+        if (!profile.ownedAcc.includes(it.id)) profile.ownedAcc.push(it.id);
+        save('pk8_profile', profile); sfxCatch();
+        toast(`${it.name} 구매 완료! (-${fmtNum(it.price)}P) · 이제 착용할 수 있어!`);
+        SYNC.log('꾸미기', `${it.name} 구매`, `구매 (-${fmtNum(it.price)}P)`, 0);
+      } else if (st === 'equip') {
+        profile.equippedAcc = it.id;
+        save('pk8_profile', profile); sfxHit();
+        toast(`${it.name} 착용! 파트너가 멋져졌어!`);
+        SYNC.log('꾸미기', `${it.name} 착용`, '착용', 0);
+      } else {
+        if (profile.equippedAcc === it.id) profile.equippedAcc = '';
+        save('pk8_profile', profile); sfxSelect();
+        toast(`${it.name} 착용 해제!`);
+        SYNC.log('꾸미기', `${it.name} 착용 해제`, '해제', 0);
+      }
+      renderHud(); renderShop();
+    }));
+
+    skinBox.querySelectorAll('[data-skin]').forEach(b => b.addEventListener('click', () => {
+      const it = SKIN_MAP[b.dataset.skin];
+      if (!it) return;
+      const st = b.dataset.state;
+      const key = String(it.sp);
+      if (st === 'buy') {
+        if (profile.points < it.price) { toast(`포인트가 ${fmtNum(it.price - profile.points)}P 부족해요! (지금 ${fmtNum(profile.points)}P)`); return; }
+        profile.points -= it.price;
+        if (!profile.ownedSkins.includes(it.id)) profile.ownedSkins.push(it.id);
+        save('pk8_profile', profile); sfxCatch();
+        toast(`${it.name} 스킨 구매 완료! (-${fmtNum(it.price)}P) · 이제 입힐 수 있어!`);
+        SYNC.log('스킨', `${it.name} 스킨 구매`, `구매 (-${fmtNum(it.price)}P)`, 0);
+      } else if (st === 'equip') {
+        profile.equippedSkin[key] = it.id; // 같은 종에 다른 스킨을 이미 입혔으면 자동으로 교체된다
+        save('pk8_profile', profile); sfxHit();
+        toast(`${it.name} 스킨 입히기 완료!`);
+        SYNC.log('스킨', `${it.name} 스킨 입히기`, '착용', 0);
+      } else {
+        if (profile.equippedSkin[key] === it.id) delete profile.equippedSkin[key];
+        save('pk8_profile', profile); sfxSelect();
+        toast(`${it.name} 스킨 벗기기 완료!`);
+        SYNC.log('스킨', `${it.name} 스킨 벗기기`, '해제', 0);
+      }
+      renderHud(); renderShop();
+    }));
+  }
+
   function renderShop() {
     document.getElementById('shopCoins').textContent = `${profile.coins} 코인`;
+    renderDecoShop();
     document.getElementById('gameShop').innerHTML = GAME_SHOP.map(it => `
       <div class="shop-row">
         <div><b style="font-size:13px;">${it.name}</b><div style="font-size:11px;color:var(--muted);">${it.desc}</div></div>
@@ -4483,6 +4854,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     mr.innerHTML = requests.length
       ? requests.map(r => `<div class="req-row"><span>${escHtml(r.name)} · ${fmtNum(r.price)}P (${fmtNum(Number(r.price) * POINTS_PER_WON)}원) · ${escHtml(r.at)}</span><span class="badge ${r.status === 'ok' ? 'b-ok' : r.status === 'hold' ? 'b-hold' : 'b-wait'}">${r.status === 'ok' ? '이모부 승인!' : r.status === 'hold' ? '보류' : '대기중'}</span></div>`).join('')
       : `<p class="sub" style="margin:4px 0 0;">아직 요청한 보상이 없어요.</p>`;
+    applyShopFilter();
   }
   document.getElementById('btnCustomReward').addEventListener('click', () => {
     const nameEl = document.getElementById('customRewardName'), amtEl = document.getElementById('customRewardAmt');
@@ -4750,6 +5122,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       solved: 0, correct: 0, lastDay: '',
       points: 0, dailyPaid: 0, dailyPaidDay: today, dailyCorrect: 0,
       dailyGoalBonusDay: '', lastStreakBonus: '',
+      ownedAcc: [], equippedAcc: '', ownedSkins: [], equippedSkin: {},
       wrongNotes: {}
     });
     inventory = [{ uid: 'p1', id: 25, loc: 'party', lv: 1 }];
