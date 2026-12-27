@@ -749,9 +749,15 @@ input::placeholder { color: #A8998A; }
 .wn-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
 .wn-chip.active { background: var(--orange); color: #fff; box-shadow: 0 3px 0 var(--orange-deep); }
 
-.wn-card { padding: 12px 13px; }
+/* 오답노트 가독성 개편: 카드 간 넉넉한 여백(14px) · 상단 1줄(카테고리 | N번 틀림) · tint 비교 줄 2개 · 2열 버튼 */
+#wrongList { display: flex; flex-direction: column; gap: 14px; }
+#wrongList .px-box { margin-bottom: 0; }
+.wn-card { padding: 18px 16px 16px; border-radius: 20px; }
 .wn-card.mastered { background: #FFFEF8; }
-.wn-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 8px; }
+.wn-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.wn-cat { font-size: 12.5px; font-weight: 800; color: var(--muted); letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.wn-count { font-size: 13px; font-weight: 800; color: var(--coral-deep); white-space: nowrap; flex: none; }
+.wn-count.done { color: var(--mint-deep); }
 .wn-tag {
   display: inline-block; font-size: 11.5px; font-weight: 800; line-height: 1.35;
   border: 2px solid var(--line); border-radius: 999px; padding: 1px 9px;
@@ -759,41 +765,41 @@ input::placeholder { color: #A8998A; }
 }
 .wn-tag.count { background: var(--coral-soft); color: #A3243A; }
 .wn-tag.done { background: var(--mint-soft); color: #175E28; }
-.wn-q { font-size: 17px; font-weight: 800; line-height: 1.45; margin: 2px 0 4px; color: var(--ink); }
-.wn-sub { font-size: 13.5px; color: var(--muted); margin-bottom: 9px; line-height: 1.45; }
-.wn-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 9px; }
-.wn-ans { border-radius: 12px; padding: 8px 10px; font-size: 15px; font-weight: 800; line-height: 1.4; border: 2px solid; overflow-wrap: anywhere; }
-.wn-ans span { display: block; font-size: 11.5px; font-weight: 800; margin-bottom: 2px; }
-.wn-ans-pick { background: var(--coral-soft); border-color: var(--coral); color: #8B1E33; }
-.wn-ans-right { background: var(--mint-soft); border-color: var(--mint); color: #14532D; }
-.wn-why {
-  background: #FFF6D6; border: 2px solid var(--yellow); border-radius: 12px;
-  padding: 9px 11px; font-size: 15px; font-weight: 700; line-height: 1.5; color: var(--ink); margin-bottom: 9px;
-}
-.wn-why b { display: block; font-family: "Jua", "Noto Sans KR", sans-serif; font-weight: 400; font-size: 13.5px; color: #8A5A00; margin-bottom: 2px; }
-.wn-actions { display: grid; grid-template-columns: 1fr; gap: 7px; }
-.wn-actions .btn-sm { width: 100%; min-height: 46px; font-size: 15px; }
+.wn-q { font-size: 17px; font-weight: 800; line-height: 1.45; margin: 0 0 5px; color: var(--ink); letter-spacing: -.01em; }
+.wn-sub { font-size: 14px; color: var(--muted); margin-bottom: 12px; line-height: 1.45; }
+.wn-compare { display: grid; gap: 6px; margin-bottom: 12px; }
+.wn-cmp { display: block; border-radius: 12px; padding: 10px 12px; font-size: 15px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.wn-cmp-pick { background: var(--coral-soft); color: #8B1E33; }
+.wn-cmp-right { background: var(--mint-soft); color: #14532D; }
+.wn-cmp-ico { display: inline-block; font-weight: 800; margin-right: 5px; }
+.wn-cmp-lbl { display: inline-block; font-size: 12.5px; font-weight: 800; opacity: .72; margin-right: 5px; }
+.wn-cmp-val { font-weight: 800; }
+.wn-why { display: flex; align-items: flex-start; gap: 7px; font-size: 14px; font-weight: 600; line-height: 1.55; color: #5B4E44; margin-bottom: 14px; }
+.wn-why-ico { flex: none; font-size: 14px; line-height: 1.55; }
+.wn-why-txt { min-width: 0; }
+.wn-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wn-actions .btn { width: 100%; min-height: 46px; font-size: 15px; padding: 5px 8px; gap: 4px; }
+.wn-btn-easy { background: #FFF6D6; color: #7A5A00; border-color: #F0CF6B; --btn-sh: #E6CB7A; box-shadow: 0 3px 0 #E6CB7A; }
+.wn-btn-easy:active { box-shadow: 0 1px 0 #E6CB7A; }
 .wn-easy {
-  margin-top: 0; border: 0 solid var(--orange); border-radius: 14px; background: #FFFBF3;
-  padding: 0 11px; max-height: 0; opacity: 0; overflow: hidden;
+  margin-top: 0; border: 0 solid #F0DFC4; border-radius: 14px; background: #FFFBF3;
+  padding: 0 14px; max-height: 0; opacity: 0; overflow: hidden;
   transition: max-height 0.3s ease, opacity 0.25s ease, padding 0.3s ease, margin-top 0.3s ease, border-width 0.3s ease;
 }
-.wn-easy.open { margin-top: 9px; border-width: 2px; border-style: dashed; max-height: 640px; opacity: 1; padding: 11px; animation: wnFade 0.3s ease; }
+.wn-easy.open { margin-top: 12px; border-width: 1.5px; max-height: 720px; opacity: 1; padding: 14px; animation: wnFade 0.3s ease; }
 @keyframes wnFade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-.wn-easy-row + .wn-easy-row { margin-top: 10px; }
-.wn-easy-lbl {
-  display: inline-block; font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 13.5px;
-  background: var(--yellow); border: 2px solid var(--line); border-radius: 999px; padding: 1px 10px; margin-bottom: 5px; color: var(--line);
-}
-.wn-easy-txt { font-size: 16px; font-weight: 700; line-height: 1.6; color: var(--ink); }
-.wn-easy-ex { background: #E6F6FE; border: 2px solid var(--sky); border-radius: 12px; padding: 9px 11px; font-size: 16px; font-weight: 600; line-height: 1.55; color: #0E3A52; }
-.wn-retry { margin-top: 10px; border-top: 2px dashed #F0DFC4; padding-top: 10px; }
-.wn-retry-title { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 14.5px; color: var(--line); margin-bottom: 6px; }
+.wn-easy-row + .wn-easy-row { margin-top: 14px; }
+.wn-easy-lbl { display: block; font-size: 12.5px; font-weight: 800; letter-spacing: .01em; color: #8A5A00; margin-bottom: 4px; }
+.wn-easy-row.ex .wn-easy-lbl { color: #0C5A8C; }
+.wn-easy-txt { font-size: 15.5px; font-weight: 600; line-height: 1.65; color: var(--ink); }
+.wn-easy-ex { background: #E6F6FE; border-radius: 12px; padding: 10px 12px; font-size: 15.5px; font-weight: 600; line-height: 1.65; color: #0E3A52; }
+.wn-retry { margin-top: 12px; border-top: 1.5px solid #F0DFC4; padding-top: 12px; }
+.wn-retry-title { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 14.5px; color: var(--line); margin-bottom: 7px; }
 .wn-retry-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
 .wn-retry-grid .cmd-btn { min-height: 46px; font-size: 15px; }
 .wn-retry-fb { margin-top: 8px; font-size: 14.5px; font-weight: 800; line-height: 1.5; border-radius: 12px; padding: 9px 11px; }
-.wn-retry-fb.ok { background: var(--mint-soft); border: 2px solid var(--mint); color: #14532D; }
-.wn-retry-fb.ng { background: var(--coral-soft); border: 2px solid var(--coral); color: #8B1E33; }
+.wn-retry-fb.ok { background: var(--mint-soft); color: #14532D; }
+.wn-retry-fb.ng { background: var(--coral-soft); color: #8B1E33; }
 .wn-empty { text-align: center; padding: 24px 14px; }
 .wn-empty-emoji { font-size: 34px; line-height: 1.2; }
 .wn-empty-txt { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 18px; color: var(--line); margin-top: 6px; }
@@ -805,6 +811,25 @@ input::placeholder { color: #A8998A; }
 .ad-wn-rank { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 16px; color: var(--orange-deep); line-height: 1.35; min-width: 15px; }
 .ad-wn-q { font-size: 13.5px; font-weight: 700; line-height: 1.45; color: var(--ink); flex: 1; min-width: 0; }
 .ad-wn-meta { display: flex; gap: 5px; flex-wrap: wrap; margin-left: 21px; }
+
+/* 이모부관리: 포인트 값 바로 설정 · 진행 상황 수정 폼 · 초기화 카드 · 2단계 확인 모달 */
+.ad-inline-row { display: flex; gap: 6px; align-items: stretch; }
+.ad-inline-row input[type="text"] { flex: 1 1 auto; min-width: 0; }
+.ad-inline-row .btn { flex: 0 0 auto; width: auto; min-height: 48px; padding: 8px 16px; }
+.ad-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 9px; }
+.ad-field { display: block; min-width: 0; }
+.ad-field span { display: block; font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 3px; padding-left: 2px; }
+.ad-field input[type="text"] { min-height: 44px; padding: 6px 10px; }
+.ad-hint { margin: 0 0 9px; font-size: 12px !important; }
+.ad-reset-list { display: grid; gap: 8px; }
+.ad-reset-btn { width: 100%; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; min-height: 54px; padding: 8px 13px; text-align: left; font-size: 15px; }
+.ad-reset-btn small { font-family: "Noto Sans KR", sans-serif; font-size: 11.5px; font-weight: 600; opacity: .72; line-height: 1.35; }
+.reset-modal { max-width: 380px; text-align: center; }
+.reset-modal-ico { font-size: 38px; line-height: 1.1; margin: 2px 0 6px; }
+.reset-modal-title { font-family: "Jua", "Noto Sans KR", sans-serif; font-weight: 400; font-size: 20px; color: var(--line); margin: 0 0 8px; line-height: 1.3; }
+.reset-modal-desc { font-size: 13.5px; font-weight: 600; line-height: 1.55; color: var(--muted); margin-bottom: 14px; word-break: keep-all; }
+.reset-modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.reset-modal-actions .btn { min-height: 48px; font-size: 15.5px; padding: 6px 8px; }
 
 /* ===== Pokedex Detail Modal ===== */
 .modal-backdrop {
@@ -1256,15 +1281,44 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
           <button class="btn btn-blue btn-sm" style="flex:1;" data-pdelta="500">+500P</button>
           <button class="btn btn-red btn-sm" style="flex:1;" data-pdelta="-100">-100P</button>
         </div>
-        <div class="field-grid" style="margin-bottom:10px;">
+        <div class="field-grid" style="margin-bottom:9px;">
           <input type="text" id="adPointAmt" inputmode="numeric" placeholder="직접 입력 (P, 예: 300 또는 -300)" />
           <button class="btn btn-blue" id="btnApplyPoint">포인트 직접 지급 / 차감</button>
+        </div>
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:5px;">원하는 값으로 바로 설정</div>
+        <div class="ad-inline-row" style="margin-bottom:10px;">
+          <input type="text" id="adPointSet" inputmode="numeric" placeholder="최종 포인트 (0 이상, 예: 160)" autocomplete="off" aria-label="최종 포인트 값" />
+          <button class="btn btn-green" id="btnSetPoint">적용</button>
         </div>
         <div style="font-size:12.5px;font-weight:700;margin-bottom:5px;">게임 코인 — 힌트권·볼 구매 전용 (칭찬 보너스)</div>
         <div style="display:flex;gap:6px;">
           <button class="btn btn-yellow btn-sm" style="flex:1;" data-bonus="30">+30C</button>
           <button class="btn btn-blue btn-sm" style="flex:1;" data-bonus="50">+50C</button>
           <button class="btn btn-red btn-sm" style="flex:1;" data-bonus="100">+100C</button>
+        </div>
+      </div>
+
+      <div class="px-box" id="adProgressBox">
+        <div class="sec-head">▶ 진행 상황 수정</div>
+        <div class="ad-form-grid">
+          <label class="ad-field"><span>레벨 (LV)</span><input type="text" id="adSetLv" inputmode="numeric" placeholder="1 이상" autocomplete="off" /></label>
+          <label class="ad-field"><span>경험치 (EXP)</span><input type="text" id="adSetXp" inputmode="numeric" placeholder="0 이상" autocomplete="off" /></label>
+          <label class="ad-field"><span>게임 코인 (C)</span><input type="text" id="adSetCoins" inputmode="numeric" placeholder="0 이상" autocomplete="off" /></label>
+          <label class="ad-field"><span>연속 출석 (일)</span><input type="text" id="adSetStreak" inputmode="numeric" placeholder="0 이상" autocomplete="off" /></label>
+          <label class="ad-field"><span>오늘 정답 수</span><input type="text" id="adSetDailyCorrect" inputmode="numeric" placeholder="0 이상" autocomplete="off" /></label>
+          <label class="ad-field"><span>오늘 유급 수</span><input type="text" id="adSetDailyPaid" inputmode="numeric" placeholder="0 이상" autocomplete="off" /></label>
+        </div>
+        <p class="sub ad-hint">지금 값이 기본으로 채워져 있어요. 바꿀 칸만 고쳐서 저장하면 홈·헤더·배틀에 바로 반영돼요.</p>
+        <button class="btn btn-blue" id="btnSaveProgress">변경 저장</button>
+      </div>
+
+      <div class="px-box" id="adResetBox">
+        <div class="sec-head">▶ 초기화 (조카 전달 준비)</div>
+        <p class="sub" style="margin:0 0 9px;">조카에게 깨끗한 상태로 넘겨줄 때만 써요. 누르면 확인 창이 한 번 먼저 떠요.</p>
+        <div class="ad-reset-list">
+          <button type="button" class="btn btn-white ad-reset-btn" id="btnResetToday"><span>오늘 문제 수만 0으로</span><small>오늘 정답 · 유급 · 목표 보너스 기록만 지워요</small></button>
+          <button type="button" class="btn btn-white ad-reset-btn" id="btnResetWrong"><span>오답노트만 비우기</span><small>틀린 문제 기록과 오답 배지를 모두 비워요</small></button>
+          <button type="button" class="btn btn-red ad-reset-btn" id="btnResetAll"><span>🧹 처음 상태로 전체 초기화</span><small>레벨 · 포인트 · 코인 · 도감 · 오답노트까지 새출발</small></button>
         </div>
       </div>
 
@@ -1369,6 +1423,19 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       <button type="button" class="tier-opt" data-tier="easy" role="radio" aria-checked="false"><span><span class="to-t">약함(5문제)</span><span class="to-d">쉬운 상대 · 문제 5개</span></span><span class="to-radio"></span></button>
       <button type="button" class="tier-opt" data-tier="mid" role="radio" aria-checked="false"><span><span class="to-t">비슷함(8~10문제)</span><span class="to-d">내 레벨과 비슷한 상대</span></span><span class="to-radio"></span></button>
       <button type="button" class="tier-opt" data-tier="hard" role="radio" aria-checked="false"><span><span class="to-t">강함(15~18문제)</span><span class="to-d">강한 상대 · 도전 보상 UP</span></span><span class="to-radio"></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- 이모부관리: 초기화 2단계 확인 모달 -->
+<div class="modal-backdrop" id="resetConfirmModal">
+  <div class="modal-card reset-modal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="reset-modal-ico" id="resetModalIco">🧹</div>
+    <h3 class="reset-modal-title" id="resetModalTitle">처음 상태로 전체 초기화할까요?</h3>
+    <div class="reset-modal-desc" id="resetModalDesc"></div>
+    <div class="reset-modal-actions">
+      <button type="button" class="btn btn-white" id="btnResetCancel">취소</button>
+      <button type="button" class="btn btn-red" id="btnResetConfirm">진짜 초기화</button>
     </div>
   </div>
 </div>
@@ -1649,6 +1716,18 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       if (api) scheduleFlush(900);
     }
 
+    // 상태 키를 지금 시각으로 표시하고 곧바로 구글 시트 '상태' 탭에 push (전체 초기화·관리자 직접 수정 직후 즉시 덮어쓰기용)
+    function saveState(keys) {
+      const list = (Array.isArray(keys) && keys.length ? keys : STATE_KEYS).filter(k => STATE_KEYS.includes(k));
+      const now = Date.now();
+      list.forEach(k => { stateTs[k] = now; });
+      persistMeta();
+      renderStatus();
+      if (!api) return Promise.resolve(false);
+      if (busy) { scheduleFlush(150); return Promise.resolve(false); }
+      return flushQueue().then(() => true);
+    }
+
     // ---- 호출용 기록 함수 ----
     function log(kind, content, result, coin) {
       const d = new Date();
@@ -1691,7 +1770,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       renderStatus();
     }
 
-    return { start, syncNow, onLocalSave, log, addRequest, updateRequest, addQuestion, renderStatus, setApiUrl, refreshUi };
+    return { start, syncNow, onLocalSave, saveState, log, addRequest, updateRequest, addQuestion, renderStatus, setApiUrl, refreshUi };
   })();
 
   const save = (k, v) => {
@@ -3813,6 +3892,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     if (e.key !== 'Escape') return;
     closeRulesModal(); closeDiffSheet();
     const dm = document.getElementById('dexModal'); if (dm) dm.classList.remove('open');
+    try { closeResetConfirm(); } catch (_) {}
   });
   window.addEventListener('resize', () => { try { layoutHomeBubble(); } catch (_) {} });
 
@@ -4452,6 +4532,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     document.getElementById('adCoins').textContent = `${profile.coins}C`;
     ensureDailyProfile();
     document.getElementById('adDaily').textContent = `${Math.min(profile.dailyCorrect, DAILY_GOAL)}/${DAILY_GOAL} · ${profile.dailyPaid}/${DAILY_PAID_LIMIT}`;
+    fillProgressForm(false);
     const ar = document.getElementById('adReqList');
     if (!requests.length) ar.innerHTML = `<p class="sub" style="margin:0;">대기 중인 보상 요청 없음</p>`;
     else {
@@ -4520,6 +4601,173 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     const el = document.getElementById('adPointAmt');
     if (applyPointDelta(el.value.replace(/[,\s원Pp+]/g, ''))) el.value = '';
   });
+  // 이모부관리: 원하는 값으로 포인트 바로 설정 (0 이상 정수 → profile.points를 즉시 해당 값으로 덮어쓰기)
+  function setPointsExact(raw) {
+    const s = String(raw == null ? '' : raw).replace(/[,\s원Pp]/g, '');
+    if (s === '' || !/^\d+$/.test(s)) { toast('0 이상의 정수를 입력해 주세요!'); return false; }
+    const v = Number(s);
+    if (!Number.isSafeInteger(v) || v < 0) { toast('0 이상의 정수를 입력해 주세요!'); return false; }
+    profile.points = v;
+    save('pk8_profile', profile);
+    SYNC.saveState(['pk8_profile']);
+    renderHud(); renderAdmin(); sfxHit();
+    toast(`현실 포인트를 ${fmtNum(v)}원으로 설정했어요!`);
+    SYNC.log('포인트', `이모부 직접 설정 → ${fmtNum(v)}P (${fmtNum(v * POINTS_PER_WON)}원)`, '설정', 0);
+    return true;
+  }
+  document.getElementById('btnSetPoint').addEventListener('click', () => {
+    const el = document.getElementById('adPointSet');
+    if (setPointsExact(el.value)) el.value = '';
+  });
+  document.getElementById('adPointSet').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const el = document.getElementById('adPointSet');
+    if (setPointsExact(el.value)) el.value = '';
+  });
+
+  // 이모부관리: 홈·헤더·배틀·도감·보상·오답노트·관리자 화면 전부 즉시 다시 그리기
+  function refreshAfterAdminEdit() {
+    try { renderHud(); } catch (_) {}
+    try { renderDexArea(); } catch (_) {}
+    try { if (document.getElementById('tab-shop').classList.contains('active')) renderShop(); } catch (_) {}
+    try { if (document.getElementById('tab-wrong').classList.contains('active')) renderWrongNote(); } catch (_) {}
+    try { if (battle) renderBattleHud(); } catch (_) {}
+    try { if (unlocked) renderAdmin(); } catch (_) {}
+  }
+
+  // 이모부관리: 진행 상황 수정 카드 — 현재 값으로 채우고, 저장하면 프로필·로컬·시트·화면에 바로 반영
+  function fillProgressForm(force) {
+    if (!unlocked) return;
+    ensureDailyProfile();
+    const set = (id, v) => { const el = document.getElementById(id); if (el && (force || document.activeElement !== el)) el.value = String(v); };
+    set('adSetLv', profile.lv);
+    set('adSetXp', profile.xp);
+    set('adSetCoins', profile.coins);
+    set('adSetStreak', profile.streak);
+    set('adSetDailyCorrect', profile.dailyCorrect);
+    set('adSetDailyPaid', profile.dailyPaid);
+  }
+  function _adInt(id, label, min, max) {
+    const el = document.getElementById(id);
+    const s = String(el ? el.value : '').replace(/[,\s]/g, '');
+    if (!/^\d+$/.test(s)) { toast(`${label}은(는) ${min} 이상의 숫자로 입력해 주세요!`); if (el) el.focus(); return NaN; }
+    const v = Number(s);
+    if (!Number.isSafeInteger(v) || v < min || (max != null && v > max)) {
+      toast(max != null ? `${label}은(는) ${min}~${max} 사이로 입력해 주세요!` : `${label}은(는) ${min} 이상으로 입력해 주세요!`);
+      if (el) el.focus(); return NaN;
+    }
+    return v;
+  }
+  function saveProgressForm() {
+    const lv = _adInt('adSetLv', '레벨', 1); if (Number.isNaN(lv)) return false;
+    const xp = _adInt('adSetXp', '경험치', 0); if (Number.isNaN(xp)) return false;
+    const coins = _adInt('adSetCoins', '게임 코인', 0); if (Number.isNaN(coins)) return false;
+    const streak = _adInt('adSetStreak', '연속 출석', 0); if (Number.isNaN(streak)) return false;
+    const dc = _adInt('adSetDailyCorrect', '오늘 정답 수', 0); if (Number.isNaN(dc)) return false;
+    const dp = _adInt('adSetDailyPaid', '오늘 유급 수', 0, DAILY_PAID_LIMIT); if (Number.isNaN(dp)) return false;
+    const today = todayKey();
+    profile.lv = lv; profile.xp = xp; profile.coins = coins; profile.streak = streak;
+    profile.dailyCorrect = dc; profile.dailyPaid = dp; profile.dailyPaidDay = today;
+    if (dc < DAILY_GOAL) profile.dailyGoalBonusDay = '';
+    profile.lastDay = streak > 0 ? today : '';
+    save('pk8_profile', profile);
+    SYNC.saveState(['pk8_profile']);
+    sfxHit();
+    toast(`진행 상황 저장! LV.${lv} · EXP ${xp} · 코인 ${fmtNum(coins)} · 오늘 ${dc}/${DAILY_GOAL} · 유급 ${dp}/${DAILY_PAID_LIMIT}`);
+    SYNC.log('진행상황', `이모부 직접 수정: LV.${lv} · EXP ${xp} · 코인 ${coins} · 연속 ${streak}일 · 오늘 정답 ${dc} · 유급 ${dp}`, '수정', 0);
+    refreshAfterAdminEdit();
+    fillProgressForm(true);
+    return true;
+  }
+  document.getElementById('btnSaveProgress').addEventListener('click', () => saveProgressForm());
+
+  // 이모부관리: 초기화 (조카 전달 준비) — window.confirm 대신 인앱 2단계 확인 모달
+  const RESET_CONFIRM = {
+    today: { ico: '📅', title: '오늘 문제 수만 0으로 되돌릴까요?', ok: '0으로 초기화',
+      desc: '오늘 정답 수 · 오늘 유급 수 · 오늘 목표 보너스 기록만 0으로 지워요. 레벨·포인트·코인·오답노트는 그대로예요.' },
+    wrong: { ico: '📒', title: '오답노트만 비울까요?', ok: '오답노트 비우기',
+      desc: '틀린 문제 기록을 모두 지우고 오답 배지를 0으로 숨겨요. 레벨·포인트·코인은 그대로예요.' },
+    all: { ico: '🧹', title: '처음 상태로 전체 초기화할까요?', ok: '진짜 초기화',
+      desc: 'LV.1 · EXP 0 · 포인트 0원 · 코인 0 · 연속 0일 · 오늘 0/20 · 유급 0/40 · 오답노트 비움 · 총 풀이/정답 0 · 파트너 피카츄 1마리(LV.1, 도감 #25)로 되돌리고 구글 시트에도 바로 덮어써요. 시트의 추가 문제는 그대로 남아요.' }
+  };
+  let resetConfirmKind = null;
+  function openResetConfirm(kind) {
+    const cfg = RESET_CONFIRM[kind];
+    if (!cfg) return;
+    resetConfirmKind = kind;
+    document.getElementById('resetModalIco').textContent = cfg.ico;
+    document.getElementById('resetModalTitle').textContent = cfg.title;
+    document.getElementById('resetModalDesc').textContent = cfg.desc;
+    document.getElementById('btnResetConfirm').textContent = cfg.ok;
+    document.getElementById('resetConfirmModal').classList.add('open');
+  }
+  function closeResetConfirm() {
+    resetConfirmKind = null;
+    const el = document.getElementById('resetConfirmModal');
+    if (el) el.classList.remove('open');
+  }
+  document.getElementById('btnResetToday').addEventListener('click', () => { sfxSelect(); openResetConfirm('today'); });
+  document.getElementById('btnResetWrong').addEventListener('click', () => { sfxSelect(); openResetConfirm('wrong'); });
+  document.getElementById('btnResetAll').addEventListener('click', () => { sfxSelect(); openResetConfirm('all'); });
+  document.getElementById('btnResetCancel').addEventListener('click', () => { sfxSelect(); closeResetConfirm(); });
+  document.getElementById('resetConfirmModal').addEventListener('click', e => { if (e.target.id === 'resetConfirmModal') closeResetConfirm(); });
+  document.getElementById('btnResetConfirm').addEventListener('click', () => {
+    const kind = resetConfirmKind;
+    closeResetConfirm();
+    if (kind === 'today') doResetToday();
+    else if (kind === 'wrong') doResetWrongNote();
+    else if (kind === 'all') doResetEverything();
+  });
+
+  function doResetToday() {
+    const today = ensureDailyProfile();
+    profile.dailyCorrect = 0; profile.dailyPaid = 0; profile.dailyGoalBonusDay = '';
+    profile.dailyPaidDay = today;
+    save('pk8_profile', profile);
+    SYNC.saveState(['pk8_profile']);
+    sfxHit(); toast('오늘 문제 수를 0으로 되돌렸어요!');
+    SYNC.log('초기화', '오늘 문제 수만 0으로', '초기화', 0);
+    refreshAfterAdminEdit(); fillProgressForm(true);
+  }
+
+  function doResetWrongNote() {
+    profile.wrongNotes = {};
+    save('pk8_profile', profile);
+    SYNC.saveState(['pk8_profile']);
+    try { wrongOpen.clear(); wrongRetryOpen.clear(); Object.keys(wrongRetryState).forEach(k => delete wrongRetryState[k]); } catch (_) {}
+    sfxHit(); toast('오답노트를 비웠어요!');
+    SYNC.log('초기화', '오답노트만 비우기', '초기화', 0);
+    refreshAfterAdminEdit(); fillProgressForm(true);
+    renderWrongNote(); updateWrongBadge();
+  }
+
+  function doResetEverything() {
+    const today = todayKey();
+    profile = normalizeProfile({
+      lv: 1, xp: 0, coins: 0, streak: 0,
+      hints: 2, superBalls: 1, masterBalls: 0,
+      solved: 0, correct: 0, lastDay: '',
+      points: 0, dailyPaid: 0, dailyPaidDay: today, dailyCorrect: 0,
+      dailyGoalBonusDay: '', lastStreakBonus: '',
+      wrongNotes: {}
+    });
+    inventory = [{ uid: 'p1', id: 25, loc: 'party', lv: 1 }];
+    dexSeen = [25];
+    weakWords = [];
+    requests = [];
+    try { wrongOpen.clear(); wrongRetryOpen.clear(); Object.keys(wrongRetryState).forEach(k => delete wrongRetryState[k]); } catch (_) {}
+    save('pk8_profile', profile);
+    save('pk8_inv', inventory);
+    save('pk8_dex', dexSeen);
+    save('pk8_weak', weakWords);
+    save('pk8_reqs', requests);
+    SYNC.log('초기화', '처음 상태로 전체 초기화 (조카 전달 준비)', '전체 초기화', 0);
+    SYNC.saveState(); // pk8_profile · pk8_inv · pk8_dex · pk8_weak → 구글 시트 '상태' 탭 즉시 덮어쓰기 (추가문제는 보존)
+    sfxEvo(); toast('처음 상태로 깨끗하게 초기화했어요!');
+    refreshAfterAdminEdit(); fillProgressForm(true);
+    renderWrongNote(); updateWrongBadge();
+  }
   document.getElementById('btnAddQ').addEventListener('click', () => {
     const d = parseInt(document.getElementById('newDiff').value, 10);
     const q = document.getElementById('newQ').value.trim();
@@ -4643,7 +4891,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     const fb = st.result === 'ok'
       ? '완전 이해 완료! 🎉 이 문제는 마스터 완료! 다음에 또 나오면 바로 맞힐 수 있어.'
       : st.result === 'ng'
-        ? '괜찮아! 다시 쉬운 설명을 보고 해 보자! (🐣 더 쉽게 설명을 펼쳐 뒀어!)'
+        ? '괜찮아! 다시 쉬운 설명을 보고 해 보자! (🐣 쉬운 설명을 펼쳐 뒀어!)'
         : '';
     return `
       <div class="wn-retry">
@@ -4663,26 +4911,24 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     const pick = note.lastPick || '(기록 없음)';
     return `
       <div class="px-box wn-card${mastered ? ' mastered' : ''}">
-        <div class="wn-card-head">
-          <span class="wn-tag">${escHtml(wnCat(info.cat))}</span>
-          <span class="diff-badge d${info.d}">${wnDiffLabel(info.d)}</span>
-          <span class="wn-tag count">${count}번 틀림</span>
-          ${mastered ? '<span class="wn-tag done">✓ 마스터 완료</span>' : ''}
+        <div class="wn-card-top">
+          <span class="wn-cat">${escHtml(wnCat(info.cat))}</span>
+          ${mastered ? '<span class="wn-count done">✓ 마스터</span>' : `<span class="wn-count">${count}번 틀림</span>`}
         </div>
         <div class="wn-q">${escHtml(info.q)}</div>
         ${info.sub ? `<div class="wn-sub">${escHtml(info.sub)}</div>` : ''}
-        <div class="wn-answers">
-          <div class="wn-ans wn-ans-pick"><span>내가 고른 답 ✕</span>${escHtml(pick)}</div>
-          <div class="wn-ans wn-ans-right"><span>정답 ✓</span>${escHtml(info.ans)}</div>
+        <div class="wn-compare">
+          <div class="wn-cmp wn-cmp-pick"><span class="wn-cmp-ico">✕</span><span class="wn-cmp-lbl">내 답</span><span class="wn-cmp-val">${escHtml(pick)}</span></div>
+          <div class="wn-cmp wn-cmp-right"><span class="wn-cmp-ico">✓</span><span class="wn-cmp-lbl">정답</span><span class="wn-cmp-val">${escHtml(info.ans)}</span></div>
         </div>
-        <div class="wn-why"><b>💡 한 줄 핵심 설명</b>${escHtml(easy.why)}</div>
+        <div class="wn-why"><span class="wn-why-ico" aria-hidden="true">💡</span><span class="wn-why-txt">${escHtml(easy.why)}</span></div>
         <div class="wn-actions">
-          <button type="button" class="btn btn-yellow btn-sm" data-wn-act="easy" data-idx="${idx}" aria-expanded="${open ? 'true' : 'false'}">🐣 더 쉽게 설명 ${open ? '접기' : '보기'}</button>
-          <button type="button" class="btn btn-blue btn-sm" data-wn-act="retry" data-idx="${idx}">${mastered ? '🔁 다시 연습' : '🔁 다시 풀어 보기'}</button>
+          <button type="button" class="btn btn-sm wn-btn-easy" data-wn-act="easy" data-idx="${idx}" aria-expanded="${open ? 'true' : 'false'}">${open ? '🐣 쉬운 설명 접기' : '🐣 쉬운 설명'}</button>
+          <button type="button" class="btn btn-blue btn-sm" data-wn-act="retry" data-idx="${idx}">🔁 다시 풀기</button>
         </div>
         <div class="wn-easy${open ? ' open' : ''}">
-          <div class="wn-easy-row"><span class="wn-easy-lbl">🧠 기억 꿀팁</span><div class="wn-easy-txt">${escHtml(easy.tip)}</div></div>
-          <div class="wn-easy-row"><span class="wn-easy-lbl">🗣️ 실생활 예문</span><div class="wn-easy-ex">${escHtml(easy.ex)}</div></div>
+          <div class="wn-easy-row"><div class="wn-easy-lbl">🧠 기억 꿀팁</div><div class="wn-easy-txt">${escHtml(easy.tip)}</div></div>
+          <div class="wn-easy-row ex"><div class="wn-easy-lbl">🗣️ 실생활 예문</div><div class="wn-easy-ex">${escHtml(easy.ex)}</div></div>
         </div>
         ${retryOpen ? wnRetryHtml(idx, key, info) : ''}
       </div>`;
@@ -4760,7 +5006,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
         if (!box) return;
         const isOpen = box.classList.toggle('open');
         if (isOpen) wrongOpen.add(key); else wrongOpen.delete(key);
-        btn.textContent = isOpen ? '🐣 더 쉽게 설명 접기' : '🐣 더 쉽게 설명 보기';
+        btn.textContent = isOpen ? '🐣 쉬운 설명 접기' : '🐣 쉬운 설명';
         btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         sfxSelect();
       } else if (act === 'retry') {
