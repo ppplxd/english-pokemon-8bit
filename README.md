@@ -30,9 +30,9 @@
 - **프렌들리숍**: 힌트권·슈퍼볼·마스터볼 / 현실 보상 교환 요청(달콤 간식 쿠폰 300C · 스티커·그림 도구 500C · 로벅스 기프트카드 1000C)
 - **이모부관리** (비밀번호 `1234`): 학습 현황 KPI, 보상 승인/보류, 칭찬 보너스(+30/+50/+100), 최근 오답 단어, 최신 그림, 새 문제 추가, 구글 시트 동기화 패널
 
-## Google Sheets 연동 (선택)
+## Google Sheets 연동
 
-연결하지 않아도 앱은 기존과 똑같이 로컬 저장으로 동작합니다. 연결하면 여러 기기에서 학습 기록·코인·보상 요청이 이어집니다.
+배포된 Apps Script 웹 앱 URL이 `index.html`의 `DEFAULT_API_URL`로 내장되어 있어, **https://ppplxd.github.io/english-pokemon-8bit/** 를 그냥 열면 설정 없이 자동으로 Google Sheets와 동기화됩니다. 연결이 안 되는 환경(오프라인 등)에서는 기존과 똑같이 로컬 저장으로 동작합니다. 연결하면 여러 기기에서 학습 기록·코인·보상 요청이 이어집니다.
 
 ### 1) 스프레드시트
 
@@ -54,8 +54,9 @@ Google 계정(`properplxd@gmail.com`)의 비공개 스프레드시트 **「영�
    - 실행: **나**
    - 액세스 권한: **모든 사용자**
 5. 권한 승인 후 나오는 **웹 앱 URL**(`https://script.google.com/macros/s/…/exec`)을 복사
-6. 앱의 **이모부관리 탭 → `Apps Script 웹 앱 URL` 칸에 붙여넣기 → `웹 앱 연결`**
-   - 또는 주소 끝에 `?api=<웹 앱 URL>` 을 붙여 한 번 열어도 됩니다: `https://ppplxd.github.io/english-pokemon-8bit/?api=<URL>` → `localStorage.pk8_api_url` 에 저장되어 이후 자동 동기화
+6. **기본 URL 내장**: 배포된 웹 앱 URL은 `index.html`의 `DEFAULT_API_URL`에 들어 있어 따로 연결할 필요가 없습니다.
+   - 새로 배포했거나 다른 시트에 연결할 때는 앱의 **이모부관리 탭 → `Apps Script 웹 앱 URL` 칸에 붙여넣기 → `웹 앱 연결`**
+   - 또는 주소 끝에 `?api=<웹 앱 URL>` 을 붙여 한 번 열어도 됩니다: `https://ppplxd.github.io/english-pokemon-8bit/?api=<URL>` → `localStorage.pk8_api_url` 에 저장되어 기본값보다 우선 사용됩니다
 
 > 코드를 고쳐 다시 배포할 때는 **배포 관리 → 수정 → 새 버전**을 선택하세요. URL은 그대로 유지됩니다.
 > 웹 앱 액세스가 '모든 사용자'라서 URL을 아는 사람은 시트에 기록을 쓸 수 있습니다. 웹 앱 URL은 가족끼리만 공유하세요.

@@ -954,8 +954,10 @@ body.in-battle .stat-sq { padding: 3px 6px; }
   };
 
   // ===== Cloud Sync (선택) — Google Sheets(Apps Script 웹 앱) 양방향 동기화 =====
-  // 연결: 주소 끝에 ?api=<WEB_APP_URL> 을 한 번 붙여 열면 localStorage.pk8_api_url 에 저장되어 이후 자동 동기화.
+  // 기본 연결: 배포된 Apps Script 웹 앱 URL을 DEFAULT_API_URL 로 내장 — 주소만 열면 자동 동기화.
+  // 우선순위: ?api=<WEB_APP_URL> (한 번 열면 localStorage.pk8_api_url 에 저장) → 저장된 URL → DEFAULT_API_URL.
   // 이모부관리 탭에서 웹 앱 URL을 직접 붙여넣어도 된다. URL이 없으면 기존과 동일하게 로컬 저장만 사용한다.
+  const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzmwbrFZN4WnkTnOnvZ2fPslVVaAIgZlIiQXT-gFyXuRVBDn_-ew2DiUiDnLs62lR8GAw/exec';
   const SYNC = (() => {
     const QS = new URLSearchParams(location.search);
     const lsGet = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
@@ -964,7 +966,7 @@ body.in-battle .stat-sq { padding: 3px 6px; }
     let api = '';
     const qApi = (QS.get('api') || '').trim();
     if (qApi) { api = qApi; lsSet('pk8_api_url', qApi); }
-    else api = (lsGet('pk8_api_url') || '').trim();
+    else api = (lsGet('pk8_api_url') || '').trim() || DEFAULT_API_URL;
 
     const STATE_KEYS = ['pk8_profile', 'pk8_inv', 'pk8_dex', 'pk8_weak', 'pk8_doodle_day', 'pk8_doodle'];
     let stateTs = load('pk8_state_ts', {}) || {};
