@@ -50,6 +50,7 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+.em { font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; font-weight: 400; font-style: normal; line-height: 1; }
 html, body {
   margin: 0; padding: 0;
   background: var(--bg);
@@ -68,7 +69,7 @@ html, body {
 .app {
   max-width: 720px;
   margin: 0 auto;
-  padding: 10px 10px calc(86px + env(safe-area-inset-bottom));
+  padding: 0 10px calc(74px + env(safe-area-inset-bottom, 0px));
 }
 
 /* ===== Sticker card primitive ===== */
@@ -88,58 +89,187 @@ html, body {
   padding: 9px;
 }
 
-/* ===== Top Header Bar (dark espresso + sunshine accents) ===== */
-.top-bar {
-  background: var(--line);
-  color: #FFF8EC;
-  border: 2px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 3px 0 #D9C7AE;
-  padding: 10px 12px;
-  margin-bottom: 12px;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+/* ===== C안 상단 헤더 (홈: 초심플 1줄 · 포켓볼 | 🔥N일 · N원 · ?) ===== */
+.top {
+  position: relative; z-index: 30; flex: none;
+  height: 56px; padding: 10px 8px 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
-.top-left { flex: 1; min-width: 0; }
-.title-row { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
-/* 왼쪽 상단 몬스터볼(관리자 진입) — 헤더 장식처럼 작고 귀엽게 */
-.pokeball-btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 24px; height: 24px; padding: 0; margin: -2px 0; flex-shrink: 0;
-  background: transparent; border: 0; border-radius: 50%; cursor: pointer;
-  opacity: 0.96; transition: transform 0.08s ease, opacity 0.12s ease;
+.top-left, .top-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.iconbtn {
+  width: 40px; height: 40px; border-radius: 50%; background: #fff; padding: 0;
+  display: grid; place-items: center; cursor: pointer;
+  border: 0; box-shadow: 0 2px 0 #EBDCC5, 0 6px 14px rgba(150,110,50,.14);
+  transition: transform .08s ease;
 }
-.pokeball-btn svg { display: block; width: 21px; height: 21px; pointer-events: none; }
-.pokeball-btn:hover { opacity: 1; }
-.pokeball-btn:active { transform: scale(0.88) rotate(-14deg); }
-.pokeball-btn:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
-.top-grid-1row > .pokeball-btn { align-self: center; }
-.title {
-  font-family: "Jua", "Noto Sans KR", sans-serif;
-  font-size: 19px; font-weight: 400; margin: 0; color: #FFF8EC;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.iconbtn:active { transform: scale(.92); }
+.iconbtn:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+.iconbtn svg { display: block; }
+.iconbtn.help {
+  font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 21px; font-weight: 400;
+  line-height: 1; color: var(--ink); padding-bottom: 1px;
 }
-.lv-chip {
-  font-family: "Jua", "Noto Sans KR", sans-serif;
-  font-size: 11px;
-  background: var(--yellow); color: var(--line);
-  border: 2px solid #F0B400; border-radius: 999px;
-  padding: 3px 8px; flex-shrink: 0;
-  line-height: 1.15;
+.hchip {
+  height: 36px; border-radius: 999px; background: #fff; border: 0;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 0 12px 0 8px;
+  box-shadow: 0 2px 0 #EBDCC5, 0 6px 12px rgba(150,110,50,.10);
+  font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 16px; font-weight: 400;
+  line-height: 1; color: var(--ink); white-space: nowrap;
 }
-.exp-row { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
-.exp-bg {
-  flex: 1; height: 10px; background: var(--track);
-  border: 2px solid var(--track); border-radius: 999px; overflow: hidden; min-width: 48px;
+.hchip .em { font-size: 15px; line-height: 1; }
+.hchip.pts {
+  padding: 0 13px 0 9px; gap: 6px;
+  background: linear-gradient(180deg, #FFE98F, #FFDC6B);
+  box-shadow: 0 2px 0 #E3B21E, 0 6px 12px rgba(224,168,0,.22);
 }
-.exp-fill { height: 100%; background: linear-gradient(90deg, #FFD54F, #FF9F43); border-radius: 999px; transition: width 0.25s ease; }
-.top-stats { display: flex; gap: 6px; }
-.stat-sq {
-  background: #FFF8EC; color: var(--ink);
-  border: 2px solid #FFF8EC; border-radius: 12px;
-  padding: 5px 8px; text-align: center; min-width: 52px;
+.hchip.pts .coin {
+  width: 17px; height: 17px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 35% 30%, #FFF7C9, #FFD54F 55%, #F0AE00);
+  box-shadow: inset 0 0 0 1.6px #D99400;
 }
-.stat-sq b { display: block; font-size: 14.5px; line-height: 1.2; }
-.stat-sq span { font-size: 11px; color: var(--muted); }
+
+/* ===== C안 홈 (무대 + 말풍선 + 4마디 목표 + 왕 큰 CTA) ===== */
+.home {
+  width: 100%; max-width: 390px; margin: 0 auto;
+  display: flex; flex-direction: column; align-items: center;
+  min-height: calc(100dvh - 56px - 74px - env(safe-area-inset-bottom, 0px));
+}
+.c-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; padding: clamp(16px, 8.4dvh, 72px) 0 0; }
+.stage {
+  position: relative; width: 100%; max-width: 350px; aspect-ratio: 350 / 322;
+  border-radius: 30px; overflow: hidden; flex: none;
+  box-shadow: 0 0 0 5px #FFFFFF, 0 16px 30px rgba(60,130,180,.22);
+  background: #CFF1FF;
+}
+.stage .land { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-wrap {
+  position: absolute; left: 50%; bottom: -5.6%; width: 82.3%; aspect-ratio: 1 / 1; z-index: 2;
+  transform: translateX(-50%); animation: heroFloat 2.9s ease-in-out infinite; pointer-events: none;
+}
+.hero-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+@keyframes heroFloat { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .hero-wrap { animation: none; } }
+.bubble {
+  position: absolute; left: 50%; top: 20px; transform: translateX(-50%); z-index: 3;
+  white-space: nowrap; background: #fff; border-radius: 999px; padding: 12px 19px 13px;
+  font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 17px; font-weight: 400; line-height: 1; color: var(--ink);
+  box-shadow: 0 4px 0 #DCEFF9, 0 10px 18px rgba(30,110,160,.18);
+}
+.bubble b { font-weight: 400; color: var(--orange-deep); }
+.bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%);
+  border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 11px solid #fff;
+  filter: drop-shadow(0 2px 0 #DCEFF9);
+}
+.pcard {
+  width: 100%; max-width: 350px; margin-top: 20px; background: #fff; border-radius: 28px;
+  padding: 19px 22px 16px; box-shadow: 0 2px 0 #EFE0C8, 0 16px 30px rgba(150,110,40,.10);
+}
+.prow { display: flex; align-items: baseline; justify-content: space-between; }
+.plabel { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 18px; color: var(--ink); }
+.pval { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 22px; color: var(--ink); }
+.pval .of { color: #B4A391; font-size: 19px; margin-left: 1px; }
+.pbar { position: relative; height: 16px; border-radius: 999px; background: #FFF0CC; margin-top: 15px; box-shadow: inset 0 2px 3px rgba(200,150,60,.12); }
+.pfill { position: absolute; left: 0; top: 0; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #FFD54F 0%, #FF9F43 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,.45); transition: width .3s ease; }
+.ms { position: absolute; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; border-radius: 50%; }
+.ms.todo { width: 15px; height: 15px; background: #FFF0CC; border: 2px solid #EFD28F; }
+.ms.done { width: 22px; height: 22px; background: var(--mint); border: 2.5px solid #fff; box-shadow: 0 2px 4px rgba(46,158,70,.30); }
+.ms.done svg { width: 11px; height: 11px; display: block; }
+.ms.gift { width: 28px; height: 28px; background: #FFF7DE; border: 2px dashed #F0B33F; box-shadow: 0 2px 5px rgba(224,168,0,.18); }
+.ms.gift .em { font-size: 15px; line-height: 1; }
+.ms.gift.reached { background: var(--mint); border: 2.5px solid #fff; box-shadow: 0 2px 4px rgba(46,158,70,.30); }
+.ms.gift.reached svg { width: 12px; height: 12px; display: block; }
+.plabels { position: relative; height: 17px; margin-top: 14px; }
+.plabels > span {
+  position: absolute; top: 0; transform: translateX(-50%);
+  font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 13.5px; line-height: 17px; color: #5B4E44; white-space: nowrap;
+}
+.plabels > span.last { color: var(--orange-deep); transform: translateX(-100%); }
+.plabels .em { font-size: 12px; margin-left: 1px; }
+.cta-wrap { width: 100%; margin-top: auto; padding: 18px 10px 6px; flex: none; }
+.cta {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: 62px; border-radius: 22px; border: 0; cursor: pointer;
+  font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 23px; font-weight: 400; letter-spacing: .01em; line-height: 1;
+  color: #fff; position: relative; padding: 0;
+  transition: transform .06s ease, box-shadow .06s ease;
+}
+.cta.sun {
+  color: var(--ink); text-shadow: none;
+  background: linear-gradient(180deg, #FFE379 0%, #FFD54F 52%, #FFC636 100%);
+  box-shadow: 0 6px 0 #DDA300, 0 14px 22px rgba(255,197,40,.30), inset 0 2px 0 rgba(255,255,255,.55);
+}
+.cta.sun:active { transform: translateY(3px); box-shadow: 0 3px 0 #DDA300, 0 8px 14px rgba(255,197,40,.28), inset 0 2px 0 rgba(255,255,255,.55); }
+.cta.sun:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+.c-link {
+  width: 100%; margin-top: 11px; padding: 5px 0 2px; background: none; border: 0; cursor: pointer;
+  font-family: "Noto Sans KR", sans-serif;
+}
+.sublink { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13.5px; font-weight: 500; color: #8C7B6A; letter-spacing: -.01em; }
+.sublink b { font-weight: 700; color: #5B4E44; }
+.c-link svg { width: 14px; height: 14px; display: block; }
+
+/* ===== 화면 안 작은 상태 요약 칩 (배틀·도감·오답·보상) ===== */
+.stat-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin: 0 0 9px; }
+.sstat {
+  display: inline-flex; align-items: center; gap: 4px; height: 27px; padding: 0 9px;
+  border-radius: 999px; background: #fff; border: 1.5px solid #F0DFC4;
+  font-size: 11.5px; font-weight: 700; color: #8C7B6A; white-space: nowrap; line-height: 1;
+}
+.sstat b { font-family: "Jua", "Noto Sans KR", sans-serif; font-weight: 400; font-size: 13px; color: var(--ink); }
+.sstat.lv { background: linear-gradient(180deg, #FFE98F, #FFDC6B); border-color: #EBC14A; }
+.sstat .exp-bg { width: 52px; height: 9px; background: #FFF1CC; border-radius: 999px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(200,150,60,.16); }
+.sstat .exp-fill { display: block; height: 100%; background: linear-gradient(90deg, #FFD54F, #FF9F43); border-radius: 999px; }
+.sstat .coin-dot { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF7C9, #FFD54F 55%, #F0AE00); box-shadow: inset 0 0 0 1.3px #D99400; }
+.stat-strip.battle-stats { flex-wrap: nowrap; overflow: hidden; margin-bottom: 7px; }
+.stat-strip.battle-stats .sstat { height: 26px; padding: 0 8px; flex: none; }
+
+/* ===== 난이도 바텀시트 ===== */
+.modal-backdrop.sheet-backdrop { align-items: flex-end; padding: 0; }
+.sheet-card {
+  width: 100%; max-width: 720px; margin: 0 auto;
+  background: #FFF8EC; border-radius: 26px 26px 0 0;
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -12px 40px rgba(45,38,33,.32);
+  border-top: 1px solid #F3E8D5; animation: sheetUp .22s ease-out;
+}
+@keyframes sheetUp { from { transform: translateY(24px); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
+.sheet-grab { width: 42px; height: 5px; border-radius: 999px; background: #E3D2BC; margin: 0 auto 8px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.sheet-title { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 20px; color: var(--ink); }
+.sheet-close {
+  width: 36px; height: 36px; border-radius: 50%; border: 0; background: #fff; cursor: pointer;
+  display: grid; place-items: center; font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 17px; color: var(--muted);
+  box-shadow: 0 2px 0 #EBDCC5;
+}
+.sheet-sub { margin: 4px 0 12px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.sheet-opts { display: grid; gap: 8px; }
+.tier-opt {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left;
+  background: #fff; border: 2px solid #F0DFC4; border-radius: 16px; padding: 12px 14px; cursor: pointer;
+  box-shadow: 0 3px 0 #EFE0C8; transition: transform .06s ease, border-color .12s ease, box-shadow .06s ease;
+}
+.tier-opt:active { transform: translateY(2px); box-shadow: 0 1px 0 #EFE0C8; }
+.tier-opt .to-t { display: block; font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 17px; color: var(--ink); line-height: 1.2; }
+.tier-opt .to-d { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 3px; }
+.tier-opt .to-radio { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 2px solid #E3D2BC; background: #fff; display: grid; place-items: center; }
+.tier-opt.selected { border-color: #F0B33F; background: #FFF9E8; box-shadow: 0 3px 0 #F0D28A; }
+.tier-opt.selected .to-radio { border-color: var(--orange); background: var(--orange); box-shadow: inset 0 0 0 4px #fff; }
+.rules-card { max-width: 440px; }
+.rules-foot { margin-top: 12px; }
+@media (min-width: 620px) { .sheet-card { max-width: 520px; } }
+
+/* ===== C안 홈 768(펼침) 스케일 ===== */
+@media (min-width: 620px) {
+  .home { max-width: 480px; min-height: calc(100dvh - 56px - 74px - env(safe-area-inset-bottom, 0px)); }
+  .c-wrap { padding-top: clamp(12px, 3.2dvh, 28px); }
+  .stage { max-width: 430px; }
+  .pcard { max-width: 430px; padding: 20px 26px 17px; margin-top: 22px; }
+  .bubble { font-size: 20px; padding: 13px 22px 14px; }
+  .cta-wrap { max-width: 450px; padding: 18px 10px 4px; }
+  .cta { height: 66px; font-size: 25px; }
+}
 
 .proto-strip {
   background: #FFF1CC;
@@ -524,23 +654,32 @@ input::placeholder { color: #A8998A; }
 }
 .hub-stat b { color: var(--ink); font-weight: 800; }
 
-/* ===== Bottom Cheerful Tabs ===== */
-.nav {
-  position: fixed; left: 0; right: 0; bottom: 0;
-  background: var(--line);
-  padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); z-index: 40;
-  box-shadow: 0 -2px 0 rgba(61, 52, 46, 0.15);
+/* ===== C안 하단 4탭 (64px · 홈·도감·오답·보상) ===== */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  height: calc(64px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: #fff; display: flex; justify-content: center;
+  border-top: 1px solid #F3E8D5; box-shadow: 0 -10px 24px rgba(140,100,40,.07);
 }
-.nav-inner { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tabbar-inner { width: 100%; max-width: 720px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .nav-btn {
-  min-height: 52px; background: #FFF8EC; color: var(--ink);
-  border: 2px solid #FFF8EC; border-radius: 14px; padding: 0 2px; min-width: 0; white-space: nowrap;
-  font-family: "Jua", "Noto Sans KR", sans-serif; font-size: clamp(11px, 3.4vw, 15px); font-weight: 400;
-  cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-  transition: background 0.12s ease;
+  height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  color: #A69581; font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 11.5px; font-weight: 400;
+  line-height: 1; letter-spacing: .02em; background: none; border: 0; padding: 0; cursor: pointer; min-width: 0; white-space: nowrap;
 }
-.nav-btn.active { background: var(--yellow); color: var(--line); border-color: #FFB300; box-shadow: inset 0 -3px 0 var(--yellow-deep); }
-.nav-sub { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: clamp(7.5px, 2.1vw, 9.5px); letter-spacing: 0.4px; opacity: 0.65; }
+.nav-btn .icwrap { position: relative; height: 26px; min-width: 46px; padding: 0 12px; border-radius: 999px; display: grid; place-items: center; transition: background .12s ease; }
+.nav-btn .icwrap > svg { width: 24px; height: 24px; display: block; }
+.nav-btn.active { color: var(--ink); }
+.nav-btn.active .icwrap { background: linear-gradient(180deg, #FFE27A, #FFD54F); box-shadow: 0 2px 0 #E7B800; }
+.nav-btn.active .icwrap > svg { width: 22px; height: 22px; }
+.nav-btn .wn-badge {
+  position: absolute; top: -5px; right: 0;
+  min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
+  background: var(--coral); color: #fff; border: 2px solid #fff;
+  font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 11.5px; font-weight: 400; line-height: 1;
+  display: grid; place-items: center; box-shadow: 0 2px 5px rgba(217,70,93,.35);
+}
+.nav-btn .wn-badge.hide { display: none; }
 
 /* ===== Wrong Answer Note (오답노트) ===== */
 .wn-nav-label { position: relative; display: inline-block; line-height: 1.2; }
@@ -671,11 +810,8 @@ input::placeholder { color: #A8998A; }
 .toast.show { display: block; }
 
 /* ===== Fold8 / Responsive One-Screen Battle Layout ===== */
-body.in-battle .proto-strip { display: none !important; }
-body.in-battle .app { padding-top: 6px; padding-bottom: 66px; }
-body.in-battle .top-bar { padding: 4px 6px; margin-bottom: 6px; }
-body.in-battle .title { font-size: 16px; }
-body.in-battle .stat-sq { padding: 2px 5px; }
+body.in-battle .app { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+body.in-battle .top { height: 48px; padding-top: 4px; }
 
 @media (max-width: 619px) {
   body.in-battle .battle-field { height: clamp(196px, 32dvh, 258px) !important; padding: 6px; }
@@ -719,46 +855,9 @@ body.in-battle .stat-sq { padding: 2px 5px; }
   #battleArena.is-grid .cmd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* ===== Compact one-row Top Bar (포켓볼 | LV | EXP | 코인 | P(원) | 보유) ===== */
-.top-bar.top-grid-1row {
-  display: grid !important;
-  grid-template-columns: auto auto minmax(24px, 1fr) auto auto auto !important;
-  align-items: center !important;
-  gap: 4px !important;
-  padding: 5px 6px !important;
-  margin-bottom: 6px !important;
-}
-.tg-lv { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-.tg-exp { min-width: 0; }
-.tg-exp .exp-row { display: grid; grid-template-columns: auto minmax(28px, 1fr) auto; align-items: center; gap: 4px; font-size: 10px; color: #FFF8EC; font-weight: 700; }
-.tg-exp .exp-bg { height: 8px; width: 100%; min-width: 0; }
-.top-grid-1row .lv-chip { font-size: 10px; padding: 1px 7px !important; }
-.top-grid-1row .stat-sq { display: flex; align-items: baseline; gap: 3px; padding: 3px 6px !important; min-width: 0 !important; white-space: nowrap; }
-.top-grid-1row .stat-sq b { font-size: 12px !important; color: var(--ink); }
-.top-grid-1row .stat-sq span { font-size: 9px !important; color: var(--muted); }
-.top-grid-1row > .tg-cell:nth-child(5) b { color: #E0435C !important; }
-.top-grid-1row > .tg-cell:nth-child(5) span { color: #C2601A !important; }
-/* EXP bar inside dark header: cream track + sunshine→tangering fill */
-.top-grid-1row .exp-bg {
-  background: var(--track) !important;
-  border: 2px solid var(--track) !important;
-  height: 10px !important;
-  border-radius: 999px !important;
-}
-.top-grid-1row .exp-fill {
-  background: linear-gradient(90deg, #FFD54F, #FF9F43) !important;
-  height: 100% !important;
-  border-radius: 999px !important;
-}
-@media (max-width: 430px) {
-  .top-bar.top-grid-1row { gap: 3px !important; padding: 4px 5px !important; }
-  .top-grid-1row .stat-sq { padding: 2px 4px !important; gap: 1px !important; }
-  .top-grid-1row .stat-sq b { font-size: 11px !important; }
-  .top-grid-1row .stat-sq span { font-size: 8px !important; }
-  .top-grid-1row .lv-chip { font-size: 9px !important; padding: 1px 5px !important; }
-  .top-grid-1row .tg-lv { gap: 3px !important; }
-  .top-grid-1row .tg-exp .exp-row { font-size: 9px !important; gap: 3px !important; }
-  .top-grid-1row .exp-bg { height: 9px !important; }
+/* 768 배틀 그리드: 상태 요약 칩은 두 칼럼 위로 전체 폭 */
+@media (min-width: 620px) {
+  #battleArena.is-grid > .stat-strip { grid-column: 1 / -1; }
 }
 </style>
 </head>
@@ -766,82 +865,122 @@ body.in-battle .stat-sq { padding: 2px 5px; }
 <div class="toast" id="toast"></div>
 
 <div class="app">
-  <!-- Header -->
-  <header class="top-bar top-grid-1row">
-    <button type="button" class="pokeball-btn" id="btnAdminBall" aria-label="관리자" title=""><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="#FFFFFF"/><path d="M1.5 12a10.5 10.5 0 0 1 21 0Z" fill="#FF6B81"/><rect x="1.5" y="10.7" width="21" height="2.6" fill="#3D342E"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#3D342E" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="#FFFFFF" stroke="#3D342E" stroke-width="2.2"/><circle cx="12" cy="12" r="1.25" fill="#FFD54F"/></svg></button>
-    <div class="tg-cell tg-lv"><span class="lv-chip" id="hudLv">LV.1</span></div>
-    <div class="tg-cell tg-exp">
-      <div class="exp-row"><span>EXP</span><div class="exp-bg"><div class="exp-fill" id="hudXpFill" style="width:20%"></div></div><span id="hudXpTxt">20/100</span></div>
+  <!-- C안 상단 헤더: 포켓볼(관리자) | 🔥N일 · N원 · ?(규칙) -->
+  <header class="top" id="topHeader">
+    <div class="top-left">
+      <button type="button" class="iconbtn ball" id="btnAdminBall" aria-label="관리자" title=""><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="#FFFFFF"/><path d="M1.5 12a10.5 10.5 0 0 1 21 0Z" fill="#FF6B81"/><rect x="1.5" y="10.7" width="21" height="2.6" fill="#3D342E"/><circle cx="12" cy="12" r="10.5" fill="none" stroke="#3D342E" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="#FFFFFF" stroke="#3D342E" stroke-width="2.2"/><circle cx="12" cy="12" r="1.25" fill="#FFD54F"/></svg></button>
     </div>
-    <div class="tg-cell stat-sq"><b id="hudCoins">150</b><span>코인</span></div>
-    <div class="tg-cell stat-sq" title="현실 포인트 · 1P = 1원"><b id="hudPoints">0</b><span>P(원)</span></div>
-    <div class="tg-cell stat-sq"><b id="hudCaught">2</b><span>보유</span></div>
+    <div class="top-right">
+      <span class="hchip" title="연속 출석"><span class="em">🔥</span><span id="hdrStreak">1일</span></span>
+      <span class="hchip pts" title="현실 포인트 · 1P = 1원"><span class="coin"></span><span class="pts-txt"><span id="hudPoints">0</span>원</span></span>
+      <button type="button" class="iconbtn help" id="btnRules" aria-label="규칙">?</button>
+    </div>
   </header>
 
-  <div class="proto-strip">
-    초등 5~6학년 영어 <strong>120문제!</strong> · 정답 <strong>1P = 1원</strong>(쉬움 5P · 보통 10P · 어려움 15P) · 하루 목표 20문제 <strong>+50P</strong> · 유급 상한 40문제
-  </div>
-
-  <!-- TAB 1: BATTLE -->
+  <!-- TAB 1: BATTLE (홈 = C안) -->
   <section class="panel active" id="tab-battle">
-    <div id="battleHub">
-      <div class="px-box">
-        <div class="sec-head">
-          <span>▶ 야생 풀숲 출현 구역</span>
-          <span class="diff-badge d1" id="diffBadge">초급 (LV.1~3)</span>
-        </div>
-        <p class="sub">
-          정답을 맞히면 <strong>상대 HP -1</strong>, 틀리면 <strong>내 HP -1</strong> (5번 틀리면 포획 실패)!<br />
-          포켓몬 레벨에 따라 <strong>5문제 / 8~10문제 / 15~18문제</strong>로 HP가 달라져요!
-        </p>
-        <div class="hub-grid">
-          <div class="hub-stat"><span>연속 출석</span><b id="hubStreak">1일</b></div>
-          <div class="hub-stat"><span>파티 수</span><b id="hubParty">2 / 6</b></div>
-          <div class="hub-stat"><span>오늘 목표</span><b id="hubToday">0 / 20</b></div>
-          <div class="hub-stat"><span>오늘 유급</span><b id="hubPaid">0 / 40</b></div>
-          <div class="hub-stat"><span>힌트권</span><b id="hubHints">2개</b></div>
-          <div class="hub-stat"><span>특수볼</span><b id="hubBalls">슈퍼1·마스터0</b></div>
-        </div>
-        <div style="margin:8px 0 6px;font-size:13px;font-weight:700;">출현 풀숲 고르기</div>
-        <div class="cmd-grid" style="margin-bottom:10px;">
-          <button type="button" class="cmd-btn tier-btn ok" data-tier="auto">▶ 랜덤 출현</button>
-          <button type="button" class="cmd-btn tier-btn" data-tier="easy">약함 (5문제)</button>
-          <button type="button" class="cmd-btn tier-btn" data-tier="mid">비슷함 (8~10)</button>
-          <button type="button" class="cmd-btn tier-btn" data-tier="hard">강함 (15~18)</button>
-        </div>
-        <button class="btn btn-red" id="btnFindWild">야생 포켓몬 배틀 시작!</button>
+    <div id="battleHub" class="home">
+      <div class="c-wrap">
+        <!-- 하늘·풀밭 무대 + 실제 파트너 포켓몬 -->
+        <section class="stage" id="homeStage" aria-label="배틀 무대">
+          <svg class="land" viewBox="0 0 350 322" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="csky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#8FDBFF"/>
+                <stop offset="0.52" stop-color="#C3EEFF"/>
+                <stop offset="1" stop-color="#EAF9FF"/>
+              </linearGradient>
+              <linearGradient id="cgrass1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#B6EA8E"/><stop offset="1" stop-color="#8AD86F"/>
+              </linearGradient>
+              <linearGradient id="cgrass2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#92DD75"/><stop offset="1" stop-color="#62C257"/>
+              </linearGradient>
+              <radialGradient id="csunglow">
+                <stop offset="0" stop-color="#FFF6C2" stop-opacity=".9"/>
+                <stop offset=".45" stop-color="#FFF0A8" stop-opacity=".45"/>
+                <stop offset="1" stop-color="#FFF0A8" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="350" height="322" fill="url(#csky)"/>
+            <!-- 해 -->
+            <circle cx="34" cy="44" r="58" fill="url(#csunglow)"/>
+            <circle cx="34" cy="44" r="29" fill="#FFE98A" opacity=".55"/>
+            <circle cx="34" cy="44" r="21" fill="#FFDF66"/>
+            <!-- 구름 -->
+            <g fill="#FFFFFF" opacity=".96">
+              <ellipse cx="292" cy="44" rx="24" ry="12"/>
+              <ellipse cx="310" cy="35" rx="17" ry="13"/>
+              <ellipse cx="276" cy="48" rx="13" ry="8"/>
+            </g>
+            <g fill="#FFFFFF" opacity=".85">
+              <ellipse cx="30" cy="112" rx="15" ry="7"/>
+              <ellipse cx="43" cy="108" rx="10" ry="7"/>
+            </g>
+            <!-- 뒷동산 · 앞동산 -->
+            <path d="M0 246 Q 52 208 112 232 T 232 226 T 350 242 V322 H0 Z" fill="url(#cgrass1)"/>
+            <path d="M0 280 Q 74 242 152 264 T 350 266 V322 H0 Z" fill="url(#cgrass2)"/>
+            <!-- 풀숲 결 -->
+            <g stroke="#4FAF58" stroke-width="2" stroke-linecap="round" fill="none" opacity=".85">
+              <path d="M28 292 q -2 -6 -6 -8 M28 292 q 0 -7 1 -11 M28 292 q 3 -6 7 -8"/>
+              <path d="M74 300 q -2 -5 -5 -7 M74 300 q 0 -6 1 -9 M74 300 q 3 -5 6 -7"/>
+              <path d="M258 298 q -2 -5 -5 -7 M258 298 q 0 -6 1 -9 M258 298 q 3 -5 6 -7"/>
+              <path d="M312 290 q -2 -6 -6 -8 M312 290 q 0 -7 1 -11 M312 290 q 3 -6 7 -8"/>
+              <path d="M198 306 q -2 -5 -5 -7 M198 306 q 0 -6 1 -9 M198 306 q 3 -5 6 -7"/>
+              <path d="M120 302 q -2 -5 -5 -7 M120 302 q 0 -6 1 -9 M120 302 q 3 -5 6 -7"/>
+            </g>
+            <!-- 들꽃 -->
+            <g>
+              <circle cx="52" cy="274" r="4" fill="#FF8FA3"/><circle cx="52" cy="274" r="1.6" fill="#FFE27A"/>
+              <circle cx="90" cy="284" r="3.4" fill="#FFFFFF"/><circle cx="90" cy="284" r="1.4" fill="#FFD54F"/>
+              <circle cx="300" cy="276" r="4" fill="#FFFFFF"/><circle cx="300" cy="276" r="1.6" fill="#FFD54F"/>
+              <circle cx="328" cy="288" r="3.4" fill="#FF8FA3"/><circle cx="328" cy="288" r="1.4" fill="#FFE27A"/>
+              <circle cx="242" cy="282" r="3.2" fill="#FF8FA3"/><circle cx="242" cy="282" r="1.3" fill="#FFE27A"/>
+            </g>
+            <!-- 발밑 그림자 -->
+            <ellipse cx="175" cy="262" rx="46" ry="8.5" fill="#2F7A3A" opacity=".22"/>
+          </svg>
+          <div class="bubble" id="homeBubble">20문제만 더 풀면 <b>+50원!</b></div>
+          <div class="hero-wrap"><img id="homePartner" class="px" src="sprites/25_f.png" alt="피카츄" /></div>
+        </section>
+
+        <!-- 오늘의 목표: 5 · 10 · 15 · 20🎁 한 줄 진행 바 -->
+        <section class="pcard" aria-label="오늘의 목표">
+          <div class="prow">
+            <span class="plabel">오늘의 목표</span>
+            <span class="pval"><span id="goalNow">0</span><span class="of"> / 20</span></span>
+          </div>
+          <div class="pbar">
+            <div class="pfill" id="goalFill"></div>
+            <span class="ms todo" id="goalMs1" style="left:25%;"></span>
+            <span class="ms todo" id="goalMs2" style="left:50%;"></span>
+            <span class="ms todo" id="goalMs3" style="left:75%;"></span>
+            <span class="ms gift" id="goalMsGift" style="left:100%;"><span class="em">🎁</span></span>
+          </div>
+          <div class="plabels" aria-hidden="true">
+            <span style="left:25%;">5</span>
+            <span style="left:50%;">10</span>
+            <span style="left:75%;">15</span>
+            <span class="last" style="left:100%;">20<span class="em">🎁</span></span>
+          </div>
+        </section>
       </div>
 
-      <div class="px-box">
-        <div class="sec-head">▶ 규칙 요약</div>
-        <div class="rule-cards">
-          <div class="rule-card">
-            <div class="rc-head"><span class="rc-ico rc-i-battle">⚔️</span><span class="rc-title">배틀·포획</span></div>
-            <div class="rc-line">맞히면 상대 <b>HP 감소</b> (쉬움 5 · 비슷함 8~10 · 강함 15~18문제)</div>
-            <div class="rc-line"><b>5번 틀리면 실패</b> · 같은 포켓몬 <b>3마리 모으면 진화!</b></div>
-          </div>
-          <div class="rule-card">
-            <div class="rc-head"><span class="rc-ico rc-i-point">💎</span><span class="rc-title">포인트 (1P = 1원)</span></div>
-            <div class="rc-line">쉬움 <b>+5P</b> · 보통 <b>+10P</b> · 어려움 <b>+15P</b></div>
-            <div class="rc-line">하루 <b>20문제 달성 +50P</b> · <b>5일 연속 +200P</b></div>
-            <div class="rc-note">유급은 하루 40문제까지</div>
-          </div>
-          <div class="rule-card">
-            <div class="rc-head"><span class="rc-ico rc-i-coin">🪙</span><span class="rc-title">게임 코인</span></div>
-            <div class="rc-line">배틀·포획으로 모아서 <b>힌트권·슈퍼볼·마스터볼</b> 구매</div>
-            <div class="rc-note">현실 포인트랑 따로 써서 안 아까워!</div>
-          </div>
-          <div class="rule-card">
-            <div class="rc-head"><span class="rc-ico rc-i-note">📒</span><span class="rc-title">오답노트</span></div>
-            <div class="rc-line">틀린 문제 자동 저장</div>
-            <div class="rc-line"><b>🐣 쉬운 설명</b> 보고 <b>다시 맞히면 마스터!</b></div>
-          </div>
-        </div>
+      <!-- 왕 큰 햇살 옐로우 CTA + 난이도 선택 링크 -->
+      <div class="cta-wrap">
+        <button type="button" class="cta sun" id="btnFindWild">계속 도전하기</button>
+        <button type="button" class="sublink c-link" id="btnDiffSheet" aria-haspopup="dialog"><span>난이도 선택</span> · <b id="diffLabel">랜덤(추천)</b><svg viewBox="0 0 24 24" fill="none" stroke="#A69581" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
     </div>
 
     <!-- Active Battle -->
     <div id="battleArena" style="display:none;">
+      <div class="stat-strip battle-stats" aria-label="내 상태 요약">
+        <span class="sstat lv"><b id="hudLv" data-st="lv">LV.1</b></span>
+        <span class="sstat exp"><span>EXP</span><span class="exp-bg"><span class="exp-fill" id="hudXpFill" data-st="xpfill" style="width:20%"></span></span><span id="hudXpTxt" data-st="xptxt">20/100</span></span>
+        <span class="sstat"><span class="coin-dot"></span><span id="hudCoins" data-st="coins">150</span> 코인</span>
+        <span class="sstat">보유 <b id="hudCaught" data-st="caught">2마리</b></span>
+      </div>
       <div class="screen-frame">
         <div class="battle-field">
           <!-- Enemy Status -->
@@ -918,6 +1057,13 @@ body.in-battle .stat-sq { padding: 2px 5px; }
 
   <!-- TAB 2: PARTY / CENTER / DEX -->
   <section class="panel" id="tab-dex">
+    <div class="stat-strip" aria-label="내 상태 요약">
+      <span class="sstat lv"><b data-st="lv">LV.1</b></span>
+      <span class="sstat exp"><span>EXP</span><span class="exp-bg"><span class="exp-fill" data-st="xpfill" style="width:20%"></span></span><span data-st="xptxt">20/100</span></span>
+      <span class="sstat"><span class="coin-dot"></span><span data-st="coins">150</span> 코인</span>
+      <span class="sstat">보유 <b data-st="caught">2마리</b></span>
+      <span class="sstat">오늘 유급 <b data-st="paid">0/40</b></span>
+    </div>
     <div class="subtabs">
       <button class="subtab active" data-sub="party">파티 (<span id="cntParty">0</span>/6)</button>
       <button class="subtab" data-sub="center">센터 (<span id="cntCenter">0</span>)</button>
@@ -948,6 +1094,13 @@ body.in-battle .stat-sq { padding: 2px 5px; }
 
   <!-- TAB: WRONG ANSWER NOTE (오답노트) -->
   <section class="panel" id="tab-wrong">
+    <div class="stat-strip" aria-label="내 상태 요약">
+      <span class="sstat lv"><b data-st="lv">LV.1</b></span>
+      <span class="sstat exp"><span>EXP</span><span class="exp-bg"><span class="exp-fill" data-st="xpfill" style="width:20%"></span></span><span data-st="xptxt">20/100</span></span>
+      <span class="sstat"><span class="coin-dot"></span><span data-st="coins">150</span> 코인</span>
+      <span class="sstat">보유 <b data-st="caught">2마리</b></span>
+      <span class="sstat">오늘 유급 <b data-st="paid">0/40</b></span>
+    </div>
     <div class="px-box">
       <div class="wn-summary">
         <div class="wn-summary-nums">다시 볼 문제 <b id="wnTodoN">0</b>개 · 마스터 완료 <b class="ok" id="wnDoneN">0</b>개</div>
@@ -963,6 +1116,13 @@ body.in-battle .stat-sq { padding: 2px 5px; }
 
   <!-- TAB 3: FRIENDLY SHOP -->
   <section class="panel" id="tab-shop">
+    <div class="stat-strip" aria-label="내 상태 요약">
+      <span class="sstat lv"><b data-st="lv">LV.1</b></span>
+      <span class="sstat exp"><span>EXP</span><span class="exp-bg"><span class="exp-fill" data-st="xpfill" style="width:20%"></span></span><span data-st="xptxt">20/100</span></span>
+      <span class="sstat"><span class="coin-dot"></span><span data-st="coins">150</span> 코인</span>
+      <span class="sstat">보유 <b data-st="caught">2마리</b></span>
+      <span class="sstat">오늘 유급 <b data-st="paid">0/40</b></span>
+    </div>
     <div class="sec-head">
       <span>▶ 게임 아이템 (게임 코인)</span>
       <span class="lv-chip" id="shopCoins">150 코인</span>
@@ -1120,13 +1280,64 @@ body.in-battle .stat-sq { padding: 2px 5px; }
   </div>
 </div>
 
-<!-- Retro Handheld Bottom Nav -->
-<nav class="nav">
-  <div class="nav-inner">
-    <button class="nav-btn active" data-tab="battle"><span>배틀</span><span class="nav-sub">BATTLE</span></button>
-    <button class="nav-btn" data-tab="dex"><span>도감·센터</span><span class="nav-sub">CENTER</span></button>
-    <button class="nav-btn" data-tab="wrong"><span class="wn-nav-label">오답노트<span class="wn-badge hide" id="navWrongBadge">0</span></span><span class="nav-sub">WRONG</span></button>
-    <button class="nav-btn" data-tab="shop"><span>보상샵</span><span class="nav-sub">SHOP</span></button>
+<!-- 규칙 모달 (? 버튼) -->
+<div class="modal-backdrop" id="rulesModal">
+  <div class="modal-card rules-card" role="dialog" aria-modal="true" aria-label="게임 규칙">
+    <div class="sec-head" style="border-color:#F0DFC4;">
+      <span>게임 규칙</span>
+    </div>
+    <div class="rule-cards">
+      <div class="rule-card">
+        <div class="rc-head"><span class="rc-ico rc-i-battle">⚔️</span><span class="rc-title">배틀·포획</span></div>
+        <div class="rc-line">맞히면 상대 <b>HP 감소</b> (쉬움 5 · 비슷함 8~10 · 강함 15~18문제)</div>
+        <div class="rc-line"><b>5번 틀리면 실패</b> · 같은 포켓몬 <b>3마리 모으면 진화!</b></div>
+      </div>
+      <div class="rule-card">
+        <div class="rc-head"><span class="rc-ico rc-i-point">💎</span><span class="rc-title">포인트 (1P = 1원)</span></div>
+        <div class="rc-line">쉬움 <b>+5P</b> · 보통 <b>+10P</b> · 어려움 <b>+15P</b></div>
+        <div class="rc-line">하루 <b>20문제 달성 +50P</b> · <b>5일 연속 +200P</b></div>
+        <div class="rc-note">유급은 하루 40문제까지</div>
+      </div>
+      <div class="rule-card">
+        <div class="rc-head"><span class="rc-ico rc-i-coin">🪙</span><span class="rc-title">게임 코인</span></div>
+        <div class="rc-line">배틀·포획으로 모아서 <b>힌트권·슈퍼볼·마스터볼</b> 구매</div>
+        <div class="rc-note">현실 포인트랑 따로 써서 안 아까워!</div>
+      </div>
+      <div class="rule-card">
+        <div class="rc-head"><span class="rc-ico rc-i-note">📒</span><span class="rc-title">오답노트</span></div>
+        <div class="rc-line">틀린 문제 자동 저장</div>
+        <div class="rc-line"><b>🐣 쉬운 설명</b> 보고 <b>다시 맞히면 마스터!</b></div>
+      </div>
+    </div>
+    <button type="button" class="btn btn-yellow rules-foot" id="btnRulesClose">닫기</button>
+  </div>
+</div>
+
+<!-- 난이도 선택 바텀시트 -->
+<div class="modal-backdrop sheet-backdrop" id="diffSheet">
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <span class="sheet-title" id="sheetTitle">난이도 선택</span>
+      <button type="button" class="sheet-close" id="btnSheetClose" aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-sub">도전할 상대 난이도를 골라 둬. 고르면 바로 저장돼!</p>
+    <div class="sheet-opts" role="radiogroup" aria-label="난이도">
+      <button type="button" class="tier-opt" data-tier="auto" role="radio" aria-checked="true"><span><span class="to-t">랜덤(추천)</span><span class="to-d">매번 랜덤으로 상대가 나와요</span></span><span class="to-radio"></span></button>
+      <button type="button" class="tier-opt" data-tier="easy" role="radio" aria-checked="false"><span><span class="to-t">약함(5문제)</span><span class="to-d">쉬운 상대 · 문제 5개</span></span><span class="to-radio"></span></button>
+      <button type="button" class="tier-opt" data-tier="mid" role="radio" aria-checked="false"><span><span class="to-t">비슷함(8~10문제)</span><span class="to-d">내 레벨과 비슷한 상대</span></span><span class="to-radio"></span></button>
+      <button type="button" class="tier-opt" data-tier="hard" role="radio" aria-checked="false"><span><span class="to-t">강함(15~18문제)</span><span class="to-d">강한 상대 · 도전 보상 UP</span></span><span class="to-radio"></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- C안 하단 4탭 (홈 · 도감 · 오답 · 보상) -->
+<nav class="tabbar" aria-label="하단 탭">
+  <div class="tabbar-inner">
+    <button class="nav-btn active" data-tab="battle"><span class="icwrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.15 3.3a1.35 1.35 0 0 1 1.7 0l7.5 6.5c.42.37.65.9.65 1.45v7.05A2.5 2.5 0 0 1 18.5 20.8h-3.05a1 1 0 0 1-1-1v-4.15a1.55 1.55 0 0 0-1.55-1.55h-1.8a1.55 1.55 0 0 0-1.55 1.55v4.15a1 1 0 0 1-1 1H5.5A2.5 2.5 0 0 1 3 17.3V11.25c0-.55.23-1.08.65-1.45z" fill="currentColor"/></svg></span><span class="lb">홈</span></button>
+    <button class="nav-btn" data-tab="dex"><span class="icwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.2" y="3" width="15.6" height="18" rx="4"/><circle cx="9" cy="8.4" r="2.1" fill="currentColor" stroke="none"/><path d="M13.2 8.4h3.6"/><path d="M8 14.4h8M8 17.2h5"/></svg></span><span class="lb">도감</span></button>
+    <button class="nav-btn" data-tab="wrong"><span class="icwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.4" y="3.2" width="15.2" height="17.6" rx="3.2"/><path d="M8.4 3.2v17.6"/><path d="M11.6 9.4l4.4 4.4M16 9.4l-4.4 4.4"/></svg><span class="wn-badge hide" id="navWrongBadge">0</span></span><span class="lb">오답</span></button>
+    <button class="nav-btn" data-tab="shop"><span class="icwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="8.3" width="17.2" height="4.2" rx="1.5"/><path d="M4.9 12.5h14.2v5.9a2.1 2.1 0 0 1-2.1 2.1H7a2.1 2.1 0 0 1-2.1-2.1z"/><path d="M12 8.3v12.2"/><path d="M12 8.3c-1.3 0-3.9-.45-3.9-2.35 0-1.25 1.15-1.85 2.2-1.45 1.35.5 1.7 2.6 1.7 3.8z"/><path d="M12 8.3c1.3 0 3.9-.45 3.9-2.35 0-1.25-1.15-1.85-2.2-1.45-1.35.5-1.7 2.6-1.7 3.8z"/></svg></span><span class="lb">보상</span></button>
   </div>
 </nav>
 
@@ -3414,39 +3625,99 @@ body.in-battle .stat-sq { padding: 2px 5px; }
   function getPartner() {
     return inventory.find(x => x.loc === 'party') || inventory[0] || { id: 25, lv: 1 };
   }
+  const HOME_CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.8l4.3 4.3 9.4-9.8" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function layoutHomeBubble() {
+    const b = document.getElementById('homeBubble'), st = document.getElementById('homeStage');
+    if (!b || !st) return;
+    b.style.fontSize = '';
+    const max = Math.max(140, st.clientWidth - 24);
+    let fs = parseFloat(getComputedStyle(b).fontSize) || 17;
+    while (b.offsetWidth > max && fs > 11.5) { fs -= 0.5; b.style.fontSize = `${fs}px`; }
+  }
+  // C안 홈: 말풍선(3단계 응원) · 4마디 진행 바(5·10·15·20🎁) · 실제 파트너 포켓몬
+  function renderHome() {
+    const bubble = document.getElementById('homeBubble');
+    if (!bubble) return;
+    ensureDailyProfile();
+    const dc = Number(profile.dailyCorrect) || 0;
+    if (dc < DAILY_GOAL) bubble.innerHTML = `${DAILY_GOAL - dc}문제만 더 풀면 <b>+${DAILY_GOAL_BONUS}원!</b>`;
+    else if (dc < DAILY_PAID_LIMIT) bubble.innerHTML = `오늘 목표 달성! 🎉 유급 ${DAILY_PAID_LIMIT - dc}문제 남음!`;
+    else bubble.innerHTML = `오늘 ${DAILY_PAID_LIMIT}문제 완주! 내일 또 만나! 🌟`;
+    layoutHomeBubble();
+    const gn = document.getElementById('goalNow');
+    if (gn) gn.textContent = Math.min(dc, DAILY_GOAL);
+    const fill = document.getElementById('goalFill');
+    if (fill) fill.style.width = `${Math.min(100, (dc / DAILY_GOAL) * 100)}%`;
+    [5, 10, 15].forEach((v, i) => {
+      const m = document.getElementById(`goalMs${i + 1}`);
+      if (!m) return;
+      const done = dc >= v;
+      m.className = `ms ${done ? 'done' : 'todo'}`;
+      m.style.left = `${(v / DAILY_GOAL) * 100}%`;
+      m.innerHTML = done ? HOME_CHECK_SVG : '';
+    });
+    const gift = document.getElementById('goalMsGift');
+    if (gift) {
+      const reached = dc >= DAILY_GOAL;
+      gift.className = `ms gift${reached ? ' reached' : ''}`;
+      gift.innerHTML = reached ? HOME_CHECK_SVG : '<span class="em">🎁</span>';
+    }
+    const p = getPartner() || { id: 25 };
+    const mon = MON_MAP[p.id] || MON_MAP[25];
+    const img = document.getElementById('homePartner');
+    if (img && mon) { img.src = sprFront(mon.id); img.alt = mon.name; }
+  }
   function updatePointsUi() {
     ensureDailyProfile();
     const goalNow = Math.min(profile.dailyCorrect, DAILY_GOAL);
     const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
     set('hudPoints', fmtNum(profile.points));
-    set('hubToday', `${goalNow} / ${DAILY_GOAL}${profile.dailyCorrect >= DAILY_GOAL ? ' ✓' : ''}`);
-    set('hubPaid', `${profile.dailyPaid} / ${DAILY_PAID_LIMIT}`);
     set('paidStrip', `오늘 ${goalNow}/${DAILY_GOAL} 목표 · 유급 ${profile.dailyPaid}/${DAILY_PAID_LIMIT} · ${fmtNum(profile.points)}P`);
     set('shopPoints', `${fmtNum(profile.points)}P = ${fmtNum(profile.points * POINTS_PER_WON)}원`);
+  }
+  function renderStatStrip() {
+    const setAll = (k, txt) => { document.querySelectorAll(`[data-st="${k}"]`).forEach(el => { el.textContent = txt; }); };
+    setAll('lv', `LV.${profile.lv}`);
+    document.querySelectorAll('[data-st="xpfill"]').forEach(el => { el.style.width = `${Math.min(100, profile.xp)}%`; });
+    setAll('xptxt', `${profile.xp}/100`);
+    setAll('coins', fmtNum(profile.coins));
+    setAll('caught', `${inventory.length}마리`);
+    setAll('paid', `${profile.dailyPaid}/${DAILY_PAID_LIMIT}`);
   }
   function renderHud() {
     const d = currentDiff();
     const db = document.getElementById('diffBadge');
-    db.className = `diff-badge ${d === 1 ? 'd1' : d === 2 ? 'd2' : 'd3'}`;
-    db.textContent = d === 1 ? '초급 (LV.1~3)' : d === 2 ? '중급 (LV.4~6)' : '상급 (LV.7+)';
-    document.getElementById('hudLv').textContent = `LV.${profile.lv}`;
-    document.getElementById('hudXpFill').style.width = `${Math.min(100, profile.xp)}%`;
-    document.getElementById('hudXpTxt').textContent = `${profile.xp}/100`;
-    document.getElementById('hudCoins').textContent = profile.coins;
-    document.getElementById('hudCaught').textContent = inventory.length;
-    document.getElementById('hubStreak').textContent = `${profile.streak}일`;
-    document.getElementById('hubParty').textContent = `${inventory.filter(x => x.loc === 'party').length} / 6`;
-    document.getElementById('hubHints').textContent = `${profile.hints}개`;
-    document.getElementById('hubBalls').textContent = `슈퍼${profile.superBalls}·마스터${profile.masterBalls}`;
-    document.getElementById('btnHintN').textContent = profile.hints;
-    document.getElementById('shopCoins').textContent = `${profile.coins} 코인`;
+    if (db) {
+      db.className = `diff-badge ${d === 1 ? 'd1' : d === 2 ? 'd2' : 'd3'}`;
+      db.textContent = d === 1 ? '초급 (LV.1~3)' : d === 2 ? '중급 (LV.4~6)' : '상급 (LV.7+)';
+    }
     updatePointsUi();
+    renderStatStrip();
+    const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    set('hdrStreak', `${profile.streak}일`);
+    set('hubParty', `${inventory.filter(x => x.loc === 'party').length} / 6`);
+    set('hubHints', `${profile.hints}개`);
+    set('hubBalls', `슈퍼${profile.superBalls}·마스터${profile.masterBalls}`);
+    set('btnHintN', profile.hints);
+    set('shopCoins', `${profile.coins} 코인`);
+    try { renderHome(); } catch (_) {}
     try { updateWrongBadge(); } catch (_) {}
+    try { updateTierUi(); } catch (_) {}
   }
 
-  // ===== Nav (하단 탭: 배틀 | 도감·센터 | 오답노트 | 보상샵) =====
+  // ===== Nav (하단 4탭: 홈 | 도감 | 오답 | 보상) =====
   // 이모부관리(관리자)는 하단 탭이 아니라 헤더 왼쪽 위 몬스터볼(#btnAdminBall)로만 들어간다.
   let lastNavTab = 'battle';
+  function returnToHub() {
+    battle = null;
+    document.body.classList.remove('in-battle');
+    const ba = document.getElementById('battleArena');
+    if (ba) { ba.classList.remove('is-grid'); ba.style.display = 'none'; }
+    const cs = document.getElementById('captureScreen');
+    if (cs) cs.style.display = 'none';
+    const hub = document.getElementById('battleHub');
+    if (hub) hub.style.display = 'flex';
+  }
   function switchTab(tab) {
     if (tab !== 'admin') lastNavTab = tab;
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -3457,16 +3728,24 @@ body.in-battle .stat-sq { padding: 2px 5px; }
     if (tab === 'shop') renderShop();
     if (tab === 'admin') renderAdmin();
     if (tab === 'wrong') renderWrongNote();
+    if (tab === 'battle') { renderHome(); try { window.scrollTo(0, 0); } catch (_) {} }
     const arenaVis = document.getElementById('battleArena').style.display !== 'none';
     document.body.classList.toggle('in-battle', tab === 'battle' && arenaVis);
   }
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       sfxSelect();
-      switchTab(btn.dataset.tab);
+      const tab = btn.dataset.tab;
+      // 홈 탭: 배틀·포획 화면이 떠 있으면 안전하게 풀숲 홈(C안)으로 복귀
+      if (tab === 'battle') {
+        const ba = document.getElementById('battleArena');
+        const cs = document.getElementById('captureScreen');
+        if ((ba && ba.style.display !== 'none') || (cs && cs.style.display !== 'none')) returnToHub();
+      }
+      switchTab(tab);
     });
   });
-  // 왼쪽 상단 몬스터볼 클릭 → 이모부관리(관리자) 화면
+  // 왼쪽 위 몬스터볼 클릭 → 이모부관리(관리자) 화면
   document.getElementById('btnAdminBall').addEventListener('click', () => {
     sfxSelect();
     switchTab('admin');
@@ -3477,16 +3756,47 @@ body.in-battle .stat-sq { padding: 2px 5px; }
     if (el) el.addEventListener('click', () => { sfxSelect(); switchTab(lastNavTab || 'battle'); });
   });
 
+  // ===== 규칙 모달(? 버튼) · 난이도 바텀시트 =====
+  function openRulesModal() { const el = document.getElementById('rulesModal'); if (el) el.classList.add('open'); }
+  function closeRulesModal() { const el = document.getElementById('rulesModal'); if (el) el.classList.remove('open'); }
+  document.getElementById('btnRules').addEventListener('click', () => { sfxSelect(); openRulesModal(); });
+  document.getElementById('btnRulesClose').addEventListener('click', () => { sfxSelect(); closeRulesModal(); });
+  document.getElementById('rulesModal').addEventListener('click', e => { if (e.target.id === 'rulesModal') closeRulesModal(); });
+  function closeDiffSheet() { const el = document.getElementById('diffSheet'); if (el) el.classList.remove('open'); }
+  function openDiffSheet() { updateTierUi(); const el = document.getElementById('diffSheet'); if (el) el.classList.add('open'); }
+  document.getElementById('btnDiffSheet').addEventListener('click', () => { sfxSelect(); openDiffSheet(); });
+  document.getElementById('btnSheetClose').addEventListener('click', () => { sfxSelect(); closeDiffSheet(); });
+  document.getElementById('diffSheet').addEventListener('click', e => { if (e.target.id === 'diffSheet') closeDiffSheet(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    closeRulesModal(); closeDiffSheet();
+    const dm = document.getElementById('dexModal'); if (dm) dm.classList.remove('open');
+  });
+  window.addEventListener('resize', () => { try { layoutHomeBubble(); } catch (_) {} });
+
   // ===== Battle Engine (Dynamic HP: Weak=5 / Similar=8~10 / Strong=15~18, Player HP=5) =====
   let battle = null;
-  let selectedTier = 'auto';
-
-  document.querySelectorAll('.tier-btn').forEach(tb => {
+  const TIER_LABELS = { auto: '랜덤(추천)', easy: '약함(5문제)', mid: '비슷함(8~10문제)', hard: '강함(15~18문제)' };
+  let selectedTier = (() => {
+    try { const t = load('pk8_tier', 'auto'); return TIER_LABELS[t] ? t : 'auto'; } catch (_) { return 'auto'; }
+  })();
+  function updateTierUi() {
+    const lb = document.getElementById('diffLabel');
+    if (lb) lb.textContent = TIER_LABELS[selectedTier] || TIER_LABELS.auto;
+    document.querySelectorAll('.tier-opt').forEach(o => {
+      const on = o.dataset.tier === selectedTier;
+      o.classList.toggle('selected', on);
+      o.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+  document.querySelectorAll('.tier-opt').forEach(tb => {
     tb.addEventListener('click', () => {
       sfxSelect();
-      selectedTier = tb.dataset.tier;
-      document.querySelectorAll('.tier-btn').forEach(x => x.classList.remove('ok'));
-      tb.classList.add('ok');
+      selectedTier = TIER_LABELS[tb.dataset.tier] ? tb.dataset.tier : 'auto';
+      save('pk8_tier', selectedTier);
+      updateTierUi();
+      closeDiffSheet();
+      toast(`난이도: ${TIER_LABELS[selectedTier]}`);
     });
   });
 
@@ -3546,6 +3856,7 @@ body.in-battle .stat-sq { padding: 2px 5px; }
     document.body.classList.add('in-battle');
     document.getElementById('battleHub').style.display = 'none';
     document.getElementById('captureScreen').style.display = 'none';
+    try { window.scrollTo(0, 0); } catch (_) {}
     const ba = document.getElementById('battleArena');
     ba.classList.add('is-grid');
     ba.style.display = 'block';
@@ -3697,8 +4008,7 @@ body.in-battle .stat-sq { padding: 2px 5px; }
 
   document.getElementById('btnRun').addEventListener('click', () => {
     sfxSelect();
-    document.body.classList.remove('in-battle'); document.getElementById('battleArena').classList.remove('is-grid'); document.getElementById('battleArena').style.display = 'none';
-    document.getElementById('battleHub').style.display = 'block';
+    returnToHub();
   });
 
   document.getElementById('btnNextQ').addEventListener('click', () => {
@@ -3803,8 +4113,7 @@ body.in-battle .stat-sq { padding: 2px 5px; }
   document.getElementById('btnThrowMaster').addEventListener('click', () => throwBall('master'));
   document.getElementById('btnAfterCap').addEventListener('click', () => {
     sfxSelect();
-    document.getElementById('captureScreen').style.display = 'none';
-    document.getElementById('battleHub').style.display = 'block';
+    returnToHub();
   });
 
   // ===== Party / Center / Dex / 3-for-1 Evolution =====
@@ -4425,6 +4734,10 @@ body.in-battle .stat-sq { padding: 2px 5px; }
     });
   })();
 
+  if (document.fonts && document.fonts.ready) {
+    try { document.fonts.ready.then(() => { try { layoutHomeBubble(); } catch (_) {} }); } catch (_) {}
+  }
+  updateTierUi();
   renderHud();
   renderWrongNote();
   SYNC.start();
