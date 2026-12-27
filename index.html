@@ -3870,36 +3870,68 @@ body.in-battle .stat-sq { padding: 2px 5px; }
     inventory.forEach(x => { cnt[x.id] = (cnt[x.id] || 0) + 1; });
     const partnerUid = party[0] ? party[0].uid : null;
 
+    // 같은 포켓몬(같은 id)은 화면에서만 한 카드로 합친다. inventory 원본 배열·개별 객체는 절대 건드리지 않는다!
+    const groupBySpecies = list => {
+      const groups = [], byId = {};
+      for (const it of list) {
+        const gid = Number(it.id);
+        if (!byId[gid]) { byId[gid] = { id: gid, members: [] }; groups.push(byId[gid]); }
+        byId[gid].members.push(it);
+      }
+      return groups;
+    };
+    const lvOf = x => Number(x.lv) || 1;
+
     const renderGroup = (list, el, moveLbl, toLoc) => {
       if (!list.length) { el.innerHTML = `<p class="sub" style="grid-column:1/-1;">보관 중인 포켓몬이 없어요.</p>`; return; }
-      el.innerHTML = list.map(it => {
-        const m = MON_MAP[it.id];
-        const canEvo = cnt[it.id] >= 3 && m.next;
-        const isPartner = it.uid === partnerUid;
+      el.innerHTML = groupBySpecies(list).map(g => {
+        const m = MON_MAP[g.id];
+        if (!m) return '';
+        const members = g.members;
+        const maxLv = Math.max(...members.map(lvOf)); // 합쳐진 카드에는 그중 가장 높은 레벨
+        const n = members.length;                     // 이 카드에 합쳐진 마리 수(파티/센터 각각)
+        const canEvo = cnt[g.id] >= 3 && m.next;
+        const isPartner = members.some(x => x.uid === partnerUid);
         return `
-          <div class="m-card ${canEvo ? 'evo-ready' : ''} ${isPartner ? 'partner' : ''}">
+          <div class="m-card ${canEvo ? 'evo-ready' : ''} ${isPartner ? 'partner' : ''}" data-gid="${m.id}">
             <div class="m-art" data-info="${m.id}" title="눌러서 도감 정보 보기"><img class="sprite-px" src="${sprFront(m.id)}" alt="${m.name}" /></div>
             <div data-info="${m.id}" style="cursor:pointer;">
               <span class="type-tag t-${m.type}">${m.tLabel}</span>
               <div style="font-size:15.5px;font-weight:700;margin-top:4px;">${isPartner ? '★ ' : ''}${m.name}</div>
-              <div style="font-size:12px;color:var(--muted);">LV.${it.lv} · ${cnt[it.id]}마리</div>
+              <div style="font-size:12px;color:var(--muted);">LV.${maxLv} · ${n}마리</div>
             </div>
-            <button class="btn btn-white btn-sm" style="width:100%;" data-mv="${it.uid}" data-to="${toLoc}">${moveLbl}</button>
+            <button class="btn btn-white btn-sm" style="width:100%;" data-mv="${m.id}" data-to="${toLoc}">${moveLbl}</button>
           </div>
         `;
       }).join('');
       el.querySelectorAll('[data-info]').forEach(node => node.addEventListener('click', () => openDexModal(parseInt(node.dataset.info, 10))));
       el.querySelectorAll('[data-mv]').forEach(b => b.addEventListener('click', () => {
         const to = b.dataset.to;
+        const gid = parseInt(b.dataset.mv, 10);
         if (to === 'party' && inventory.filter(x => x.loc === 'party').length >= 6) {
           toast('파티가 6마리 가득 찼어요!'); return;
         }
-        const f = inventory.find(x => x.uid === b.dataset.mv);
-        if (f) {
-          f.loc = to; save('pk8_inv', inventory); sfxSelect();
-          toast(to === 'center' ? '센터에 보관!' : '파티로 이동!');
-          renderHud(); renderDexArea();
+        // 합쳐진 카드의 이동 버튼은 한 번에 1마리만 옮긴다(원본 inventory 객체의 loc만 바꿈).
+        const src = to === 'center' ? 'party' : 'center';
+        const cands = inventory.filter(x => Number(x.id) === gid && x.loc === src);
+        if (!cands.length) return;
+        let pick;
+        if (to === 'center') {
+          // 파트너(맨 앞)는 남기고, 나머지 중 레벨이 가장 낮은 한 마리를 보관
+          const nonPartner = cands.filter(x => x.uid !== partnerUid);
+          const pool = nonPartner.length ? nonPartner : cands;
+          pick = pool.reduce((a, c) => (lvOf(c) <= lvOf(a) ? c : a));
+        } else {
+          // 파티로는 그 사이에서 레벨이 가장 높은 한 마리를 데려온다
+          pick = cands.reduce((a, c) => (lvOf(c) > lvOf(a) ? c : a));
         }
+        pick.loc = to; save('pk8_inv', inventory); sfxSelect();
+        const left = cands.length - 1;
+        const nm = (MON_MAP[gid] && MON_MAP[gid].name) || '포켓몬';
+        toast(to === 'center'
+          ? `${nm} 1마리 센터에 보관!${left ? ` · 파티에 ${left}마리` : ''}`
+          : `${nm} 1마리 파티로 이동!${left ? ` · 센터에 ${left}마리` : ''}`);
+        renderHud(); renderDexArea();
       }));
     };
 
