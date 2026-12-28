@@ -976,6 +976,49 @@ input::placeholder { color: #A8998A; }
 .drop-actions .btn { min-height: 48px; font-size: 15.5px; }
 .drop-actions.single { grid-template-columns: 1fr; }
 
+/* ===== ✨ 산리오 3마리 → 랜덤 특수 스킨 진화 ===== */
+.drop-badge.evo-badge { background: linear-gradient(180deg, #B98BFF, #FF6B9A); box-shadow: 0 3px 0 #8A4FD1; }
+.drop-badge.evo-badge.bonus { background: linear-gradient(180deg, #FFC24D, #FF8A3D); box-shadow: 0 3px 0 #D96A1A; }
+.evo-stage { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px 0 8px; }
+.evo-before { position: relative; width: 82px; height: 82px; flex: none; border-radius: 20px; background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FFF3D6 70%, #FFE3EE 100%); border: 2.5px solid #3D342E; box-shadow: 0 3px 0 #EBD1A5; display: flex; align-items: center; justify-content: center; }
+.evo-before img { width: 68px; height: 68px; object-fit: contain; filter: saturate(0.85); }
+.evo-x3 { position: absolute; top: -8px; right: -8px; font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 13px; line-height: 1; color: #fff; background: #FF7A59; border: 2px solid #3D342E; border-radius: 999px; padding: 3px 6px; box-shadow: 0 2px 0 #C24A2C; }
+.evo-arrow { font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 26px; line-height: 1; color: #FF8A3D; text-shadow: 0 2px 0 #FFE0B8; flex: none; }
+.evo-after { width: 140px; height: 140px; flex: none; border-radius: 26px; background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FFF3D6 62%, #FFE3EE 100%); border: 3px solid #3D342E; box-shadow: 0 5px 0 #EBD1A5, inset 0 0 0 5px #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.evo-after img { width: 112px; height: 112px; object-fit: contain; display: block; image-rendering: pixelated; image-rendering: crisp-edges; animation: dropPop .55s cubic-bezier(.2, 1.5, .4, 1) both; }
+.evo-after.bonus .drop-emoji { font-size: 64px; }
+@media (max-width: 360px) {
+  .evo-before { width: 66px; height: 66px; }
+  .evo-before img { width: 54px; height: 54px; }
+  .evo-after { width: 118px; height: 118px; }
+  .evo-after img { width: 94px; height: 94px; }
+  .evo-arrow { font-size: 22px; }
+}
+.skin-evo-btn {
+  background: linear-gradient(180deg, #FFD86B, #FFB23F) !important;
+  color: #4A2A00 !important;
+  border-color: var(--line) !important;
+  box-shadow: 0 2px 0 #D98A18 !important;
+  font-size: 11px !important;
+  letter-spacing: -0.5px;
+  padding: 3px 2px !important;
+}
+.skin-evo-btn-lg { width: 100%; min-height: 48px; font-size: 15.5px; background: linear-gradient(180deg, #FFD86B, #FFB23F); box-shadow: 0 4px 0 #D98A18; }
+.m-card.skinevo-ready { background: #FFF6E0; border-color: #F08A2C; box-shadow: 0 3px 0 #FFC978; }
+.m-evo-badge {
+  position: absolute; top: 1px; right: 2px; z-index: 2;
+  font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 9.5px; line-height: 1;
+  color: #fff; background: linear-gradient(180deg, #FF9A4D, #FF6B81); border: 1.5px solid #3D342E;
+  border-radius: 999px; padding: 2px 4px; white-space: nowrap; pointer-events: none;
+  box-shadow: 0 1px 0 #C24A2C;
+}
+@media (min-width: 620px) {
+  .skin-evo-btn { font-size: 13px !important; }
+  .m-evo-badge { font-size: 11.5px; padding: 3px 6px; top: 2px; right: 3px; }
+}
+.dm-skin-info { font-size: 12.5px; font-weight: 700; color: var(--line); background: #FFF3DC; border: 2px solid #EBD8B8; border-radius: 10px; padding: 7px 9px; margin-bottom: 8px; line-height: 1.5; }
+.dm-skin-info b { color: #C2521A; }
+
 .toast {
   position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
   background: var(--line); color: var(--yellow); border: 2px solid var(--yellow); border-radius: 999px;
@@ -1209,7 +1252,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     </div>
     <div id="sub-dex" style="display:none;">
       <div class="deco-sub" style="margin-top:2px;">🎀 산리오 친구들 <small><span id="cntSanrio">0</span>/15 · 눌러서 소개를 봐!</small></div>
-      <p class="sub" style="margin:-2px 0 8px;">산리오 아일랜드의 주인공! 배틀에서 자주 나타나거나, 보상샵에서 포인트로 데려올 수 있어요.<br><b style="color:#D97C1E;">⚡ 배틀 클리어 시 2% 확률로 희귀 스킨 드롭!</b></p>
+      <p class="sub" style="margin:-2px 0 8px;">산리오 아일랜드의 주인공! 배틀에서 자주 나타나거나, 보상샵에서 포인트로 데려올 수 있어요.<br><b style="color:#D97C1E;">✨ 같은 친구 3마리 = 랜덤 특수 스킨 진화 (3→1)! · 배틀 클리어 시 2% 희귀 스킨 드롭!</b></p>
       <div class="mon-grid" id="sanrioGrid"></div>
       <div class="deco-sub" style="margin-top:16px;">⚡ 보너스 포켓몬 친구들 <small><span id="cntPokeDex">0</span>/15 · 5계열 × 3단계 진화</small></div>
       <p class="sub" style="margin:-2px 0 8px;">가끔 숲에 나타나는 보너스 친구들! 같은 포켓몬 3마리를 모으면 진화해요.</p>
@@ -1261,10 +1304,10 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
         <span>🎀 산리오 · 특수 스킨</span>
         <span class="lv-chip" id="shopPoints">0P = 0원</span>
       </div>
-      <p class="sub" style="margin:-2px 0 8px;">정답으로 모은 포인트(P)로 산리오 친구를 데려오고, 특수 스킨을 입혀요!<br><b style="color:#D97C1E;">⚡ 배틀 클리어 시 2% 확률로 희귀 스킨 드롭!</b></p>
+      <p class="sub" style="margin:-2px 0 8px;">정답으로 모은 포인트(P)로 산리오 친구를 데려오고, 특수 스킨을 입혀요!<br><b style="color:#D97C1E;">✨ 같은 산리오 3마리 = 랜덤 특수 스킨 진화 (3→1)! · 배틀 클리어 시 2% 확률로도 드롭!</b></p>
       <div class="deco-sub">① 산리오 친구들 (입양) <small>포인트로 데려오기 · 배틀에 자주 출현!</small></div>
       <div class="deco-grid" id="sanrioShop"></div>
-      <div class="deco-sub" style="margin-top:14px;">② 산리오 특수 스킨 <small>산리오 15종 전원 전용 · 배틀에서 2% 확률로도 드롭!</small></div>
+      <div class="deco-sub" style="margin-top:14px;">② 산리오 특수 스킨 <small>산리오 15종 · 스킨 22종 (3마리 스킨 진화·2% 드롭)</small></div>
       <div class="deco-grid" id="sanrioSkinShop"></div>
       <div class="deco-sub" style="margin-top:14px;">③ 포켓몬 공식 특수 스킨 <small>종별로 1개 · 실제 포켓몬 공식 스프라이트</small></div>
       <div class="deco-grid" id="skinShop"></div>
@@ -1457,6 +1500,10 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       <div class="dex-stat-cell" style="grid-column:1/-1;"><span id="dmEvoLbl">진화 정보</span>: <b id="dmEvo">피츄 → 피카츄 → 라이츄</b></div>
     </div>
     <div class="dex-desc" id="dmDesc"></div>
+    <div id="dmSkinEvoWrap" style="display:none;margin-bottom:10px;">
+      <div id="dmSkinInfo" class="dm-skin-info"></div>
+      <button type="button" class="btn btn-yellow skin-evo-btn-lg" id="btnDexSkinEvo">✨ 스킨 진화 (3→1)</button>
+    </div>
     <button class="btn btn-red" id="btnCloseDex">닫기</button>
   </div>
 </div>
@@ -1475,6 +1522,20 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
   </div>
 </div>
 
+<!-- ✨ 산리오 3마리 → 랜덤 특수 스킨 진화 축하 모달 -->
+<div class="modal-backdrop" id="skinEvoModal">
+  <div class="modal-card drop-card evo-card" role="dialog" aria-modal="true" aria-label="산리오 스킨 진화">
+    <div class="drop-badge evo-badge" id="evoBadge">✨ 스킨 진화 성공!</div>
+    <div class="evo-stage" id="evoStage"></div>
+    <div class="drop-name" id="evoName">스킨 이름</div>
+    <div class="drop-sub" id="evoSub"></div>
+    <div class="drop-actions" id="evoActions">
+      <button type="button" class="btn btn-green" id="btnEvoHome">🏠 홈에서 보기</button>
+      <button type="button" class="btn btn-white" id="btnEvoClose">닫기</button>
+    </div>
+  </div>
+</div>
+
 <!-- 규칙 모달 (? 버튼) -->
 <div class="modal-backdrop" id="rulesModal">
   <div class="modal-card rules-card" role="dialog" aria-modal="true" aria-label="게임 규칙">
@@ -1486,6 +1547,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
         <div class="rc-head"><span class="rc-ico rc-i-battle">⚔️</span><span class="rc-title">배틀·포획</span></div>
         <div class="rc-line">맞히면 상대 <b>HP 감소</b> (쉬움 5 · 비슷함 8~10 · 강함 15~18문제)</div>
         <div class="rc-line"><b>5번 틀리면 실패</b> · 같은 포켓몬 <b>3마리 모으면 진화!</b></div>
+        <div class="rc-line"><b>산리오 3마리 = 랜덤 특수 스킨 진화!</b> ✨ 스킨 진화 (3→1) 버튼을 눌러 봐!</div>
         <div class="rc-line">가끔 <b>보너스 포켓몬</b>이 숲에 나타나! <b>산리오 친구</b>가 주인공(약 78%)!</div>
         <div class="rc-line">배틀 클리어(포획 성공) 시 <b>2% 확률로 희귀 스킨 드롭!</b></div>
       </div>
@@ -1919,15 +1981,23 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     { id:'pika_partner',      name:'파트너캡 피카츄',   sp:25,  price:250, img:'sprites/pika_partner_f.png',      imgB:'sprites/pika_partner_b.png' },
     { id:'pika_world',        name:'월드챔프 피카츄',   sp:25,  price:300, img:'sprites/pika_world_f.png',        imgB:'sprites/pika_world_b.png' }
   ];
-  // ===== 산리오 특수 스킨 15종 (산리오 친구 15종 전원 각 1개의 전용 스킨) =====
+  // ===== 산리오 특수 스킨 22종 (산리오 친구 15종 전원 전용 + 인기 6종 추가 스킨 7종) =====
+  // 같은 캐릭터 3마리를 모으면 '✨ 스킨 진화(3→1)'로 그 캐릭터의 미보유 특수 스킨 중 랜덤 1종을 얻는다.
   // sp = 산리오 캐릭터 id(9001~9015). equippedSkin["9001"] = 'sanrio_s01_sakura' 처럼 같은 종 1개만 입힌다.
   const SANRIO_SKINS = [
     { id:'sanrio_s01_sakura',    name:'사쿠라 기모노 헬로키티', sp:9001, price:280, img:'sprites/sanrio_skin_s01_sakura.png' },
+    { id:'sanrio_s01_aloha',     name:'알로하 키티',             sp:9001, price:280, img:'sprites/sanrio_skin_s01_aloha.png' },
+    { id:'sanrio_s01_50th',      name:'50주년 골드 키티',        sp:9001, price:300, img:'sprites/sanrio_skin_s01_50th.png' },
     { id:'sanrio_s02_cloud',     name:'구름 요정 시나모롤',     sp:9002, price:280, img:'sprites/sanrio_skin_s02_cloud.png' },
+    { id:'sanrio_s02_strawberry',name:'딸기 시나모롤',           sp:9002, price:260, img:'sprites/sanrio_skin_s02_strawberry.png' },
     { id:'sanrio_s03_strawberry',name:'딸기 드레스 마이멜로디', sp:9003, price:260, img:'sprites/sanrio_skin_s03_strawberry.png' },
+    { id:'sanrio_s03_angel',     name:'하트 천사 마이멜로디',   sp:9003, price:260, img:'sprites/sanrio_skin_s03_angel.png' },
     { id:'sanrio_s04_crown',     name:'파티 왕관 쿠로미',       sp:9004, price:260, img:'sprites/sanrio_skin_s04_crown.png' },
+    { id:'sanrio_s04_witch',     name:'할로윈 마녀 쿠로미',     sp:9004, price:260, img:'sprites/sanrio_skin_s04_witch.png' },
     { id:'sanrio_s05_pajama',    name:'파자마 폼폼푸린',       sp:9005, price:240, img:'sprites/sanrio_skin_s05_pajama.png' },
+    { id:'sanrio_s05_barista',   name:'바리스타 폼폼푸린',     sp:9005, price:240, img:'sprites/sanrio_skin_s05_barista.png' },
     { id:'sanrio_s06_surf',      name:'서핑 포차코',           sp:9006, price:240, img:'sprites/sanrio_skin_s06_surf.png' },
+    { id:'sanrio_s06_icecream',  name:'아이스크림 포차코',     sp:9006, price:240, img:'sprites/sanrio_skin_s06_icecream.png' },
     { id:'sanrio_s07_rain',      name:'레인코트 케로케로케로피', sp:9007, price:240, img:'sprites/sanrio_skin_s07_rain.png' },
     { id:'sanrio_s08_pirate',    name:'해적 선장 배드바츠마루', sp:9008, price:260, img:'sprites/sanrio_skin_s08_pirate.png' },
     { id:'sanrio_s09_knit',      name:'겨울 니트 턱시도샘',     sp:9009, price:240, img:'sprites/sanrio_skin_s09_knit.png' },
@@ -2167,6 +2237,150 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     try { renderShop(); } catch (_) {}
     try { renderDexArea(); } catch (_) {}
     toast(`${sk.name} 스킨을 바로 입혔어요!`);
+  });
+
+  // ===== ✨ 산리오 3마리 → 동일 캐릭터 랜덤 특수 스킨 진화 (3→1) =====
+  // 포켓몬 3마리 진화처럼, 같은 산리오 친구가 파티+센터 합쳐 3마리 이상이면 2마리를 소모해 1마리로 합치고
+  // 그 친구의 '미보유 특수 스킨' 중 랜덤 1종을 획득 + 즉시 착용한다. 전부 보유 중이면 +150코인 +30P 보너스.
+  const SANRIO_SKIN_EVO_COST = 3;
+  const SANRIO_SKIN_EVO_BONUS_COINS = 150;
+  const SANRIO_SKIN_EVO_BONUS_POINTS = 30;
+  function sanrioSkinEvoState(spId) {
+    const sp = Number(spId);
+    const base = SANRIO_MAP[sp];
+    if (!base) return null;
+    const members = inventory.filter(x => Number(x.id) === sp);
+    const owned = Array.isArray(profile.ownedSkins) ? profile.ownedSkins : [];
+    const skins = SANRIO_SKINS.filter(s => Number(s.sp) === sp);
+    const ownedList = skins.filter(s => owned.includes(s.id));
+    const unownedList = skins.filter(s => !owned.includes(s.id));
+    return {
+      sp, name: base.name,
+      count: members.length,
+      need: Math.max(0, SANRIO_SKIN_EVO_COST - members.length),
+      canEvolve: members.length >= SANRIO_SKIN_EVO_COST,
+      totalSkins: skins.length,
+      ownedSkins: ownedList.map(s => s.id),
+      ownedSkinNames: ownedList.map(s => s.name),
+      unownedSkins: unownedList.map(s => s.id),
+      unownedSkinNames: unownedList.map(s => s.name),
+      allSkinsOwned: skins.length > 0 && unownedList.length === 0
+    };
+  }
+  let pendingEvo = null;   // { type:'skin'|'bonus', sp, base, skin?, before, after, ... }
+  function doSanrioSkinEvolve(spId, forcedSkinId) {
+    const st = sanrioSkinEvoState(spId);
+    if (!st || !st.canEvolve) return null;
+    const sp = st.sp;
+    const base = SANRIO_MAP[sp];
+    const members = inventory.filter(x => Number(x.id) === sp);
+    const partner = inventory.find(x => x.loc === 'party');
+    // 파트너(파티 맨 앞) 우선 보존 → 파트너가 이 친구가 아니면 최고 레벨(동률이면 파티 우선)을 남긴다.
+    let keep = partner ? members.find(x => x.uid === partner.uid) : null;
+    if (!keep) {
+      keep = members.slice().sort((a, b) =>
+        ((Number(b.lv) || 1) - (Number(a.lv) || 1)) ||
+        ((a.loc === 'party' ? 0 : 1) - (b.loc === 'party' ? 0 : 1))
+      )[0];
+    }
+    const maxLv = Math.max(...members.map(x => Number(x.lv) || 1));
+    // 소모할 2마리: 센터 → 파티 순, 레벨이 낮은 친구부터 (keep·파트너는 제외)
+    const feed = members.filter(x => x !== keep)
+      .sort((a, b) =>
+        ((a.loc === 'party' ? 1 : 0) - (b.loc === 'party' ? 1 : 0)) ||
+        ((Number(a.lv) || 1) - (Number(b.lv) || 1))
+      )
+      .slice(0, SANRIO_SKIN_EVO_COST - 1);
+    const feedSet = new Set(feed);
+    inventory = inventory.filter(x => !feedSet.has(x));
+    keep.lv = maxLv; // 최고 레벨 유지
+    if (!Array.isArray(profile.ownedSkins)) profile.ownedSkins = [];
+    if (!profile.equippedSkin || typeof profile.equippedSkin !== 'object') profile.equippedSkin = {};
+    let res;
+    if (st.unownedSkins.length) {
+      const pool = st.unownedSkins;
+      const pickId = (typeof forcedSkinId === 'string' && pool.includes(forcedSkinId))
+        ? forcedSkinId : pool[Math.floor(Math.random() * pool.length)];
+      const skin = SKIN_MAP[pickId];
+      if (!profile.ownedSkins.includes(skin.id)) profile.ownedSkins.push(skin.id);
+      profile.equippedSkin[String(sp)] = skin.id; // 즉시 착용!
+      res = { type: 'skin', sp, base, skin, before: st.count, after: st.count - (SANRIO_SKIN_EVO_COST - 1), keptUid: keep.uid, lv: maxLv };
+      SYNC.log('스킨', `${base.name} ${st.count}마리 → ${skin.name} 스킨 진화!`, `진화 성공 (${st.count}→${res.after})`, 0);
+    } else {
+      profile.coins += SANRIO_SKIN_EVO_BONUS_COINS;
+      profile.points += SANRIO_SKIN_EVO_BONUS_POINTS;
+      res = { type: 'bonus', sp, base, before: st.count, after: st.count - (SANRIO_SKIN_EVO_COST - 1), keptUid: keep.uid, lv: maxLv,
+        coins: SANRIO_SKIN_EVO_BONUS_COINS, points: SANRIO_SKIN_EVO_BONUS_POINTS };
+      SYNC.log('스킨', `${base.name} ${st.count}마리 → 보너스 교환 (스킨 전부 보유)`, `+${SANRIO_SKIN_EVO_BONUS_COINS}코인 +${SANRIO_SKIN_EVO_BONUS_POINTS}P`, SANRIO_SKIN_EVO_BONUS_COINS);
+    }
+    save('pk8_profile', profile);
+    save('pk8_inv', inventory);
+    save('pk8_dex', dexSeen);
+    SYNC.saveState(['pk8_profile', 'pk8_inv', 'pk8_dex']);
+    sfxEvo();
+    renderHud();
+    try { renderDexArea(); } catch (_) {}
+    try { renderShop(); } catch (_) {}
+    return res;
+  }
+  function showSkinEvoModal(res) {
+    const modal = document.getElementById('skinEvoModal');
+    if (!modal || !res) return;
+    pendingEvo = res;
+    const badge = document.getElementById('evoBadge');
+    const stage = document.getElementById('evoStage');
+    const nameEl = document.getElementById('evoName');
+    const subEl = document.getElementById('evoSub');
+    const home = document.getElementById('btnEvoHome');
+    const acts = document.getElementById('evoActions');
+    const baseImg = sprFront(res.base.id);
+    const beforeHtml = `<div class="evo-before"><img src="${baseImg}" alt="${escHtml(res.base.name)}" /><span class="evo-x3">×${res.before}</span></div>`;
+    if (res.type === 'skin') {
+      badge.textContent = '✨ 스킨 진화 성공!';
+      badge.className = 'drop-badge evo-badge';
+      stage.innerHTML = `${beforeHtml}<div class="evo-arrow" aria-hidden="true">➜</div><div class="evo-after"><img src="${res.skin.img}" alt="${escHtml(res.skin.name)}" /></div>`;
+      nameEl.textContent = res.skin.name;
+      subEl.innerHTML = `${escHtml(res.base.name)} ${res.before}마리 → ${res.after}마리!<br><b>${escHtml(res.skin.name)}</b> 스킨을 얻어서 바로 입혔어! ✨`;
+      home.style.display = 'inline-flex';
+      acts.classList.remove('single');
+    } else {
+      badge.textContent = '🎁 스킨 보너스 교환!';
+      badge.className = 'drop-badge evo-badge bonus';
+      stage.innerHTML = `${beforeHtml}<div class="evo-arrow" aria-hidden="true">➜</div><div class="evo-after bonus"><span class="drop-emoji">🎁</span></div>`;
+      nameEl.textContent = `+${res.coins}코인 +${res.points}P`;
+      subEl.innerHTML = `이 친구의 스킨을 모두 모았어!<br>보너스로 <b>+${res.coins}코인 +${res.points}P</b>를 받았어.`;
+      home.style.display = 'none';
+      acts.classList.add('single');
+    }
+    modal.classList.add('open');
+  }
+  function closeSkinEvoModal() {
+    pendingEvo = null;
+    const modal = document.getElementById('skinEvoModal');
+    if (modal) modal.classList.remove('open');
+  }
+  function runSanrioSkinEvolve(spId, forcedSkinId) {
+    const res = doSanrioSkinEvolve(spId, forcedSkinId);
+    if (!res) { toast('같은 산리오 친구가 3마리 필요해!'); return null; }
+    const dm = document.getElementById('dexModal'); if (dm) dm.classList.remove('open');
+    showSkinEvoModal(res);
+    return res;
+  }
+  document.getElementById('btnEvoClose').addEventListener('click', () => { sfxSelect(); closeSkinEvoModal(); });
+  document.getElementById('skinEvoModal').addEventListener('click', e => { if (e.target.id === 'skinEvoModal') closeSkinEvoModal(); });
+  document.getElementById('btnEvoHome').addEventListener('click', () => {
+    const ev = pendingEvo;
+    sfxSelect();
+    closeSkinEvoModal();
+    if (!ev) return;
+    try {
+      if (setPartnerById(ev.sp)) save('pk8_inv', inventory);
+    } catch (_) {}
+    const dm = document.getElementById('dexModal'); if (dm) dm.classList.remove('open');
+    switchTab('battle');
+    renderHud();
+    try { renderHome(); } catch (_) {}
+    toast(`${ev.base.name} 홈 무대에서 보기! ✨`);
   });
 
   // ===== Question Bank: Elementary 5-6 Grade Curriculum (360 Questions · 티어별 120) =====
@@ -7825,6 +8039,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     if (e.key !== 'Escape') return;
     closeRulesModal(); closeDiffSheet();
     const dm = document.getElementById('dexModal'); if (dm) dm.classList.remove('open');
+    const em = document.getElementById('skinEvoModal'); if (em) em.classList.remove('open');
     try { closeResetConfirm(); } catch (_) {}
   });
   window.addEventListener('resize', () => { try { layoutHomeBubble(); } catch (_) {} });
@@ -8304,19 +8519,26 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
         const n = members.length;                     // 이 카드에 합쳐진 마리 수(파티/센터 각각)
         const canEvo = cnt[g.id] >= 3 && m.next;
         const isPartner = members.some(x => x.uid === partnerUid);
+        const seState = m.sanrio ? sanrioSkinEvoState(m.id) : null;
+        const canSkinEvo = !!(seState && seState.canEvolve);
         return `
-          <div class="m-card ${canEvo ? 'evo-ready' : ''} ${isPartner ? 'partner' : ''}" data-gid="${m.id}">
-            <div class="m-art" data-info="${m.id}" title="눌러서 도감 정보 보기">${isPartner ? '<span class="m-star" title="배틀 파트너">★</span>' : ''}<span class="spr-wrap"><img class="sprite-px" src="${sprMonFront(m.id)}" alt="${m.name}" /></span></div>
+          <div class="m-card ${canEvo ? 'evo-ready' : ''} ${isPartner ? 'partner' : ''}${canSkinEvo ? ' skinevo-ready' : ''}" data-gid="${m.id}">
+            <div class="m-art" data-info="${m.id}" title="눌러서 도감 정보 보기">${isPartner ? '<span class="m-star" title="배틀 파트너">★</span>' : ''}${canSkinEvo ? '<span class="m-evo-badge" aria-hidden="true">✨3→1</span>' : ''}<span class="spr-wrap"><img class="sprite-px" src="${sprMonFront(m.id)}" alt="${m.name}" /></span></div>
             <div class="m-body" data-info="${m.id}">
               <span class="type-tag t-${m.type}">${m.tLabel}</span>
               <div class="m-name">${m.name}</div>
               <div class="m-sub">LV.${maxLv} · ${n}마리</div>
             </div>
+            ${canSkinEvo ? `<button type="button" class="btn btn-yellow btn-sm skin-evo-btn" data-skinevo="${m.id}" title="같은 친구 3마리 → 랜덤 특수 스킨 진화">✨ 스킨 진화</button>` : ''}
             <button class="btn btn-white btn-sm" data-mv="${m.id}" data-to="${toLoc}" title="${moveTitle}">${moveLbl}</button>
           </div>
         `;
       }).join('');
       el.querySelectorAll('[data-info]').forEach(node => node.addEventListener('click', () => openDexModal(parseInt(node.dataset.info, 10))));
+      el.querySelectorAll('[data-skinevo]').forEach(b => b.addEventListener('click', () => {
+        sfxSelect();
+        runSanrioSkinEvolve(parseInt(b.dataset.skinevo, 10));
+      }));
       el.querySelectorAll('[data-mv]').forEach(b => b.addEventListener('click', () => {
         const to = b.dataset.to;
         const gid = parseInt(b.dataset.mv, 10);
@@ -8376,28 +8598,41 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       sgEl.innerHTML = SANRIO.map(s => {
         const ok = ownedSanrio.includes(s);
         const n = inventory.filter(x => Number(x.id) === s.id).length;
+        const se = sanrioSkinEvoState(s.id);
+        const canSE = !!(ok && se && se.canEvolve);
         return `
-          <div class="m-card" data-sanrio-info="${s.id}" style="cursor:pointer;${ok ? '' : 'opacity:0.55;'}">
-            <div class="m-art">${ok ? `<span class="spr-wrap"><img class="sprite-px" src="${s.img}" alt="${s.name}" /></span>` : `<span class="locked-q">?</span>`}</div>
+          <div class="m-card${canSE ? ' skinevo-ready' : ''}" data-sanrio-info="${s.id}" style="cursor:pointer;${ok ? '' : 'opacity:0.55;'}">
+            <div class="m-art">${ok ? `${canSE ? '<span class="m-evo-badge" aria-hidden="true">✨3→1</span>' : ''}<span class="spr-wrap"><img class="sprite-px" src="${s.img}" alt="${s.name}" /></span>` : `<span class="locked-q">?</span>`}</div>
             <div class="m-body">
               <span class="type-tag t-${s.type}">${s.tLabel}</span>
               <div class="m-name">${ok ? s.name : '???'}</div>
               <div class="m-sub m-sub-dex">${ok ? `${s.no} · ${n}마리` : s.no}</div>
             </div>
+            ${canSE ? `<button type="button" class="btn btn-yellow btn-sm skin-evo-btn" data-skinevo="${s.id}" title="같은 친구 3마리 → 랜덤 특수 스킨 진화">✨ 스킨 진화</button>` : ''}
           </div>
         `;
       }).join('');
       sgEl.querySelectorAll('[data-sanrio-info]').forEach(node => {
-        node.addEventListener('click', () => openDexModal(parseInt(node.dataset.sanrioInfo, 10)));
+        node.addEventListener('click', e => {
+          if (e.target.closest('[data-skinevo]')) return;
+          openDexModal(parseInt(node.dataset.sanrioInfo, 10));
+        });
       });
+      sgEl.querySelectorAll('[data-skinevo]').forEach(b => b.addEventListener('click', e => {
+        e.stopPropagation();
+        sfxSelect();
+        runSanrioSkinEvolve(parseInt(b.dataset.skinevo, 10));
+      }));
     }
   }
 
   // ===== Pokedex Info Modal =====
+  let dexModalId = null;
   function openDexModal(id) {
     const m = MON_MAP[id];
     if (!m) return;
     sfxSelect();
+    dexModalId = Number(id);
     const ownedCount = inventory.filter(x => Number(x.id) === Number(id)).length;
     document.getElementById('dmNo').textContent = m.no;
     document.getElementById('dmType').textContent = m.sanrio ? '산리오 친구' : `${m.tLabel} 타입`;
@@ -8405,14 +8640,32 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     document.getElementById('dmName').textContent = m.name;
     document.getElementById('dmEn').textContent = m.en;
     document.getElementById('dmCat').textContent = m.cat;
+    const sw = document.getElementById('dmSkinEvoWrap');
+    const skinInfo = document.getElementById('dmSkinInfo');
+    const skinBtn = document.getElementById('btnDexSkinEvo');
     if (m.sanrio) {
-      document.getElementById('dmStage').textContent = `산리오 친구 · 보유 ${ownedCount}마리${ownedCount ? '' : ' (보상샵 입양 또는 산리오 숲에서 포획!)'}`;
+      const st = sanrioSkinEvoState(m.id);
+      document.getElementById('dmStage').textContent = `산리오 친구 · 보유 ${ownedCount}마리 · 스킨 ${st.ownedSkins.length}/${st.totalSkins}${ownedCount ? '' : ' (보상샵 입양 또는 산리오 숲에서 포획!)'}`;
       document.getElementById('dmHLbl').textContent = '생일';
       document.getElementById('dmWLbl').textContent = '좋아하는 것';
       document.getElementById('dmEvoLbl').textContent = '한마디';
       document.getElementById('dmH').textContent = m.birthday;
       document.getElementById('dmW').textContent = m.likes;
       document.getElementById('dmEvo').textContent = m.tagline;
+      if (sw && skinInfo && skinBtn) {
+        sw.style.display = 'block';
+        const ownedTxt = st.ownedSkinNames.length ? st.ownedSkinNames.join(', ') : '아직 없음';
+        const msg = st.canEvolve
+          ? (st.allSkinsOwned
+              ? `이 친구의 스킨을 모두 모았어! 3→1 보너스로 <b>+${SANRIO_SKIN_EVO_BONUS_COINS}코인 +${SANRIO_SKIN_EVO_BONUS_POINTS}P</b> 교환 가능!`
+              : `같은 친구 <b>${st.count}마리</b> 모음! 3→1 진화로 랜덤 특수 스킨 1종을 받아!`)
+          : `같은 친구 3마리를 모으면 랜덤 특수 스킨 진화! (지금 ${st.count}/3마리)`;
+        skinInfo.innerHTML = `✨ 특수 스킨 <b>${st.ownedSkins.length}/${st.totalSkins}</b> (${escHtml(ownedTxt)})<br>${msg}`;
+        skinBtn.style.display = st.canEvolve ? 'inline-flex' : 'none';
+        skinBtn.textContent = st.allSkinsOwned
+          ? `✨ 스킨 진화 (3→1) · 보너스 교환 (+${SANRIO_SKIN_EVO_BONUS_COINS}코인 +${SANRIO_SKIN_EVO_BONUS_POINTS}P)`
+          : '✨ 스킨 진화 (3→1) — 랜덤 특수 스킨 받기';
+      }
     } else {
       document.getElementById('dmStage').textContent = `${m.stage}단계 · 보유 ${ownedCount}마리`;
       document.getElementById('dmHLbl').textContent = '키';
@@ -8421,6 +8674,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       document.getElementById('dmH').textContent = m.h;
       document.getElementById('dmW').textContent = m.w;
       document.getElementById('dmEvo').textContent = m.evo;
+      if (sw) sw.style.display = 'none';
     }
     document.getElementById('dmDesc').textContent = m.desc;
     document.getElementById('dexModal').classList.add('open');
@@ -8428,6 +8682,11 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
   document.getElementById('btnCloseDex').addEventListener('click', () => {
     sfxSelect();
     document.getElementById('dexModal').classList.remove('open');
+  });
+  document.getElementById('btnDexSkinEvo').addEventListener('click', () => {
+    if (dexModalId == null) return;
+    sfxSelect();
+    runSanrioSkinEvolve(dexModalId);
   });
   document.getElementById('dexModal').addEventListener('click', e => {
     if (e.target.id === 'dexModal') document.getElementById('dexModal').classList.remove('open');
@@ -9184,6 +9443,23 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     getSkinDropRate: () => SKIN_DROP_RATE,
     setSkinDropRate: v => { const n = Number(v); if (Number.isFinite(n) && n >= 0 && n <= 1) SKIN_DROP_RATE = n; return SKIN_DROP_RATE; },
     rollRareSkinDrop, grantRareSkinDrop, showSkinDropModal, closeSkinDropModal,
+    skinEvoState: spId => sanrioSkinEvoState(spId),
+    skinEvolve: (spId, forcedId) => doSanrioSkinEvolve(spId, forcedId),
+    runSanrioSkinEvolve, showSkinEvoModal, closeSkinEvoModal,
+    skinCounts: spId => { const sp = Number(spId); return sp ? SANRIO_SKINS.filter(s => Number(s.sp) === sp).length : {}; },
+    addSanrioCopies: (id, copies) => {
+      const nid = Number(id);
+      if (!SANRIO_MAP[nid]) return 0;
+      (Array.isArray(copies) ? copies : []).forEach(c => {
+        const lv = Math.max(1, Number(c && c.lv) || 1);
+        const loc = c && c.loc === 'center' ? 'center' : 'party';
+        inventory.push({ uid: 't' + nid + '_' + Date.now() + '_' + Math.floor(Math.random() * 1e6), id: nid, loc, lv });
+        if (!dexSeen.includes(nid)) dexSeen.push(nid);
+      });
+      save('pk8_inv', inventory); save('pk8_dex', dexSeen);
+      renderHud(); try { renderDexArea(); } catch (_) {}
+      return inventory.filter(x => Number(x.id) === nid).length;
+    },
     counts: () => ({ sanrio: SANRIO.length, sanrioSkins: SANRIO_SKINS.length, pokemonSkins: SKIN_SHOP.length, allSkins: ALL_SKINS.length, questions: BASE_QS.length, easyExplain: Object.keys(EASY_EXPLAIN).length }),
     getState: () => ({ inventory: JSON.parse(JSON.stringify(inventory)), dexSeen: dexSeen.slice(), profile: JSON.parse(JSON.stringify(profile)) }),
     setPoints: v => { profile.points = Number(v) || 0; save('pk8_profile', profile); renderHud(); try { renderShop(); } catch (_) {} },
