@@ -619,6 +619,13 @@ html, body {
 .t-grass { background: #DDF6D2; color: #1E7A2E; }
 .t-elec { background: #FFF2B0; color: #7A5A00; }
 .t-fairy { background: #FFE0F0; color: #A3266B; }
+.t-normal { background: #EEEAE0; color: #5B5546; }
+.t-ghost { background: #E6DDF5; color: #4B3575; }
+.t-poison { background: #EED8F5; color: #6E2A8A; }
+.t-ice { background: #DDF7F7; color: #0B6B7A; }
+.t-dragon { background: #DCE0FF; color: #2B3A9C; }
+.t-flying { background: #E4EFFF; color: #2F5A9E; }
+.t-psychic { background: #FFDDEB; color: #A02D6B; }
 
 .evo-box {
   background: #FFF6D6; border: 2px solid var(--line); border-radius: 16px;
@@ -1251,10 +1258,10 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       <div class="mon-grid" id="centerGrid"></div>
     </div>
     <div id="sub-dex" style="display:none;">
-      <div class="deco-sub" style="margin-top:2px;">🎀 산리오 친구들 <small><span id="cntSanrio">0</span>/15 · 눌러서 소개를 봐!</small></div>
+      <div class="deco-sub" style="margin-top:2px;">🎀 산리오 친구들 <small><span id="cntSanrio">0</span>/25 · 눌러서 소개를 봐!</small></div>
       <p class="sub" style="margin:-2px 0 8px;">산리오 아일랜드의 주인공! 배틀에서 자주 나타나거나, 보상샵에서 포인트로 데려올 수 있어요.<br><b style="color:#D97C1E;">✨ 같은 친구 3마리 = 랜덤 특수 스킨 진화 (3→1)! · 배틀 클리어 시 2% 희귀 스킨 드롭!</b></p>
       <div class="mon-grid" id="sanrioGrid"></div>
-      <div class="deco-sub" style="margin-top:16px;">⚡ 보너스 포켓몬 친구들 <small><span id="cntPokeDex">0</span>/15 · 5계열 × 3단계 진화</small></div>
+      <div class="deco-sub" style="margin-top:16px;">⚡ 보너스 포켓몬 친구들 <small><span id="cntPokeDex">0</span>/37 · 1세대 #001~#151 · 13계열 진화</small></div>
       <p class="sub" style="margin:-2px 0 8px;">가끔 숲에 나타나는 보너스 친구들! 같은 포켓몬 3마리를 모으면 진화해요.</p>
       <div class="mon-grid" id="dexGrid"></div>
     </div>
@@ -1307,7 +1314,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       <p class="sub" style="margin:-2px 0 8px;">정답으로 모은 포인트(P)로 산리오 친구를 데려오고, 특수 스킨을 입혀요!<br><b style="color:#D97C1E;">✨ 같은 산리오 3마리 = 랜덤 특수 스킨 진화 (3→1)! · 배틀 클리어 시 2% 확률로도 드롭!</b></p>
       <div class="deco-sub">① 산리오 친구들 (입양) <small>포인트로 데려오기 · 배틀에 자주 출현!</small></div>
       <div class="deco-grid" id="sanrioShop"></div>
-      <div class="deco-sub" style="margin-top:14px;">② 산리오 특수 스킨 <small>산리오 15종 · 스킨 22종 (3마리 스킨 진화·2% 드롭)</small></div>
+      <div class="deco-sub" style="margin-top:14px;">② 산리오 특수 스킨 <small>산리오 25종 · 스킨 32종 (3마리 스킨 진화·2% 드롭)</small></div>
       <div class="deco-grid" id="sanrioSkinShop"></div>
       <div class="deco-sub" style="margin-top:14px;">③ 포켓몬 공식 특수 스킨 <small>종별로 1개 · 실제 포켓몬 공식 스프라이트</small></div>
       <div class="deco-grid" id="skinShop"></div>
@@ -1981,7 +1988,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     { id:'pika_partner',      name:'파트너캡 피카츄',   sp:25,  price:250, img:'sprites/pika_partner_f.png',      imgB:'sprites/pika_partner_b.png' },
     { id:'pika_world',        name:'월드챔프 피카츄',   sp:25,  price:300, img:'sprites/pika_world_f.png',        imgB:'sprites/pika_world_b.png' }
   ];
-  // ===== 산리오 특수 스킨 22종 (산리오 친구 15종 전원 전용 + 인기 6종 추가 스킨 7종) =====
+  // ===== 산리오 특수 스킨 32종 (산리오 친구 25종 전원 전용 + 인기 6종 추가 스킨 7종) =====
   // 같은 캐릭터 3마리를 모으면 '✨ 스킨 진화(3→1)'로 그 캐릭터의 미보유 특수 스킨 중 랜덤 1종을 얻는다.
   // sp = 산리오 캐릭터 id(9001~9015). equippedSkin["9001"] = 'sanrio_s01_sakura' 처럼 같은 종 1개만 입힌다.
   const SANRIO_SKINS = [
@@ -2006,14 +2013,24 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     { id:'sanrio_s12_starmagic', name:'별빛 마법 키키',         sp:9012, price:280, img:'sprites/sanrio_skin_s12_starmagic.png' },
     { id:'sanrio_s13_swimsuit',  name:'여름 수영복 라라',       sp:9013, price:260, img:'sprites/sanrio_skin_s13_swimsuit.png' },
     { id:'sanrio_s14_maid',      name:'메이드 리본 피아노',     sp:9014, price:240, img:'sprites/sanrio_skin_s14_maid.png' },
-    { id:'sanrio_s15_baker',     name:'제과점 파티시에 코기뮨', sp:9015, price:220, img:'sprites/sanrio_skin_s15_baker.png' }
+    { id:'sanrio_s15_baker',     name:'제과점 파티시에 코기뮨', sp:9015, price:220, img:'sprites/sanrio_skin_s15_baker.png' },
+    { id:'sanrio_s16_teaparty',    name:'티파티 미미',             sp:9016, price:240, img:'sprites/sanrio_skin_s16_teaparty.png' },
+    { id:'sanrio_s17_tuxedo',      name:'턱시도 디어다니엘',       sp:9017, price:260, img:'sprites/sanrio_skin_s17_tuxedo.png' },
+    { id:'sanrio_s18_detective',   name:'탐정 초코캣',             sp:9018, price:260, img:'sprites/sanrio_skin_s18_detective.png' },
+    { id:'sanrio_s19_sailor',      name:'선원 페클',               sp:9019, price:240, img:'sprites/sanrio_skin_s19_sailor.png' },
+    { id:'sanrio_s20_flowergarden',name:'플라워 가든 위시미멜',   sp:9020, price:240, img:'sprites/sanrio_skin_s20_flowergarden.png' },
+    { id:'sanrio_s21_festival',    name:'페스티벌 우사하나',       sp:9021, price:240, img:'sprites/sanrio_skin_s21_festival.png' },
+    { id:'sanrio_s22_picnic',      name:'피크닉 마론크림',         sp:9022, price:240, img:'sprites/sanrio_skin_s22_picnic.png' },
+    { id:'sanrio_s23_cafe',        name:'카페 모카',               sp:9023, price:240, img:'sprites/sanrio_skin_s23_cafe.png' },
+    { id:'sanrio_s24_nightcape',   name:'나이트 망토 바쿠',         sp:9024, price:240, img:'sprites/sanrio_skin_s24_nightcape.png' },
+    { id:'sanrio_s25_rockstar',    name:'록스타 어그레츠코',       sp:9025, price:260, img:'sprites/sanrio_skin_s25_rockstar.png' }
   ];
   const ALL_SKINS = [...SANRIO_SKINS, ...SKIN_SHOP];
   const SKIN_MAP = Object.fromEntries(ALL_SKINS.map(x => [x.id, x]));
 
-  // ===== 산리오 친구들 15종 (수집 몬스터 · 메인 로스터) =====
+  // ===== 산리오 친구들 25종 (수집 몬스터 · 메인 로스터) =====
   // 보상샵에서 포인트(P)로 입양하거나, 배틀 중 약 78% 확률로 야생 출현해서 포획할 수 있다.
-  // 산리오 메인 로스터: 기존 6종 + 신규 9종(케로케로케로피·배드바츠마루·턱시도샘·한교동·구데타마·키키·라라·피아노·코기뮨).
+  // 산리오 메인 로스터: 기존 6종 + 2차 9종(케로케로케로피·배드바츠마루·턱시도샘·한교동·구데타마·키키·라라·피아노·코기뮨) + 3차 10종(미미·디어다니엘·초코캣·페클·위시미멜·우사하나·마론크림·모카·바쿠·어그레츠코).
   // 입양/포획하면 inventory · dexSeen 에 들어가고, 상점에서 '파트너로 설정'하면 홈 무대·배틀에 등장한다.
   const SANRIO = [
     { id:9001, no:'No.S01', en:'Hello Kitty', name:'헬로키티', cat:'하얀 고양이', type:'fairy', tLabel:'산리오', stage:1, next:null,
@@ -2060,7 +2077,37 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       desc:'복슬복슬한 분홍 양털을 가진 아기양 마이 스위트 피아노! 상냥하고 느긋하며, 리본을 달고 노는 걸 좋아해.', sanrio:true },
     { id:9015, no:'No.S15', en:'Cogimyun', name:'코기뮨', cat:'밀가루 요정', type:'fairy', tLabel:'산리오', stage:1, next:null,
       img:'sprites/sanrio_cogimyun.png', price:200, birthday:'5월 7일', likes:'빵 굽기와 포근한 낮잠', tagline:'밀가루에서 태어난 요정',
-      desc:'밀가루에서 태어난 요정 코기뮨! 작고 여린 마음의 소유자로, 주먹밥이 되고 싶어 한대. 분홍 양갈래 머리가 귀여워.', sanrio:true }
+      desc:'밀가루에서 태어난 요정 코기뮨! 작고 여린 마음의 소유자로, 주먹밥이 되고 싶어 한대. 분홍 양갈래 머리가 귀여워.', sanrio:true },
+    { id:9016, no:'No.S16', en:'Mimmy', name:'미미', cat:'하얀 고양이 쌍둥이', type:'fairy', tLabel:'산리오', stage:1, next:null,
+      img:'sprites/sanrio_mimmy.png', price:280, birthday:'11월 1일', likes:'할머니가 만든 푸딩', tagline:'키티의 쌍둥이 여동생',
+      desc:'헬로키티의 쌍둥이 여동생 미미! 키티와 헷갈리지 않게 오른쪽 귀에 노란 리본을 달고 노란 멜빵을 입었어. 조금 수줍음이 많지만 자수와 패치워크를 좋아하는 여자아이란다.', sanrio:true },
+    { id:9017, no:'No.S17', en:'Dear Daniel', name:'디어다니엘', cat:'크림빛 고양이 소년', type:'fairy', tLabel:'산리오', stage:1, next:null,
+      img:'sprites/sanrio_deardaniel.png', price:280, birthday:'5월 3일', likes:'치즈케이크와 요거트', tagline:'뾰족 머리의 키티 단짝',
+      desc:'헬로키티의 어릴 적 친구이자 단짝인 디어다니엘! 뾰족하게 선 앞머리가 트레이드마크야. 카메라로 동물 사진을 찍는 걸 좋아하고, 춤과 피아노도 잘 추는 다정한 소년이란다.', sanrio:true },
+    { id:9018, no:'No.S18', en:'Chococat', name:'초코캣', cat:'검은 고양이', type:'fairy', tLabel:'산리오', stage:1, next:null,
+      img:'sprites/sanrio_chococat.png', price:260, birthday:'5월 10일', likes:'초코볼 같은 단 음식', tagline:'수염 안테나의 검은 고양이',
+      desc:'초코색 코를 가진 검은 고양이 초코캣! 수염 안테나로 온갖 정보를 척척 잡아내지. 호기심이 많아 친구들과 탐험하거나 별을 보는 걸 좋아하고, 어두운 곳은 조금 무서워한단다.', sanrio:true },
+    { id:9019, no:'No.S19', en:'Ahiru no Pekkle', name:'페클', cat:'하얀 오리', type:'fairy', tLabel:'산리오', stage:1, next:null,
+      img:'sprites/sanrio_pekkle.png', price:240, birthday:'7월 27일', likes:'노래와 탭댄스', tagline:'파란 T셔츠의 다정한 오리',
+      desc:'마음이 여리고 착한 하얀 오리 페클! 노래와 춤을 사랑하고 지금은 탭댄스를 연습 중이야. 수영은 조금 서툴지만 망고를 제일 좋아하고, 하늘을 나는 게 꿈이란다.', sanrio:true },
+    { id:9020, no:'No.S20', en:'Wish me mell', name:'위시미멜', cat:'무지개 꼬리 토끼', type:'fairy', tLabel:'산리오', stage:1, next:null,
+      img:'sprites/sanrio_wishmemell.png', price:260, birthday:'9월 20일', likes:'핫케이크와 오므라이스', tagline:'무지개 꼬리 자랑하는 파리 토끼',
+      desc:'프랑스에서 온 토끼 소녀 위시미멜! 무지개색 꼬리가 제일 큰 매력이야. 조금 덜렁대지만 순수하고 다정해서 메르시 힐스에서 편지 배달을 돕고 있단다.', sanrio:true },
+    { id:9021, no:'No.S21', en:'Usahana', name:'우사하나', cat:'알록달록 파스텔 토끼', type:'fairy', tLabel:'산리오', stage:1, next:null,
+      img:'sprites/sanrio_usahana.png', price:260, birthday:'8월 7일', likes:'오렌지 셔벗', tagline:'여름을 좋아하는 알록달록 토끼',
+      desc:'여름을 사랑하는 알록달록 파스텔 토끼 우사하나! 살짝 굽은 긴 귀와 큼직한 파란 눈이 매력이야. 과자 만들기와 귀 장식을 모으는 게 취미이고, 꿈은 발레리나란다.', sanrio:true },
+    { id:9022, no:'No.S22', en:'Marroncream', name:'마론크림', cat:'빈티지 토끼', type:'fairy', tLabel:'산리오', stage:1, next:null,
+      img:'sprites/sanrio_marroncream.png', price:240, birthday:'5월 31일', likes:'과자 만들기와 수예', tagline:'파리지앵 빈티지 토끼',
+      desc:'프랑스 파리 근교에서 태어난 토끼 소녀 마론크림! 빈티지한 체크 원피스가 잘 어울리는 멋쟁이야. 과자 만들기와 바느질이 특기이고, 언제나 밝고 긍정적이란다.', sanrio:true },
+    { id:9023, no:'No.S23', en:'Mocha', name:'모카', cat:'초코빛 강아지', type:'fairy', tLabel:'산리오', stage:1, next:null,
+      img:'sprites/sanrio_mocha.png', price:250, birthday:'2월 20일', likes:'핑크 꽃 머리핀과 수다', tagline:'시나모롤 친구 초코 강아지',
+      desc:'시나모롤의 친구인 초코빛 강아지 모카! 윤기 나는 갈색 털과 분홍 꽃 머리핀이 트레이드마크야. 멋쟁이 수다쟁이에 친구들을 잘 챙겨 주는 누나 같은 친구란다.', sanrio:true },
+    { id:9024, no:'No.S24', en:'Baku', name:'바쿠', cat:'보라색 아기 맥', type:'fairy', tLabel:'산리오', stage:1, next:null,
+      img:'sprites/sanrio_baku.png', price:240, birthday:'2월 29일', likes:'타코야키와 야키토리', tagline:'쿠로미의 충직한 단짝',
+      desc:'쿠로미를 등에 태우고 하늘을 나는 보라색 아기 맥 바쿠! 쿠로미에게 장난을 당해도 미소를 잃지 않는 의지가 강한 단짝이야. 타코야키와 엔카 노래를 좋아한단다.', sanrio:true },
+    { id:9025, no:'No.S25', en:'Aggretsuko', name:'어그레츠코', cat:'주황 레서판다', type:'fairy', tLabel:'산리오', stage:1, next:null,
+      img:'sprites/sanrio_aggretsuko.png', price:260, birthday:'11월 6일', likes:'혼자 노래방에서 데스메탈', tagline:'파란 조끼의 회사원 레서판다',
+      desc:'회사 경리부에서 일하는 주황색 레서판다 어그레츠코! 파란 오피스 조끼가 교복이야. 화가 쌓이면 혼자 노래방에 가서 데스메탈을 부르며 스트레스를 푼단다.', sanrio:true }
   ];
   const SANRIO_MAP = Object.fromEntries(SANRIO.map(s => [s.id, s]));
 
@@ -2121,7 +2168,8 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
   let requests = load('pk8_reqs', []);
   let customQs = load('pk8_custom_q', []);
 
-  // ===== Real Classic 15 Pokemon (5 Lines x 3 Stages + Official Pokedex Data) =====
+  // ===== 포켓몬 1세대(#001~#151) 로스터 37종 (공식 도감 데이터 · PokéAPI 스프라이트 번들) =====
+  // 2세대(피츄 #172 · 푸푸린 #174)는 도감·야생 출현 로스터에서 제외했다. (구버전 저장본 호환용 LEGACY_MONS 참고)
   const MONS = [
     { id:1, no:'No.0001', en:'Bulbasaur', name:'이상해씨', cat:'씨앗포켓몬', h:'0.7m', w:'6.9kg', type:'grass', tLabel:'풀', stage:1, next:2, evo:'이상해씨 → 이상해풀 → 이상해꽃', desc:'태어날 때부터 등에 이상한 씨앗이 심어져 있다. 몸과 함께 씨앗도 자란다.' },
     { id:2, no:'No.0002', en:'Ivysaur', name:'이상해풀', cat:'씨앗포켓몬', h:'1.0m', w:'13.0kg', type:'grass', tLabel:'풀', stage:2, next:3, evo:'이상해씨 → 이상해풀 → 이상해꽃', desc:'등의 봉오리가 부풀어 오르며 달콤한 향기가 나기 시작하면 꽃이 필 징조다.' },
@@ -2135,15 +2183,53 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     { id:8, no:'No.0008', en:'Wartortle', name:'어니부기', cat:'거북포켓몬', h:'1.0m', w:'22.5kg', type:'water', tLabel:'물', stage:2, next:9, evo:'꼬부기 → 어니부기 → 거북왕', desc:'복슬복슬한 귀와 꼬리가 특징이다. 물속에서 균형을 잡을 때 꼬리를 능숙하게 쓴다.' },
     { id:9, no:'No.0009', en:'Blastoise', name:'거북왕', cat:'껍질포켓몬', h:'1.6m', w:'85.5kg', type:'water', tLabel:'물', stage:3, next:null, evo:'최종 진화 (거북왕)', desc:'등껍질에 달린 로켓포에서 강력한 물대포를 쏴 두꺼운 철판도 뚫어 버린다.' },
 
-    { id:172, no:'No.0172', en:'Pichu', name:'피츄', cat:'아기쥐포켓몬', h:'0.3m', w:'2.0kg', type:'elec', tLabel:'전기', stage:1, next:25, evo:'피츄 → 피카츄 → 라이츄', desc:'전기를 모으는 것이 아직 서툴러서 깜짝 놀라거나 웃으면 바로 방전해 버린다.' },
-    { id:25, no:'No.0025', en:'Pikachu', name:'피카츄', cat:'쥐포켓몬', h:'0.4m', w:'6.0kg', type:'elec', tLabel:'전기', stage:2, next:26, evo:'피츄 → 피카츄 → 라이츄', desc:'양 볼에 전기를 저장하는 주머니가 있다. 밤에 자는 동안 전기를 모은다.' },
-    { id:26, no:'No.0026', en:'Raichu', name:'라이츄', cat:'쥐포켓몬', h:'0.8m', w:'30.0kg', type:'elec', tLabel:'전기', stage:3, next:null, evo:'최종 진화 (라이츄)', desc:'전기가 가득 차면 기분이 좋아지며 긴 꼬리를 땅에 꽂아 넘치는 전기를 흘려보낸다.' },
+    { id:25, no:'No.0025', en:'Pikachu', name:'피카츄', cat:'쥐포켓몬', h:'0.4m', w:'6.0kg', type:'elec', tLabel:'전기', stage:1, next:26, evo:'피카츄 → 라이츄', desc:'양 볼에 전기를 저장하는 주머니가 있다. 밤에 자는 동안 전기를 모은다.' },
+    { id:26, no:'No.0026', en:'Raichu', name:'라이츄', cat:'쥐포켓몬', h:'0.8m', w:'30.0kg', type:'elec', tLabel:'전기', stage:2, next:null, evo:'최종 진화 (라이츄)', desc:'전기가 가득 차면 기분이 좋아지며 긴 꼬리를 땅에 꽂아 넘치는 전기를 흘려보낸다.' },
 
-    { id:174, no:'No.0174', en:'Igglybuff', name:'푸푸린', cat:'풍선포켓몬', h:'0.3m', w:'1.0kg', type:'fairy', tLabel:'요정', stage:1, next:39, evo:'푸푸린 → 푸린 → 푸크린', desc:'부드럽고 말랑말랑한 몸을 가졌다. 한 번 뛰기 시작하면 탱탱볼처럼 멈추기 어렵다.' },
-    { id:39, no:'No.0039', en:'Jigglypuff', name:'푸린', cat:'풍선포켓몬', h:'0.5m', w:'5.5kg', type:'fairy', tLabel:'요정', stage:2, next:40, evo:'푸푸린 → 푸린 → 푸크린', desc:'동그란 눈으로 바라보며 기분 좋은 자장가를 불러 상대를 잠재운다.' },
-    { id:40, no:'No.0040', en:'Wigglytuff', name:'푸크린', cat:'풍선포켓몬', h:'1.0m', w:'12.0kg', type:'fairy', tLabel:'요정', stage:3, next:null, evo:'최종 진화 (푸크린)', desc:'숨을 깊게 들이마시면 몸이 풍선처럼 크게 부풀어 오른다. 털이 구름처럼 부드럽다.' }
+    { id:35, no:'No.0035', en:'Clefairy', name:'삐삐', cat:'요정포켓몬', h:'0.6m', w:'7.5kg', type:'fairy', tLabel:'요정', stage:1, next:36, evo:'삐삐 → 픽시', desc:'달빛이 가득한 밤에 친구들과 모여 춤을 추는 걸 좋아한다. 별똥별을 보면 누구보다 먼저 달려가는 용감한 요정 포켓몬.' },
+    { id:36, no:'No.0036', en:'Clefable', name:'픽시', cat:'요정포켓몬', h:'1.3m', w:'40.0kg', type:'fairy', tLabel:'요정', stage:2, next:null, evo:'최종 진화 (픽시)', desc:'귀가 아주 좋아서 아주 먼 곳에서 나는 작은 소리도 놓치지 않는다. 평소에는 사람이 잘 오지 않는 조용한 곳에 숨어 지낸다.' },
+
+    { id:37, no:'No.0037', en:'Vulpix', name:'식스테일', cat:'여우포켓몬', h:'0.6m', w:'9.9kg', type:'fire', tLabel:'불꽃', stage:1, next:38, evo:'식스테일 → 나인테일', desc:'태어날 때는 꼬리가 한 개지만 자라면서 하나씩 늘어 여섯 개가 된다. 꼬리를 만지면 따뜻한 기운이 느껴진다.' },
+    { id:38, no:'No.0038', en:'Ninetales', name:'나인테일', cat:'여우포켓몬', h:'1.1m', w:'19.9kg', type:'fire', tLabel:'불꽃', stage:2, next:null, evo:'최종 진화 (나인테일)', desc:'아홉 개의 꼬리에 신비한 힘이 깃들어 있다고 전해진다. 꼬리를 함부로 잡으면 천 년 동안 저주를 받는다는 이야기가 있다.' },
+
+    { id:39, no:'No.0039', en:'Jigglypuff', name:'푸린', cat:'풍선포켓몬', h:'0.5m', w:'5.5kg', type:'fairy', tLabel:'요정', stage:1, next:40, evo:'푸린 → 푸크린', desc:'동그란 눈으로 바라보며 기분 좋은 자장가를 불러 상대를 잠재운다.' },
+    { id:40, no:'No.0040', en:'Wigglytuff', name:'푸크린', cat:'풍선포켓몬', h:'1.0m', w:'12.0kg', type:'fairy', tLabel:'요정', stage:2, next:null, evo:'최종 진화 (푸크린)', desc:'숨을 깊게 들이마시면 몸이 풍선처럼 크게 부풀어 오른다. 털이 구름처럼 부드럽다.' },
+
+    { id:52, no:'No.0052', en:'Meowth', name:'나옹', cat:'요괴고양이포켓몬', h:'0.4m', w:'4.2kg', type:'normal', tLabel:'노말', stage:1, next:53, evo:'나옹 → 페르시온', desc:'밤이 되면 두 눈이 반짝반짝 빛난다. 반짝이는 동그란 금화를 좋아해서 길에서 보면 주워 오지 않고는 못 배긴다.' },
+    { id:53, no:'No.0053', en:'Persian', name:'페르시온', cat:'샴고양이포켓몬', h:'1.0m', w:'32.0kg', type:'normal', tLabel:'노말', stage:2, next:null, evo:'최종 진화 (페르시온)', desc:'우아한 몸놀림과 높은 자존심으로 유명하다. 귀를 향해 다가오면 화가 났다는 신호이니 조심하자.' },
+
+    { id:54, no:'No.0054', en:'Psyduck', name:'고라파덕', cat:'오리포켓몬', h:'0.8m', w:'19.6kg', type:'water', tLabel:'물', stage:1, next:55, evo:'고라파덕 → 골덕', desc:'항상 머리가 아파서 이마를 움켜쥐고 다닌다. 두통이 심해질수록 알 수 없는 신비한 힘을 발휘한다.' },
+    { id:55, no:'No.0055', en:'Golduck', name:'골덕', cat:'오리포켓몬', h:'1.7m', w:'76.6kg', type:'water', tLabel:'물', stage:2, next:null, evo:'최종 진화 (골덕)', desc:'헤엄치는 속도가 어지간한 수영 선수보다 빠르다. 이마의 빛나는 보석은 초능력의 힘이 깃들었다는 증거다.' },
+
+    { id:79, no:'No.0079', en:'Slowpoke', name:'야돈', cat:'얼간이포켓몬', h:'1.2m', w:'36.0kg', type:'water', tLabel:'물', stage:1, next:80, evo:'야돈 → 야도란', desc:'반응이 아주 느리다. 꼬리로 낚시를 하다 물고기가 물려도 하루가 지나서야 알아차린다.' },
+    { id:80, no:'No.0080', en:'Slowbro', name:'야도란', cat:'기생포켓몬', h:'1.6m', w:'78.5kg', type:'water', tLabel:'물', stage:2, next:null, evo:'최종 진화 (야도란)', desc:'꼬리에 물린 셸더가 껍데기가 되어 등을 덮고 있다. 셸더가 떨어지면 다시 야돈으로 돌아간다고 한다.' },
+
+    { id:92, no:'No.0092', en:'Gastly', name:'고오스', cat:'가스포켓몬', h:'1.3m', w:'0.1kg', type:'ghost', tLabel:'고스트', stage:1, next:93, evo:'고오스 → 고우스트 → 팬텀', desc:'얇은 가스 같은 몸 안에 핵이 숨어 있다. 바람이 세게 불면 몸이 흩어져 버리기 때문에 좁은 곳에 숨어 산다.' },
+    { id:93, no:'No.0093', en:'Haunter', name:'고우스트', cat:'가스포켓몬', h:'1.6m', w:'0.1kg', type:'ghost', tLabel:'고스트', stage:2, next:94, evo:'고오스 → 고우스트 → 팬텀', desc:'어둠 속에서 조용히 다가와 장난치는 걸 좋아한다. 고우스트가 지나간 자리는 차갑게 식어 버린다.' },
+    { id:94, no:'No.0094', en:'Gengar', name:'팬텀', cat:'그림자포켓몬', h:'1.5m', w:'40.5kg', type:'ghost', tLabel:'고스트', stage:3, next:null, evo:'최종 진화 (팬텀)', desc:'달빛이 비치는 밤에 사람의 그림자 속에 몰래 숨어든다. 그림자가 웃으면 팬텀이 가까이 있다는 신호다.' },
+
+    { id:131, no:'No.0131', en:'Lapras', name:'라프라스', cat:'탈것포켓몬', h:'2.5m', w:'220.0kg', type:'water', tLabel:'물', stage:1, next:null, evo:'진화 없음 (단일 포켓몬)', desc:'바다를 천천히 헤엄치며 사람이나 포켓몬을 등에 태워 나른다. 노래하는 목소리가 아주 다정하고 아름답다.' },
+    { id:132, no:'No.0132', en:'Ditto', name:'메타몽', cat:'변신포켓몬', h:'0.3m', w:'4.0kg', type:'normal', tLabel:'노말', stage:1, next:null, evo:'진화 없음 (단일 포켓몬)', desc:'세포 하나하나가 자유자재로 변신할 수 있다. 눈앞에 있는 상대와 똑같은 모습으로 바뀌는 게 특기다.' },
+    { id:133, no:'No.0133', en:'Eevee', name:'이브이', cat:'진화포켓몬', h:'0.3m', w:'6.5kg', type:'normal', tLabel:'노말', stage:1, next:134, nextOptions:[134,135,136], evo:'이브이 → 샤미드 / 쥬피썬더 / 부스터 (3마리 모으면 랜덤 진화!)', desc:'유전자가 불안정해서 여러 가지 모습으로 진화할 수 있다. 샤미드·쥬피썬더·부스터 중 어떤 모습이 될지는 두고 봐야 한다.' },
+    { id:134, no:'No.0134', en:'Vaporeon', name:'샤미드', cat:'거품뿜기포켓몬', h:'1.0m', w:'29.0kg', type:'water', tLabel:'물', stage:2, next:null, evo:'이브이 → 샤미드 (물의 돌)', desc:'물속에서 살기 좋게 몸이 물처럼 변할 수 있다. 지느러미 같은 귀와 꼬리로 물속을 자유롭게 헤엄친다.' },
+    { id:135, no:'No.0135', en:'Jolteon', name:'쥬피썬더', cat:'번개포켓몬', h:'0.8m', w:'24.5kg', type:'elec', tLabel:'전기', stage:2, next:null, evo:'이브이 → 쥬피썬더 (번개의 돌)', desc:'온몸의 털이 바늘처럼 곤두서고 번쩍이는 전기를 내뿜는다. 기분이 나빠지면 전기가 곳곳으로 튀어 오른다.' },
+    { id:136, no:'No.0136', en:'Flareon', name:'부스터', cat:'불꽃포켓몬', h:'0.9m', w:'25.0kg', type:'fire', tLabel:'불꽃', stage:2, next:null, evo:'이브이 → 부스터 (불꽃의 돌)', desc:'목 주변의 복슬복슬한 털은 1600도의 불꽃을 뿜는 주머니다. 푹신해 보이지만 함부로 만지면 뜨겁다.' },
+
+    { id:143, no:'No.0143', en:'Snorlax', name:'잠만보', cat:'졸음포켓몬', h:'2.1m', w:'460.0kg', type:'normal', tLabel:'노말', stage:1, next:null, evo:'진화 없음 (단일 포켓몬)', desc:'하루 종일 먹고 자는 걸 좋아한다. 배가 고프지 않으면 아무리 깨워도 일어나지 않을 만큼 잠이 많다.' },
+
+    { id:147, no:'No.0147', en:'Dratini', name:'미뇽', cat:'드래곤포켓몬', h:'1.8m', w:'3.3kg', type:'dragon', tLabel:'드래곤', stage:1, next:148, evo:'미뇽 → 신뇽 → 망나뇽', desc:'바다 속에서 살다가 자라면서 물 밖으로 모습을 드러낸다. 탈피를 반복하며 조금씩 커진다.' },
+    { id:148, no:'No.0148', en:'Dragonair', name:'신뇽', cat:'드래곤포켓몬', h:'4.0m', w:'16.5kg', type:'dragon', tLabel:'드래곤', stage:2, next:149, evo:'미뇽 → 신뇽 → 망나뇽', desc:'길고 매끈한 몸이 하늘로 둥실둥실 떠오른다. 수정 같은 구슬을 지니면 날씨를 바꿀 수 있다고 전해진다.' },
+    { id:149, no:'No.0149', en:'Dragonite', name:'망나뇽', cat:'드래곤포켓몬', h:'2.2m', w:'210.0kg', type:'dragon', tLabel:'드래곤', stage:3, next:null, evo:'최종 진화 (망나뇽)', desc:'거대한 몸을 가졌지만 지구를 한 바퀴 돌고도 남는 빠른 날갯짓으로 하늘을 난다. 마음 착하고 똑똑한 드래곤이다.' },
+
+    { id:151, no:'No.0151', en:'Mew', name:'뮤', cat:'신종포켓몬', h:'0.4m', w:'4.0kg', type:'psychic', tLabel:'에스퍼', stage:1, next:null, evo:'진화 없음 (환상의 포켓몬)', desc:'모든 포켓몬의 유전자를 가진 환상의 포켓몬. 공중을 둥둥 떠다니며 자유자재로 사라졌다 나타나서 좀처럼 모습을 보이지 않는다.' }
   ];
-  const MON_MAP = Object.fromEntries([...MONS, ...SANRIO].map(m => [m.id, m]));
+  // 2세대(#172 피츄, #174 푸푸린)는 도감·야생 출현 로스터(MONS)에서 제외했다.
+  // 이전 저장본(pk8_inv · pk8_dex)에 172/174가 남아 있는 유저가 깨지지 않도록 MON_MAP 조회용 폴백으로만 유지한다.
+  const LEGACY_MONS = [
+    { id:172, no:'No.0172', en:'Pichu', name:'피츄', cat:'아기쥐포켓몬', h:'0.3m', w:'2.0kg', type:'elec', tLabel:'전기', stage:1, next:25, evo:'피츄 → 피카츄', desc:'전기를 모으는 것이 아직 서툴러서 깜짝 놀라거나 웃으면 바로 방전해 버린다.' },
+    { id:174, no:'No.0174', en:'Igglybuff', name:'푸푸린', cat:'풍선포켓몬', h:'0.3m', w:'1.0kg', type:'fairy', tLabel:'요정', stage:1, next:39, evo:'푸푸린 → 푸린', desc:'부드럽고 말랑말랑한 몸을 가졌다. 한 번 뛰기 시작하면 탱탱볼처럼 멈추기 어렵다.' }
+  ];
+  const MON_MAP = Object.fromEntries([...MONS, ...LEGACY_MONS, ...SANRIO].map(m => [m.id, m]));
   // 산리오 친구는 전용 스프라이트(sanrio_*.png) 하나를 앞·뒷모습 모두에 쓴다.
   const sprFront = id => { const s = SANRIO_MAP[id]; return s ? s.img : `sprites/${id}_f.png`; };
   const sprBack = id => { const s = SANRIO_MAP[id]; return s ? s.img : `sprites/${id}_b.png`; };
@@ -8454,10 +8540,23 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     return null;
   }
 
+  // 이브이처럼 진화 결과가 여러 갈래인 종은 nextOptions 중 하나로 랜덤 진화한다.
+  function nextEvoChoices(mon) {
+    if (!mon) return [];
+    const opts = (Array.isArray(mon.nextOptions) && mon.nextOptions.length) ? mon.nextOptions : (mon.next ? [mon.next] : []);
+    return opts.map(n => MON_MAP[n]).filter(Boolean);
+  }
+  function nextEvoLabel(mon) {
+    const ch = nextEvoChoices(mon);
+    return ch.length > 1 ? ch.map(x => x.name).join(' / ') + ' 중 랜덤' : (ch[0] ? ch[0].name : '');
+  }
+
   document.getElementById('btnDoEvo').addEventListener('click', () => {
     const id = findEvolvable();
     if (!id) return;
-    const base = MON_MAP[id], next = MON_MAP[base.next];
+    const base = MON_MAP[id], choices = nextEvoChoices(base);
+    if (!choices.length) return;
+    const next = choices[Math.floor(Math.random() * choices.length)];
     let removed = 0;
     inventory.sort((a, b) => (a.loc === 'center' ? -1 : 1));
     const rem = [];
@@ -8490,7 +8589,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     const eb = document.getElementById('evoBanner');
     if (evoId) {
       eb.style.display = 'flex';
-      document.getElementById('evoBannerTxt').textContent = `${MON_MAP[evoId].name} 3마리 → ${MON_MAP[MON_MAP[evoId].next].name}!`;
+      document.getElementById('evoBannerTxt').textContent = `${MON_MAP[evoId].name} 3마리 → ${nextEvoLabel(MON_MAP[evoId])}!`;
     } else eb.style.display = 'none';
 
     const cnt = {};
@@ -9460,7 +9559,8 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       renderHud(); try { renderDexArea(); } catch (_) {}
       return inventory.filter(x => Number(x.id) === nid).length;
     },
-    counts: () => ({ sanrio: SANRIO.length, sanrioSkins: SANRIO_SKINS.length, pokemonSkins: SKIN_SHOP.length, allSkins: ALL_SKINS.length, questions: BASE_QS.length, easyExplain: Object.keys(EASY_EXPLAIN).length }),
+    counts: () => ({ sanrio: SANRIO.length, sanrioSkins: SANRIO_SKINS.length, pokemonSkins: SKIN_SHOP.length, allSkins: ALL_SKINS.length, questions: BASE_QS.length, easyExplain: Object.keys(EASY_EXPLAIN).length,
+      pokemon: MONS.length, pokemonIds: MONS.map(m => m.id), legacyPokemon: LEGACY_MONS.map(m => m.id), sanrioIds: SANRIO.map(s => s.id) }),
     getState: () => ({ inventory: JSON.parse(JSON.stringify(inventory)), dexSeen: dexSeen.slice(), profile: JSON.parse(JSON.stringify(profile)) }),
     setPoints: v => { profile.points = Number(v) || 0; save('pk8_profile', profile); renderHud(); try { renderShop(); } catch (_) {} },
     setOwnedSkins: ids => { profile.ownedSkins = Array.isArray(ids) ? ids.filter(x => SKIN_MAP[x]).slice() : []; save('pk8_profile', profile); renderHud(); try { renderShop(); } catch (_) {} },
