@@ -515,6 +515,30 @@ html, body {
 .cmd-btn.ng:disabled { opacity: 1; cursor: default; }
 .cmd-btn.ng::after { content: "✕"; margin-left: auto; font-weight: 800; }
 
+/* 주관식 입력 UI (배틀 · 오답노트 다시 풀기) */
+#qOpts.q-input-mode { display: block !important; grid-template-columns: 1fr !important; }
+.q-input-row, .wn-retry-input-row { display: flex; gap: 7px; align-items: stretch; }
+.q-input {
+  flex: 1 1 auto; min-width: 0; min-height: 52px; padding: 10px 14px;
+  font-family: "Jua", "Noto Sans KR", sans-serif; font-size: 18px; color: var(--ink);
+  background: #fff; border: 2px solid var(--line); border-radius: 14px;
+  box-shadow: inset 0 2px 0 rgba(61,52,46,0.06); outline: none;
+}
+.q-input::placeholder { color: #B9AB9B; font-size: 14px; }
+.q-input:focus { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(120, 200, 240, 0.35); }
+.q-input.ok { background: var(--mint); border-color: var(--line); color: #0F3D18; }
+.q-input.ng { background: var(--coral-soft); border-color: var(--coral); color: #A3243A; }
+.q-input:disabled { opacity: 1; }
+.q-submit { width: auto; flex: 0 0 auto; min-width: 78px; min-height: 52px; padding: 0 14px; font-size: 16px; }
+.q-submit.ok { background: var(--mint); color: #0F3D18; }
+@media (max-width: 619px) {
+  body.in-battle .q-input { min-height: 44px; font-size: 16px; padding: 7px 11px; }
+  body.in-battle .q-submit { min-height: 44px; min-width: 64px; font-size: 14px; }
+  body.in-battle .q-input::placeholder { font-size: 12.5px; }
+}
+.wn-retry-input-row .q-input { min-height: 46px; font-size: 16px; padding: 8px 12px; }
+.wn-retry-input-row .wn-submit { width: auto; flex: 0 0 auto; min-height: 46px; min-width: 64px; }
+
 .fb-strip {
   position: fixed !important;
   top: 40% !important;
@@ -1194,8 +1218,8 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       <span class="brand" aria-label="산리오 아일랜드 영어">산리오 아일랜드 영어</span>
       <button type="button" class="pchip" id="btnProfileChip" aria-haspopup="dialog" title="프로필 바꾸기" aria-label="프로필 바꾸기">
         <span class="pchip-ava"><img id="pchipAva" class="sprite-px" src="sprites/sanrio_kitty.png" alt="" draggable="false" /></span>
-        <span class="pchip-name" id="pchipName">프로필 1</span>
-        <span class="pchip-grade" id="pchipGrade" data-grade="g56">초5~6</span>
+        <span class="pchip-name" id="pchipName">지예원</span>
+        <span class="pchip-grade" id="pchipGrade" data-grade="g56">초4~6</span>
       </button>
     </div>
     <div class="top-right">
@@ -1956,6 +1980,11 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
           lsSet(k, JSON.stringify(v));
           applyState(k, v);
           stateTs[k] = cloudT; cloudTs[k] = cloudT; changed = true;
+          if (k === 'pk8_profiles_meta' && JSON.stringify(v) !== JSON.stringify(profilesMeta)) {
+            // 옛 이름('프로필 1'/'프로필 2')이 시트에서 내려온 경우: 새 이름으로 고쳐 저장하고 시트에도 다시 올린다.
+            lsSet(k, JSON.stringify(profilesMeta));
+            stateTs[k] = Date.now(); needPush = true;
+          }
         } else if (localRaw != null && localTs >= cloudT && (localTs > cloudT || !c)) {
           if (!stateTs[k]) stateTs[k] = Date.now();
           cloudTs[k] = cloudT; needPush = true;
@@ -2129,25 +2158,28 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
   const PROFILE_STARTER = { p1: 9001, p2: 9002 }; // p1 헬로키티 · p2 시나모롤
   const PROFILE_SYNC_FIELDS = { p1: ['profile', 'inv', 'dex', 'weak'], p2: ['profile', 'inv', 'dex', 'weak', 'usedQ', 'reqs'] };
   const GRADE_INFO = {
-    g56: { label: '초5~6', tierLabels: { 1: '5학년 기초', 2: '5~6학년 핵심', 3: '6학년 심화' } },
-    g12: { label: '초1~2', tierLabels: { 1: '초1~2 쉬움', 2: '초1~2 보통', 3: '초1~2 어려움' } }
+    g56: { label: '초4~6', tierLabels: { 1: '초4~5 기초', 2: '초4~5 핵심', 3: '초5~6 심화' } },
+    g12: { label: '초1 입문', tierLabels: { 1: '입문 1단계', 2: '입문 2단계', 3: '입문 3단계' } }
   };
   const PROFILE_AVATARS = [9001, 9002, 9003, 9004, 9005, 9006]; // 헬로키티·시나모롤·마이멜로디·쿠로미·폼폼푸린·포차코
   const PROFILE_META_KEY = 'pk8_profiles_meta';
   const DEFAULT_PROFILES_META = {
     v: 1, active: 'p1',
     profiles: {
-      p1: { name: '프로필 1', grade: 'g56', avatar: 9001 },
-      p2: { name: '프로필 2', grade: 'g12', avatar: 9002 }
+      p1: { name: '지예원', grade: 'g56', avatar: 9001 },
+      p2: { name: '이연서', grade: 'g12', avatar: 9002 }
     }
   };
+  // 예전 기본 이름('프로필 1'·'프로필 2')이 저장돼 있던 브라우저·시트도 새 이름으로 자동 마이그레이션한다.
+  const LEGACY_PROFILE_NAMES = { p1: '프로필 1', p2: '프로필 2' };
   function normalizeProfilesMeta(raw) {
     const src = (raw && typeof raw === 'object') ? raw : {};
     const out = { v: 1, active: PROFILE_ORDER.includes(src.active) ? src.active : 'p1', profiles: {} };
     PROFILE_ORDER.forEach(pid => {
       const d = DEFAULT_PROFILES_META.profiles[pid];
       const p = (src.profiles && typeof src.profiles === 'object' && src.profiles[pid] && typeof src.profiles[pid] === 'object') ? src.profiles[pid] : {};
-      const nm = typeof p.name === 'string' ? p.name.trim().replace(/\s+/g, ' ').slice(0, 8) : '';
+      let nm = typeof p.name === 'string' ? p.name.trim().replace(/\s+/g, ' ').slice(0, 8) : '';
+      if (nm === LEGACY_PROFILE_NAMES[pid]) nm = d.name; // 옛 기본값('프로필 1'/'프로필 2') → 새 이름
       out.profiles[pid] = {
         name: nm || d.name,
         grade: GRADE_INFO[p.grade] ? p.grade : d.grade,
@@ -2156,7 +2188,10 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     });
     return out;
   }
-  let profilesMeta = normalizeProfilesMeta(load(PROFILE_META_KEY, DEFAULT_PROFILES_META));
+  const profilesMetaStored = load(PROFILE_META_KEY, null);
+  let profilesMeta = normalizeProfilesMeta(profilesMetaStored || DEFAULT_PROFILES_META);
+  // 저장본에 옛 이름·옛 형식이 남아 있으면 새 이름으로 정리해 곧바로 저장(시트에도 다시 올라간다).
+  if (profilesMetaStored != null && JSON.stringify(profilesMetaStored) !== JSON.stringify(profilesMeta)) save(PROFILE_META_KEY, profilesMeta);
   let activePid = profilesMeta.active;
   function PKey(field) { return PROFILE_KEYS[activePid][field]; }
   function gradeOf(pid) { return profilesMeta.profiles[pid || activePid].grade; }
@@ -7736,1693 +7771,316 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
   }
   ];
 
-  // ===== 초1~2 맞춤 영어 120문제 (티어 1/2/3 각 40 · 알파벳·파닉스 25 / 색깔·숫자 25 / 동물·과일 25 / 가족·몸·물건 25 / 기초 인사·감정 20) =====
+  // ===== 초1 입문 (p2 · 이연서) 첫 영어 문제 135개 (티어 1/2/3 각 45 = 객관식 37 + 주관식 8) =====
+  // 알파벳 대·소문자 짝 · 알파벳 순서 · 첫 글자 파닉스 · 색깔 · 숫자 · 기초 동물·과일 · 가족·몸·사물 · 기초 인사·표현
+  // 주관식은 type:"input" (accept = 함께 정답으로 인정할 답, placeholder = 입력 안내)
   const QUESTIONS_G12 = [
-    {
-      "d": 1,
-      "cat": "알파벳·파닉스",
-      "q": "'A'의 소문자는?",
-      "sub": "A → ?",
-      "ans": "a",
-      "opts": [
-        "a",
-        "b",
-        "e",
-        "o"
-      ],
-      "hint": "🅰️ 대문자 A를 작게 쓰면?"
-    },
-    {
-      "d": 1,
-      "cat": "알파벳·파닉스",
-      "q": "'B'의 소문자는?",
-      "sub": "B → ?",
-      "ans": "b",
-      "opts": [
-        "b",
-        "d",
-        "p",
-        "q"
-      ],
-      "hint": "🐝 b는 bee(벌)처럼!"
-    },
-    {
-      "d": 1,
-      "cat": "알파벳·파닉스",
-      "q": "'C'의 소문자는?",
-      "sub": "C → ?",
-      "ans": "c",
-      "opts": [
-        "c",
-        "e",
-        "g",
-        "o"
-      ],
-      "hint": "🐱 c는 cat(고양이)처럼!"
-    },
-    {
-      "d": 1,
-      "cat": "알파벳·파닉스",
-      "q": "'D'의 소문자는?",
-      "sub": "D → ?",
-      "ans": "d",
-      "opts": [
-        "d",
-        "b",
-        "p",
-        "q"
-      ],
-      "hint": "🐶 d는 dog(강아지)처럼!"
-    },
-    {
-      "d": 1,
-      "cat": "알파벳·파닉스",
-      "q": "'E'의 소문자는?",
-      "sub": "E → ?",
-      "ans": "e",
-      "opts": [
-        "e",
-        "c",
-        "a",
-        "o"
-      ],
-      "hint": "🐘 e는 elephant(코끼리)처럼!"
-    },
-    {
-      "d": 1,
-      "cat": "알파벳·파닉스",
-      "q": "'F'의 소문자는?",
-      "sub": "F → ?",
-      "ans": "f",
-      "opts": [
-        "f",
-        "t",
-        "l",
-        "k"
-      ],
-      "hint": "🐟 f는 fish(물고기)처럼!"
-    },
-    {
-      "d": 1,
-      "cat": "알파벳·파닉스",
-      "q": "'G'의 소문자는?",
-      "sub": "G → ?",
-      "ans": "g",
-      "opts": [
-        "g",
-        "q",
-        "j",
-        "y"
-      ],
-      "hint": "🐐 g는 goat(염소)처럼!"
-    },
-    {
-      "d": 1,
-      "cat": "알파벳·파닉스",
-      "q": "'H'의 소문자는?",
-      "sub": "H → ?",
-      "ans": "h",
-      "opts": [
-        "h",
-        "n",
-        "b",
-        "k"
-      ],
-      "hint": "🐴 h는 horse(말)처럼!"
-    },
-    {
-      "d": 1,
-      "cat": "알파벳·파닉스",
-      "q": "'M'의 소문자는?",
-      "sub": "M → ?",
-      "ans": "m",
-      "opts": [
-        "m",
-        "n",
-        "w",
-        "r"
-      ],
-      "hint": "🐵 m은 monkey(원숭이)처럼!"
-    },
-    {
-      "d": 1,
-      "cat": "알파벳·파닉스",
-      "q": "'S'의 소문자는?",
-      "sub": "S → ?",
-      "ans": "s",
-      "opts": [
-        "s",
-        "c",
-        "z",
-        "x"
-      ],
-      "hint": "☀️ s는 sun(해)처럼!"
-    },
-    {
-      "d": 2,
-      "cat": "알파벳·파닉스",
-      "q": "'book'의 첫소리는 어떤 글자일까?",
-      "sub": "book 🎒",
-      "ans": "b",
-      "opts": [
-        "b",
-        "d",
-        "p",
-        "t"
-      ],
-      "hint": "📚 book은 '브' 소리로 시작해!"
-    },
-    {
-      "d": 2,
-      "cat": "알파벳·파닉스",
-      "q": "'cat'의 첫소리는?",
-      "sub": "cat 🐱",
-      "ans": "c",
-      "opts": [
-        "c",
-        "k",
-        "s",
-        "g"
-      ],
-      "hint": "🐱 cat은 '크' 소리로 시작해!"
-    },
-    {
-      "d": 2,
-      "cat": "알파벳·파닉스",
-      "q": "'dog'의 첫소리는?",
-      "sub": "dog 🐶",
-      "ans": "d",
-      "opts": [
-        "d",
-        "b",
-        "t",
-        "g"
-      ],
-      "hint": "🐶 dog는 '드' 소리로 시작해!"
-    },
-    {
-      "d": 2,
-      "cat": "알파벳·파닉스",
-      "q": "'fish'의 첫소리는?",
-      "sub": "fish 🐟",
-      "ans": "f",
-      "opts": [
-        "f",
-        "v",
-        "p",
-        "s"
-      ],
-      "hint": "🐟 fish는 '프' 소리로 시작해!"
-    },
-    {
-      "d": 2,
-      "cat": "알파벳·파닉스",
-      "q": "'sun'의 첫소리는?",
-      "sub": "sun ☀️",
-      "ans": "s",
-      "opts": [
-        "s",
-        "c",
-        "z",
-        "x"
-      ],
-      "hint": "☀️ sun은 '스' 소리로 시작해!"
-    },
-    {
-      "d": 2,
-      "cat": "알파벳·파닉스",
-      "q": "'milk'의 첫소리는?",
-      "sub": "milk 🥛",
-      "ans": "m",
-      "opts": [
-        "m",
-        "n",
-        "w",
-        "b"
-      ],
-      "hint": "🥛 milk는 '므' 소리로 시작해!"
-    },
-    {
-      "d": 2,
-      "cat": "알파벳·파닉스",
-      "q": "'apple'의 첫소리는?",
-      "sub": "apple 🍎",
-      "ans": "a",
-      "opts": [
-        "a",
-        "e",
-        "o",
-        "u"
-      ],
-      "hint": "🍎 apple은 '애' 소리로 시작해!"
-    },
-    {
-      "d": 2,
-      "cat": "알파벳·파닉스",
-      "q": "'egg'의 첫소리는?",
-      "sub": "egg 🥚",
-      "ans": "e",
-      "opts": [
-        "e",
-        "a",
-        "i",
-        "o"
-      ],
-      "hint": "🥚 egg는 '에' 소리로 시작해!"
-    },
-    {
-      "d": 2,
-      "cat": "알파벳·파닉스",
-      "q": "알파벳 순서대로 맞는 것은?",
-      "sub": "A · B · ___ · D",
-      "ans": "C",
-      "opts": [
-        "C",
-        "E",
-        "F",
-        "G"
-      ],
-      "hint": "🔤 A 다음은 B, 그다음은?"
-    },
-    {
-      "d": 2,
-      "cat": "알파벳·파닉스",
-      "q": "'p' 소리로 시작하는 단어는?",
-      "sub": "p ✏️",
-      "ans": "pencil",
-      "opts": [
-        "pencil",
-        "banana",
-        "rabbit",
-        "tiger"
-      ],
-      "hint": "✏️ 연필은 'p' 소리로 시작해!"
-    },
-    {
-      "d": 3,
-      "cat": "알파벳·파닉스",
-      "q": "'What letter is this? — It's A.'의 뜻은?",
-      "sub": "A를 가리키며",
-      "ans": "이 글자는 뭐야? — A야.",
-      "opts": [
-        "이 글자는 뭐야? — A야.",
-        "이 글자는 무슨 색이야? — A야.",
-        "이 글자는 몇 개야? — A야.",
-        "이 글자는 누구 거야? — A야."
-      ],
-      "hint": "🔤 letter = 글자!"
-    },
-    {
-      "d": 3,
-      "cat": "알파벳·파닉스",
-      "q": "대문자와 소문자 짝이 바르게 연결된 것은?",
-      "sub": "A-a / B-d / D-b / P-q",
-      "ans": "A-a",
-      "opts": [
-        "A-a",
-        "B-d",
-        "D-b",
-        "P-q"
-      ],
-      "hint": "🔠 A의 짝은 a야!"
-    },
-    {
-      "d": 3,
-      "cat": "알파벳·파닉스",
-      "q": "'B is for ___ .' 빈칸에 알맞은 단어는?",
-      "sub": "B is for ___ . 🐝",
-      "ans": "bee",
-      "opts": [
-        "bee",
-        "cat",
-        "dog",
-        "fish"
-      ],
-      "hint": "🐝 bee는 b 소리로 시작해!"
-    },
-    {
-      "d": 3,
-      "cat": "알파벳·파닉스",
-      "q": "'a'로 시작하는 단어는?",
-      "sub": "a 🍎",
-      "ans": "apple",
-      "opts": [
-        "apple",
-        "milk",
-        "sun",
-        "dog"
-      ],
-      "hint": "🍎 apple은 'a'로 시작해!"
-    },
-    {
-      "d": 3,
-      "cat": "알파벳·파닉스",
-      "q": "'Read the letter A.'는 무엇을 하라는 말일까?",
-      "sub": "Read the letter A. 🔤",
-      "ans": "글자 A를 읽어 보라는 말",
-      "opts": [
-        "글자 A를 읽어 보라는 말",
-        "글자 A를 써 보라는 말",
-        "글자 A를 지우라는 말",
-        "글자 A를 세라는 말"
-      ],
-      "hint": "📖 read = 읽다!"
-    },
-    {
-      "d": 1,
-      "cat": "색깔·숫자",
-      "q": "'빨간색'은 영어로?",
-      "sub": "🍓 The apple is ____.",
-      "ans": "red",
-      "opts": [
-        "red",
-        "blue",
-        "yellow",
-        "green"
-      ],
-      "hint": "🍓 딸기처럼 새빨간 색!"
-    },
-    {
-      "d": 1,
-      "cat": "색깔·숫자",
-      "q": "'파란색'은 영어로?",
-      "sub": "🌊 The sea is ____.",
-      "ans": "blue",
-      "opts": [
-        "blue",
-        "red",
-        "green",
-        "pink"
-      ],
-      "hint": "🌊 바다처럼 파란 색!"
-    },
-    {
-      "d": 1,
-      "cat": "색깔·숫자",
-      "q": "'노란색'은 영어로?",
-      "sub": "🍌 The banana is ____.",
-      "ans": "yellow",
-      "opts": [
-        "yellow",
-        "purple",
-        "black",
-        "white"
-      ],
-      "hint": "🍌 바나나처럼 노란 색!"
-    },
-    {
-      "d": 1,
-      "cat": "색깔·숫자",
-      "q": "'초록색'은 영어로?",
-      "sub": "🌳 The tree is ____.",
-      "ans": "green",
-      "opts": [
-        "green",
-        "orange",
-        "brown",
-        "blue"
-      ],
-      "hint": "🌳 나무 잎처럼 초록색!"
-    },
-    {
-      "d": 1,
-      "cat": "색깔·숫자",
-      "q": "'분홍색'은 영어로?",
-      "sub": "🌸 pink flower",
-      "ans": "pink",
-      "opts": [
-        "pink",
-        "black",
-        "white",
-        "gray"
-      ],
-      "hint": "🌸 벚꽃처럼 분홍분홍!"
-    },
-    {
-      "d": 1,
-      "cat": "색깔·숫자",
-      "q": "'하얀색'은 영어로?",
-      "sub": "☁️ The cloud is ____.",
-      "ans": "white",
-      "opts": [
-        "white",
-        "black",
-        "brown",
-        "purple"
-      ],
-      "hint": "☁️ 구름처럼 하얀 색!"
-    },
-    {
-      "d": 1,
-      "cat": "색깔·숫자",
-      "q": "'하나(1)'는 영어로?",
-      "sub": "1️⃣ 1 = ?",
-      "ans": "one",
-      "opts": [
-        "one",
-        "two",
-        "three",
-        "ten"
-      ],
-      "hint": "👆 1️⃣ 손가락 하나 = one!"
-    },
-    {
-      "d": 1,
-      "cat": "색깔·숫자",
-      "q": "'둘(2)'은 영어로?",
-      "sub": "2️⃣ 2 = ?",
-      "ans": "two",
-      "opts": [
-        "two",
-        "four",
-        "five",
-        "one"
-      ],
-      "hint": "✌️ 2️⃣ 손가락 둘 = two!"
-    },
-    {
-      "d": 1,
-      "cat": "색깔·숫자",
-      "q": "'셋(3)'은 영어로?",
-      "sub": "3️⃣ 3 = ?",
-      "ans": "three",
-      "opts": [
-        "three",
-        "six",
-        "eight",
-        "ten"
-      ],
-      "hint": "🐾 3️⃣ 손가락 셋 = three!"
-    },
-    {
-      "d": 1,
-      "cat": "색깔·숫자",
-      "q": "'다섯(5)'은 영어로?",
-      "sub": "🖐️ 5 = ?",
-      "ans": "five",
-      "opts": [
-        "five",
-        "four",
-        "nine",
-        "two"
-      ],
-      "hint": "🖐️ 손가락 다섯 개 = five!"
-    },
-    {
-      "d": 2,
-      "cat": "색깔·숫자",
-      "q": "'열하나(11)'는 영어로?",
-      "sub": "1️⃣1️⃣ 11 = ?",
-      "ans": "eleven",
-      "opts": [
-        "eleven",
-        "twelve",
-        "seven",
-        "twenty"
-      ],
-      "hint": "🔟 하나 더! ten + one = eleven!"
-    },
-    {
-      "d": 2,
-      "cat": "색깔·숫자",
-      "q": "'열둘(12)'은 영어로?",
-      "sub": "1️⃣2️⃣ 12 = ?",
-      "ans": "twelve",
-      "opts": [
-        "twelve",
-        "eleven",
-        "thirteen",
-        "twenty"
-      ],
-      "hint": "🕛 시계 숫자 12 = twelve!"
-    },
-    {
-      "d": 2,
-      "cat": "색깔·숫자",
-      "q": "'열셋(13)'은 영어로?",
-      "sub": "1️⃣3️⃣ 13 = ?",
-      "ans": "thirteen",
-      "opts": [
-        "thirteen",
-        "thirty",
-        "fourteen",
-        "three"
-      ],
-      "hint": "🔢 3(three) + teen = thirteen!"
-    },
-    {
-      "d": 2,
-      "cat": "색깔·숫자",
-      "q": "'열다섯(15)'은 영어로?",
-      "sub": "1️⃣5️⃣ 15 = ?",
-      "ans": "fifteen",
-      "opts": [
-        "fifteen",
-        "fifty",
-        "five",
-        "fourteen"
-      ],
-      "hint": "✋ 5(five)가 fifteen으로 변신!"
-    },
-    {
-      "d": 2,
-      "cat": "색깔·숫자",
-      "q": "'스무 개(20)'는 영어로?",
-      "sub": "2️⃣0️⃣ 20 = ?",
-      "ans": "twenty",
-      "opts": [
-        "twenty",
-        "twelve",
-        "two",
-        "ten"
-      ],
-      "hint": "🔢 2(two) + ty = twenty!"
-    },
-    {
-      "d": 2,
-      "cat": "색깔·숫자",
-      "q": "'주황색'은 영어로?",
-      "sub": "🍊 The orange is ____.",
-      "ans": "orange",
-      "opts": [
-        "orange",
-        "purple",
-        "pink",
-        "brown"
-      ],
-      "hint": "🍊 오렌지 색은 orange!"
-    },
-    {
-      "d": 2,
-      "cat": "색깔·숫자",
-      "q": "'보라색'은 영어로?",
-      "sub": "🍇 The grape is ____.",
-      "ans": "purple",
-      "opts": [
-        "purple",
-        "orange",
-        "white",
-        "yellow"
-      ],
-      "hint": "🍇 포도 색은 purple!"
-    },
-    {
-      "d": 2,
-      "cat": "색깔·숫자",
-      "q": "'검은색'은 영어로?",
-      "sub": "🐈‍⬛ black cat",
-      "ans": "black",
-      "opts": [
-        "black",
-        "white",
-        "blue",
-        "green"
-      ],
-      "hint": "🌑 밤하늘처럼 까만 색!"
-    },
-    {
-      "d": 2,
-      "cat": "색깔·숫자",
-      "q": "'갈색'은 영어로?",
-      "sub": "🐻 The bear is ____.",
-      "ans": "brown",
-      "opts": [
-        "brown",
-        "black",
-        "pink",
-        "gray"
-      ],
-      "hint": "🐻 곰돌이 털 색은 brown!"
-    },
-    {
-      "d": 2,
-      "cat": "색깔·숫자",
-      "q": "'회색'은 영어로?",
-      "sub": "🐘 The elephant is ____.",
-      "ans": "gray",
-      "opts": [
-        "gray",
-        "green",
-        "brown",
-        "red"
-      ],
-      "hint": "🐘 코끼리 색은 gray!"
-    },
-    {
-      "d": 3,
-      "cat": "색깔·숫자",
-      "q": "'What color is it? — It's red.'의 뜻은?",
-      "sub": "색깔을 물어볼 때",
-      "ans": "무슨 색이야? — 빨간색이야.",
-      "opts": [
-        "무슨 색이야? — 빨간색이야.",
-        "몇 개야? — 하나야.",
-        "무슨 맛이야? — 달아.",
-        "누구 거야? — 내 거야."
-      ],
-      "hint": "🎨 color = 색깔!"
-    },
-    {
-      "d": 3,
-      "cat": "색깔·숫자",
-      "q": "'How many apples? — Three.'의 뜻은?",
-      "sub": "사과 개수를 물어볼 때",
-      "ans": "사과 몇 개야? — 세 개.",
-      "opts": [
-        "사과 몇 개야? — 세 개.",
-        "사과 무슨 색이야? — 세 개.",
-        "사과 어디 있어? — 세 개.",
-        "사과 누구 거야? — 세 개."
-      ],
-      "hint": "🔢 How many = 몇 개!"
-    },
-    {
-      "d": 3,
-      "cat": "색깔·숫자",
-      "q": "'It's a blue ball.'의 뜻은?",
-      "sub": "파란 공을 보며",
-      "ans": "파란 공이야.",
-      "opts": [
-        "파란 공이야.",
-        "빨간 공이야.",
-        "파란 공이 아니야.",
-        "공이 몇 개야?"
-      ],
-      "hint": "⚽ It's = 그것은 ~이야!"
-    },
-    {
-      "d": 3,
-      "cat": "색깔·숫자",
-      "q": "'I see two cats.'의 뜻은?",
-      "sub": "고양이 두 마리를 보고",
-      "ans": "고양이 두 마리가 보여.",
-      "opts": [
-        "고양이 두 마리가 보여.",
-        "고양이 세 마리가 보여.",
-        "고양이 두 마리를 샀어.",
-        "고양이 두 마리가 없어."
-      ],
-      "hint": "👀 see = 보다!"
-    },
-    {
-      "d": 3,
-      "cat": "색깔·숫자",
-      "q": "'What number is it? — It's ten.'의 뜻은?",
-      "sub": "숫자를 물어볼 때",
-      "ans": "무슨 숫자야? — 10이야.",
-      "opts": [
-        "무슨 숫자야? — 10이야.",
-        "무슨 색이야? — 10이야.",
-        "몇 시야? — 10시야.",
-        "무슨 요일이야? — 10이야."
-      ],
-      "hint": "🔢 number = 숫자!"
-    },
-    {
-      "d": 1,
-      "cat": "동물·과일",
-      "q": "'고양이'는 영어로?",
-      "sub": "🐱 ____",
-      "ans": "cat",
-      "opts": [
-        "cat",
-        "dog",
-        "cow",
-        "pig"
-      ],
-      "hint": "🐱 야옹! 고양이는 cat!"
-    },
-    {
-      "d": 1,
-      "cat": "동물·과일",
-      "q": "'강아지'는 영어로?",
-      "sub": "🐶 ____",
-      "ans": "dog",
-      "opts": [
-        "dog",
-        "cat",
-        "duck",
-        "frog"
-      ],
-      "hint": "🐶 멍멍! 강아지는 dog!"
-    },
-    {
-      "d": 1,
-      "cat": "동물·과일",
-      "q": "'토끼'는 영어로?",
-      "sub": "🐰 ____",
-      "ans": "rabbit",
-      "opts": [
-        "rabbit",
-        "tiger",
-        "monkey",
-        "lion"
-      ],
-      "hint": "🐰 깡충깡충 토끼는 rabbit!"
-    },
-    {
-      "d": 1,
-      "cat": "동물·과일",
-      "q": "'새'는 영어로?",
-      "sub": "🐦 ____",
-      "ans": "bird",
-      "opts": [
-        "bird",
-        "fish",
-        "bear",
-        "horse"
-      ],
-      "hint": "🐦 하늘을 나는 새는 bird!"
-    },
-    {
-      "d": 1,
-      "cat": "동물·과일",
-      "q": "'사과'는 영어로?",
-      "sub": "🍎 ____",
-      "ans": "apple",
-      "opts": [
-        "apple",
-        "banana",
-        "grape",
-        "peach"
-      ],
-      "hint": "🍎 빨간 사과는 apple!"
-    },
-    {
-      "d": 1,
-      "cat": "동물·과일",
-      "q": "'바나나'는 영어로?",
-      "sub": "🍌 ____",
-      "ans": "banana",
-      "opts": [
-        "banana",
-        "apple",
-        "orange",
-        "melon"
-      ],
-      "hint": "🍌 노란 바나나는 banana!"
-    },
-    {
-      "d": 1,
-      "cat": "동물·과일",
-      "q": "'포도'는 영어로?",
-      "sub": "🍇 ____",
-      "ans": "grape",
-      "opts": [
-        "grape",
-        "lemon",
-        "peach",
-        "cherry"
-      ],
-      "hint": "🍇 보라색 알알이 grape!"
-    },
-    {
-      "d": 1,
-      "cat": "동물·과일",
-      "q": "'딸기'는 영어로?",
-      "sub": "🍓 ____",
-      "ans": "strawberry",
-      "opts": [
-        "strawberry",
-        "watermelon",
-        "banana",
-        "kiwi"
-      ],
-      "hint": "🍓 빨간 딸기는 strawberry!"
-    },
-    {
-      "d": 1,
-      "cat": "동물·과일",
-      "q": "'물고기'는 영어로?",
-      "sub": "🐟 ____",
-      "ans": "fish",
-      "opts": [
-        "fish",
-        "bird",
-        "frog",
-        "duck"
-      ],
-      "hint": "🐟 물속 친구는 fish!"
-    },
-    {
-      "d": 1,
-      "cat": "동물·과일",
-      "q": "'코끼리'는 영어로?",
-      "sub": "🐘 ____",
-      "ans": "elephant",
-      "opts": [
-        "elephant",
-        "giraffe",
-        "monkey",
-        "zebra"
-      ],
-      "hint": "🐘 코가 긴 코끼리는 elephant!"
-    },
-    {
-      "d": 2,
-      "cat": "동물·과일",
-      "q": "'원숭이'는 영어로?",
-      "sub": "🐵 ____",
-      "ans": "monkey",
-      "opts": [
-        "monkey",
-        "rabbit",
-        "tiger",
-        "cow"
-      ],
-      "hint": "🐵 나무를 잘 타는 monkey!"
-    },
-    {
-      "d": 2,
-      "cat": "동물·과일",
-      "q": "'호랑이'는 영어로?",
-      "sub": "🐯 ____",
-      "ans": "tiger",
-      "opts": [
-        "tiger",
-        "lion",
-        "bear",
-        "wolf"
-      ],
-      "hint": "🐯 '어흥!' 호랑이는 tiger!"
-    },
-    {
-      "d": 2,
-      "cat": "동물·과일",
-      "q": "'기린'은 영어로?",
-      "sub": "🦒 ____",
-      "ans": "giraffe",
-      "opts": [
-        "giraffe",
-        "elephant",
-        "zebra",
-        "horse"
-      ],
-      "hint": "🦒 목이 아주 긴 giraffe!"
-    },
-    {
-      "d": 2,
-      "cat": "동물·과일",
-      "q": "'오리'는 영어로?",
-      "sub": "🦆 ____",
-      "ans": "duck",
-      "opts": [
-        "duck",
-        "chicken",
-        "pig",
-        "sheep"
-      ],
-      "hint": "🦆 꽥꽥! 오리는 duck!"
-    },
-    {
-      "d": 2,
-      "cat": "동물·과일",
-      "q": "'돼지'는 영어로?",
-      "sub": "🐷 ____",
-      "ans": "pig",
-      "opts": [
-        "pig",
-        "cow",
-        "sheep",
-        "dog"
-      ],
-      "hint": "🐷 꿀꿀! 돼지는 pig!"
-    },
-    {
-      "d": 2,
-      "cat": "동물·과일",
-      "q": "'수박'은 영어로?",
-      "sub": "🍉 ____",
-      "ans": "watermelon",
-      "opts": [
-        "watermelon",
-        "strawberry",
-        "pineapple",
-        "pumpkin"
-      ],
-      "hint": "🍉 water(물)가 가득한 멜론 = watermelon!"
-    },
-    {
-      "d": 2,
-      "cat": "동물·과일",
-      "q": "'레몬'은 영어로?",
-      "sub": "🍋 ____",
-      "ans": "lemon",
-      "opts": [
-        "lemon",
-        "melon",
-        "mango",
-        "grape"
-      ],
-      "hint": "🍋 신 노란 레몬은 lemon!"
-    },
-    {
-      "d": 2,
-      "cat": "동물·과일",
-      "q": "'복숭아'는 영어로?",
-      "sub": "🍑 ____",
-      "ans": "peach",
-      "opts": [
-        "peach",
-        "pear",
-        "plum",
-        "cherry"
-      ],
-      "hint": "🍑 하트 모양 복숭아는 peach!"
-    },
-    {
-      "d": 2,
-      "cat": "동물·과일",
-      "q": "'체리'는 영어로?",
-      "sub": "🍒 ____",
-      "ans": "cherry",
-      "opts": [
-        "cherry",
-        "berry",
-        "kiwi",
-        "lemon"
-      ],
-      "hint": "🍒 빨간 두 알 체리는 cherry!"
-    },
-    {
-      "d": 3,
-      "cat": "동물·과일",
-      "q": "'It's a cat.'의 뜻은?",
-      "sub": "고양이를 가리키며",
-      "ans": "고양이야.",
-      "opts": [
-        "고양이야.",
-        "고양이가 아니야.",
-        "고양이를 좋아해?",
-        "고양이를 키워."
-      ],
-      "hint": "🐱 It's a + 동물 = ~이야!"
-    },
-    {
-      "d": 3,
-      "cat": "동물·과일",
-      "q": "'I like apples.'의 뜻은?",
-      "sub": "사과를 좋아할 때",
-      "ans": "나는 사과를 좋아해.",
-      "opts": [
-        "나는 사과를 좋아해.",
-        "나는 사과를 싫어해.",
-        "나는 사과를 먹었어.",
-        "나는 사과를 샀어."
-      ],
-      "hint": "🍎 like = 좋아하다!"
-    },
-    {
-      "d": 3,
-      "cat": "동물·과일",
-      "q": "'The dog is big.'의 뜻은?",
-      "sub": "큰 강아지를 보며",
-      "ans": "그 강아지는 커.",
-      "opts": [
-        "그 강아지는 커.",
-        "그 강아지는 작아.",
-        "그 고양이는 커.",
-        "그 강아지는 빨라."
-      ],
-      "hint": "🐶 big = 크다!"
-    },
-    {
-      "d": 3,
-      "cat": "동물·과일",
-      "q": "'Is it a rabbit? — Yes, it is.'의 뜻은?",
-      "sub": "토끼인지 물어볼 때",
-      "ans": "토끼야? — 응, 맞아.",
-      "opts": [
-        "토끼야? — 응, 맞아.",
-        "토끼야? — 아니야.",
-        "토끼는 어디 있어?",
-        "토끼가 몇 마리야?"
-      ],
-      "hint": "🐰 Yes, it is = 응, 맞아!"
-    },
-    {
-      "d": 3,
-      "cat": "동물·과일",
-      "q": "'Look at the bird!'의 뜻은?",
-      "sub": "새를 보라고 할 때",
-      "ans": "저 새를 봐!",
-      "opts": [
-        "저 새를 봐!",
-        "저 새를 잡아!",
-        "저 새를 쫓아내!",
-        "저 새를 먹자!"
-      ],
-      "hint": "🐦 Look at = ~을 봐!"
-    },
-    {
-      "d": 3,
-      "cat": "동물·과일",
-      "q": "'Do you like bananas? — Yes, I do.'의 뜻은?",
-      "sub": "바나나를 좋아하는지 물을 때",
-      "ans": "바나나 좋아해? — 응, 좋아해.",
-      "opts": [
-        "바나나 좋아해? — 응, 좋아해.",
-        "바나나 좋아해? — 아니, 싫어해.",
-        "바나나 먹을래? — 응, 줄게.",
-        "바나나 몇 개야? — 응, 여기 있어."
-      ],
-      "hint": "🍌 Do you like ~? = ~ 좋아해?"
-    },
-    {
-      "d": 1,
-      "cat": "가족·몸·물건",
-      "q": "'엄마'는 영어로?",
-      "sub": "👩 ____",
-      "ans": "mom",
-      "opts": [
-        "mom",
-        "dad",
-        "sister",
-        "brother"
-      ],
-      "hint": "👩 엄마는 mom!"
-    },
-    {
-      "d": 1,
-      "cat": "가족·몸·물건",
-      "q": "'아빠'는 영어로?",
-      "sub": "👨 ____",
-      "ans": "dad",
-      "opts": [
-        "dad",
-        "mom",
-        "grandpa",
-        "brother"
-      ],
-      "hint": "👨 아빠는 dad!"
-    },
-    {
-      "d": 1,
-      "cat": "가족·몸·물건",
-      "q": "'손'은 영어로?",
-      "sub": "✋ ____",
-      "ans": "hand",
-      "opts": [
-        "hand",
-        "foot",
-        "head",
-        "eye"
-      ],
-      "hint": "✋ 손바닥을 보여 줘, hand!"
-    },
-    {
-      "d": 1,
-      "cat": "가족·몸·물건",
-      "q": "'발'은 영어로?",
-      "sub": "🦶 ____",
-      "ans": "foot",
-      "opts": [
-        "foot",
-        "hand",
-        "leg",
-        "arm"
-      ],
-      "hint": "🦶 양말을 신는 발은 foot!"
-    },
-    {
-      "d": 1,
-      "cat": "가족·몸·물건",
-      "q": "'책'은 영어로?",
-      "sub": "📖 ____",
-      "ans": "book",
-      "opts": [
-        "book",
-        "pen",
-        "bag",
-        "desk"
-      ],
-      "hint": "📖 글씨가 가득한 책은 book!"
-    },
-    {
-      "d": 1,
-      "cat": "가족·몸·물건",
-      "q": "'공'은 영어로?",
-      "sub": "⚽ ____",
-      "ans": "ball",
-      "opts": [
-        "ball",
-        "bell",
-        "doll",
-        "box"
-      ],
-      "hint": "⚽ 굴러가는 동그란 공은 ball!"
-    },
-    {
-      "d": 1,
-      "cat": "가족·몸·물건",
-      "q": "'컵'은 영어로?",
-      "sub": "🥤 ____",
-      "ans": "cup",
-      "opts": [
-        "cup",
-        "cap",
-        "cat",
-        "car"
-      ],
-      "hint": "🥤 물을 담는 컵은 cup!"
-    },
-    {
-      "d": 1,
-      "cat": "가족·몸·물건",
-      "q": "'물'은 영어로?",
-      "sub": "💧 ____",
-      "ans": "water",
-      "opts": [
-        "water",
-        "milk",
-        "juice",
-        "tea"
-      ],
-      "hint": "💧 마시는 물은 water!"
-    },
-    {
-      "d": 2,
-      "cat": "가족·몸·물건",
-      "q": "'자매(언니·누나·여동생)'는 영어로?",
-      "sub": "👧 ____",
-      "ans": "sister",
-      "opts": [
-        "sister",
-        "brother",
-        "mother",
-        "father"
-      ],
-      "hint": "👧 여자 형제는 sister!"
-    },
-    {
-      "d": 2,
-      "cat": "가족·몸·물건",
-      "q": "'형제(형·오빠·남동생)'는 영어로?",
-      "sub": "👦 ____",
-      "ans": "brother",
-      "opts": [
-        "brother",
-        "sister",
-        "uncle",
-        "aunt"
-      ],
-      "hint": "👦 남자 형제는 brother!"
-    },
-    {
-      "d": 2,
-      "cat": "가족·몸·물건",
-      "q": "'할머니'는 영어로?",
-      "sub": "👵 ____",
-      "ans": "grandma",
-      "opts": [
-        "grandma",
-        "grandpa",
-        "mom",
-        "aunt"
-      ],
-      "hint": "👵 할머니는 grandma!"
-    },
-    {
-      "d": 2,
-      "cat": "가족·몸·물건",
-      "q": "'눈'은 영어로?",
-      "sub": "👀 ____",
-      "ans": "eyes",
-      "opts": [
-        "eyes",
-        "nose",
-        "mouth",
-        "ears"
-      ],
-      "hint": "👀 보는 눈! 두 개라 eyes!"
-    },
-    {
-      "d": 2,
-      "cat": "가족·몸·물건",
-      "q": "'코'는 영어로?",
-      "sub": "👃 ____",
-      "ans": "nose",
-      "opts": [
-        "nose",
-        "mouth",
-        "ear",
-        "hand"
-      ],
-      "hint": "👃 냄새 맡는 코는 nose!"
-    },
-    {
-      "d": 2,
-      "cat": "가족·몸·물건",
-      "q": "'입'은 영어로?",
-      "sub": "👄 ____",
-      "ans": "mouth",
-      "opts": [
-        "mouth",
-        "nose",
-        "eyes",
-        "ears"
-      ],
-      "hint": "👄 말하고 먹는 입은 mouth!"
-    },
-    {
-      "d": 2,
-      "cat": "가족·몸·물건",
-      "q": "'연필'은 영어로?",
-      "sub": "✏️ ____",
-      "ans": "pencil",
-      "opts": [
-        "pencil",
-        "eraser",
-        "ruler",
-        "crayon"
-      ],
-      "hint": "✏️ 글씨 쓰는 연필은 pencil!"
-    },
-    {
-      "d": 2,
-      "cat": "가족·몸·물건",
-      "q": "'가방'은 영어로?",
-      "sub": "🎒 ____",
-      "ans": "bag",
-      "opts": [
-        "bag",
-        "box",
-        "book",
-        "bed"
-      ],
-      "hint": "🎒 메고 다니는 가방은 bag!"
-    },
-    {
-      "d": 3,
-      "cat": "가족·몸·물건",
-      "q": "'This is my mom.'의 뜻은?",
-      "sub": "엄마를 소개하며",
-      "ans": "이분은 우리 엄마야.",
-      "opts": [
-        "이분은 우리 엄마야.",
-        "이분은 우리 선생님이야.",
-        "이분은 우리 이모야.",
-        "이분은 내 친구야."
-      ],
-      "hint": "👩 This is = 이분은 ~이야!"
-    },
-    {
-      "d": 3,
-      "cat": "가족·몸·물건",
-      "q": "'I love my dad.'의 뜻은?",
-      "sub": "아빠를 사랑할 때",
-      "ans": "나는 아빠를 사랑해.",
-      "opts": [
-        "나는 아빠를 사랑해.",
-        "나는 아빠를 기다려.",
-        "나는 아빠를 도와줘.",
-        "나는 아빠가 보고 싶어."
-      ],
-      "hint": "👨 love = 사랑하다!"
-    },
-    {
-      "d": 3,
-      "cat": "가족·몸·물건",
-      "q": "'Wash your hands.'의 뜻은?",
-      "sub": "밥 먹기 전에",
-      "ans": "손을 씻어.",
-      "opts": [
-        "손을 씻어.",
-        "손을 흔들어.",
-        "손을 잡아.",
-        "손을 내려놔."
-      ],
-      "hint": "✋ wash = 씻다!"
-    },
-    {
-      "d": 3,
-      "cat": "가족·몸·물건",
-      "q": "'Open your book.'의 뜻은?",
-      "sub": "수업 시간에",
-      "ans": "책을 펼쳐.",
-      "opts": [
-        "책을 펼쳐.",
-        "책을 덮어.",
-        "책을 들어.",
-        "책을 가져가."
-      ],
-      "hint": "📖 open = 열다!"
-    },
-    {
-      "d": 3,
-      "cat": "가족·몸·물건",
-      "q": "'This is my bag.'의 뜻은?",
-      "sub": "가방을 가리키며",
-      "ans": "이건 내 가방이야.",
-      "opts": [
-        "이건 내 가방이야.",
-        "이건 내 책이야.",
-        "이건 네 가방이야.",
-        "이건 내 모자야."
-      ],
-      "hint": "🎒 my = 내 것!"
-    },
-    {
-      "d": 3,
-      "cat": "가족·몸·물건",
-      "q": "'Touch your nose.'의 뜻은?",
-      "sub": "코를 만지라는 말",
-      "ans": "코를 만져 봐.",
-      "opts": [
-        "코를 만져 봐.",
-        "코를 가려 봐.",
-        "코를 풀어 봐.",
-        "코를 막아 봐."
-      ],
-      "hint": "👃 touch = 만지다!"
-    },
-    {
-      "d": 3,
-      "cat": "가족·몸·물건",
-      "q": "'Where is my pencil? — It's in the bag.'의 뜻은?",
-      "sub": "연필을 찾을 때",
-      "ans": "내 연필 어디 있어? — 가방 안에 있어.",
-      "opts": [
-        "내 연필 어디 있어? — 가방 안에 있어.",
-        "내 가방 어디 있어? — 연필 안에 있어.",
-        "내 연필 어디 있어? — 책상 위에 있어.",
-        "내 연필 몇 개야? — 가방 안에 있어."
-      ],
-      "hint": "✏️ Where is = 어디 있어?"
-    },
-    {
-      "d": 3,
-      "cat": "가족·몸·물건",
-      "q": "'He is my brother.'의 뜻은?",
-      "sub": "형제를 소개하며",
-      "ans": "그는 내 형제야.",
-      "opts": [
-        "그는 내 형제야.",
-        "그는 내 친구야.",
-        "그녀는 내 자매야.",
-        "그는 내 선생님이야."
-      ],
-      "hint": "👦 He = 그는!"
-    },
-    {
-      "d": 3,
-      "cat": "가족·몸·물건",
-      "q": "'I have a sister.'의 뜻은?",
-      "sub": "자매가 있다고 말할 때",
-      "ans": "나는 자매가 한 명 있어.",
-      "opts": [
-        "나는 자매가 한 명 있어.",
-        "나는 자매가 없어.",
-        "나는 자매를 만났어.",
-        "나는 자매가 두 명 있어."
-      ],
-      "hint": "👧 I have = 나는 ~가 있어!"
-    },
-    {
-      "d": 1,
-      "cat": "기초 인사·감정",
-      "q": "만나서 반가울 때 '안녕!'은 영어로?",
-      "sub": "👋 ____!",
-      "ans": "Hello",
-      "opts": [
-        "Hello",
-        "Sorry",
-        "Please",
-        "No"
-      ],
-      "hint": "👋 만날 때 하는 인사는 Hello!"
-    },
-    {
-      "d": 1,
-      "cat": "기초 인사·감정",
-      "q": "헤어질 때 '잘 가!'는 영어로?",
-      "sub": "👋 ____!",
-      "ans": "Bye",
-      "opts": [
-        "Bye",
-        "Hi",
-        "Sorry",
-        "Yes"
-      ],
-      "hint": "👋 헤어질 때는 Bye bye!"
-    },
-    {
-      "d": 2,
-      "cat": "기초 인사·감정",
-      "q": "'고마워!'라고 말할 때 쓰는 말은?",
-      "sub": "🙏 ____ you!",
-      "ans": "Thank",
-      "opts": [
-        "Thank",
-        "Sorry",
-        "Hello",
-        "Please"
-      ],
-      "hint": "🙏 고마울 때 Thank you!"
-    },
-    {
-      "d": 2,
-      "cat": "기초 인사·감정",
-      "q": "'미안해!'라고 말할 때 쓰는 말은?",
-      "sub": "😢 I'm ____.",
-      "ans": "Sorry",
-      "opts": [
-        "Sorry",
-        "Thank",
-        "Happy",
-        "Hello"
-      ],
-      "hint": "😢 미안할 때는 Sorry!"
-    },
-    {
-      "d": 2,
-      "cat": "기초 인사·감정",
-      "q": "'만나서 반가워!'는 영어로?",
-      "sub": "😊 Nice to ____ you!",
-      "ans": "meet",
-      "opts": [
-        "meet",
-        "eat",
-        "see",
-        "sit"
-      ],
-      "hint": "😊 Nice to meet you = 만나서 반가워!"
-    },
-    {
-      "d": 3,
-      "cat": "기초 인사·감정",
-      "q": "'Good morning!'은 언제 하는 인사일까?",
-      "sub": "🌅 아침에",
-      "ans": "아침에 만났을 때",
-      "opts": [
-        "아침에 만났을 때",
-        "잠잘 때",
-        "헤어질 때",
-        "밥 먹을 때"
-      ],
-      "hint": "🌅 morning = 아침!"
-    },
-    {
-      "d": 3,
-      "cat": "기초 인사·감정",
-      "q": "'How are you?'의 뜻은?",
-      "sub": "친구를 만났을 때",
-      "ans": "잘 지내?",
-      "opts": [
-        "잘 지내?",
-        "몇 살이야?",
-        "어디 가?",
-        "무슨 색이야?"
-      ],
-      "hint": "😊 How are you = 잘 지내?"
-    },
-    {
-      "d": 3,
-      "cat": "기초 인사·감정",
-      "q": "'How are you? — I'm fine.'의 뜻은?",
-      "sub": "친구가 물어볼 때",
-      "ans": "잘 지내? — 잘 지내.",
-      "opts": [
-        "잘 지내? — 잘 지내.",
-        "잘 지내? — 배고파.",
-        "잘 지내? — 아니야.",
-        "잘 지내? — 3살이야."
-      ],
-      "hint": "😊 fine = 잘 지내!"
-    },
-    {
-      "d": 3,
-      "cat": "기초 인사·감정",
-      "q": "'I'm happy.'의 뜻은?",
-      "sub": "😄 웃으며",
-      "ans": "나는 행복해.",
-      "opts": [
-        "나는 행복해.",
-        "나는 슬퍼.",
-        "나는 졸려.",
-        "나는 화가 나."
-      ],
-      "hint": "😄 happy = 행복한!"
-    },
-    {
-      "d": 3,
-      "cat": "기초 인사·감정",
-      "q": "'I'm sad.'의 뜻은?",
-      "sub": "😢 울 것 같을 때",
-      "ans": "나는 슬퍼.",
-      "opts": [
-        "나는 슬퍼.",
-        "나는 행복해.",
-        "나는 신나.",
-        "나는 배불러."
-      ],
-      "hint": "😢 sad = 슬픈!"
-    },
-    {
-      "d": 3,
-      "cat": "기초 인사·감정",
-      "q": "'I'm sleepy.'의 뜻은?",
-      "sub": "🥱 하품할 때",
-      "ans": "나는 졸려.",
-      "opts": [
-        "나는 졸려.",
-        "나는 배고파.",
-        "나는 목말라.",
-        "나는 화가 나."
-      ],
-      "hint": "🥱 sleepy = 졸린!"
-    },
-    {
-      "d": 3,
-      "cat": "기초 인사·감정",
-      "q": "'I'm hungry.'의 뜻은?",
-      "sub": "🍽️ 배에서 꼬르륵",
-      "ans": "나는 배고파.",
-      "opts": [
-        "나는 배고파.",
-        "나는 졸려.",
-        "나는 배불러.",
-        "나는 목말라."
-      ],
-      "hint": "🍽️ hungry = 배고픈!"
-    },
-    {
-      "d": 3,
-      "cat": "기초 인사·감정",
-      "q": "'I'm angry.'의 뜻은?",
-      "sub": "😠 화가 날 때",
-      "ans": "나는 화가 나.",
-      "opts": [
-        "나는 화가 나.",
-        "나는 행복해.",
-        "나는 무서워.",
-        "나는 졸려."
-      ],
-      "hint": "😠 angry = 화난!"
-    },
-    {
-      "d": 3,
-      "cat": "기초 인사·감정",
-      "q": "'See you tomorrow!'의 뜻은?",
-      "sub": "내일 다시 만날 약속",
-      "ans": "내일 봐!",
-      "opts": [
-        "내일 봐!",
-        "어제 봤어!",
-        "지금 봐!",
-        "매일 봐!"
-      ],
-      "hint": "👋 tomorrow = 내일!"
-    },
-    {
-      "d": 3,
-      "cat": "기초 인사·감정",
-      "q": "'Good night!'은 언제 하는 말일까?",
-      "sub": "🌙 밤에",
-      "ans": "잘 자, 인사할 때",
-      "opts": [
-        "잘 자, 인사할 때",
-        "아침에 인사할 때",
-        "고마울 때",
-        "미안할 때"
-      ],
-      "hint": "🌙 night = 밤!"
-    },
-    {
-      "d": 3,
-      "cat": "기초 인사·감정",
-      "q": "'Nice to meet you.'의 뜻은?",
-      "sub": "처음 만난 친구에게",
-      "ans": "만나서 반가워.",
-      "opts": [
-        "만나서 반가워.",
-        "또 만나자.",
-        "안녕히 가세요.",
-        "잘 먹겠습니다."
-      ],
-      "hint": "😊 처음 만나면 Nice to meet you!"
-    },
-    {
-      "d": 3,
-      "cat": "기초 인사·감정",
-      "q": "'I'm sorry.'의 뜻은?",
-      "sub": "😢 잘못했을 때",
-      "ans": "미안해.",
-      "opts": [
-        "미안해.",
-        "고마워.",
-        "반가워.",
-        "축하해."
-      ],
-      "hint": "😢 sorry = 미안한!"
-    },
-    {
-      "d": 3,
-      "cat": "기초 인사·감정",
-      "q": "'You're welcome.'은 언제 대답할까?",
-      "sub": "Thank you! 라고 들었을 때",
-      "ans": "Thank you!에 대답할 때",
-      "opts": [
-        "Thank you!에 대답할 때",
-        "Sorry!에 대답할 때",
-        "Hello!에 대답할 때",
-        "Bye!에 대답할 때"
-      ],
-      "hint": "🙏 Thank you → You're welcome!"
-    },
-    {
-      "d": 3,
-      "cat": "기초 인사·감정",
-      "q": "'How are you?'라고 물었을 때 알맞은 대답은?",
-      "sub": "친구: How are you?",
-      "ans": "I'm fine, thank you.",
-      "opts": [
-        "I'm fine, thank you.",
-        "My name is Mina.",
-        "I'm seven.",
-        "It's red."
-      ],
-      "hint": "😊 기분을 말해 주면 돼!"
-    },
-    {
-      "d": 3,
-      "cat": "기초 인사·감정",
-      "q": "'Happy birthday!'의 뜻은?",
-      "sub": "🎂 생일 축하 카드에",
-      "ans": "생일 축하해!",
-      "opts": [
-        "생일 축하해!",
-        "새해 복 많이 받아!",
-        "잘 자!",
-        "맛있게 먹어!"
-      ],
-      "hint": "🎂 birthday = 생일!"
-    }
+    {"d": 1, "cat": "알파벳", "q": "'A'의 소문자는?", "sub": "A → ?", "ans": "a", "opts": ["a", "b", "e", "o"], "hint": "🅰️ 대문자 A를 작게 쓰면?"},
+    {"d": 1, "cat": "알파벳", "q": "'B'의 소문자는?", "sub": "B → ?", "ans": "b", "opts": ["b", "d", "p", "q"], "hint": "🐝 b는 bee(벌)처럼!"},
+    {"d": 1, "cat": "알파벳", "q": "'C'의 소문자는?", "sub": "C → ?", "ans": "c", "opts": ["c", "e", "g", "o"], "hint": "🐱 c는 cat(고양이)처럼!"},
+    {"d": 1, "cat": "알파벳", "q": "'D'의 소문자는?", "sub": "D → ?", "ans": "d", "opts": ["d", "b", "p", "q"], "hint": "🐶 d는 dog(강아지)처럼!"},
+    {"d": 1, "cat": "알파벳", "q": "'E'의 소문자는?", "sub": "E → ?", "ans": "e", "opts": ["e", "c", "a", "o"], "hint": "🥚 e는 egg(달걀)처럼!"},
+    {"d": 1, "cat": "알파벳", "q": "'F'의 소문자는?", "sub": "F → ?", "ans": "f", "opts": ["f", "t", "l", "k"], "hint": "🐟 f는 fish(물고기)처럼!"},
+    {"d": 1, "cat": "알파벳", "q": "'G'의 소문자는?", "sub": "G → ?", "ans": "g", "opts": ["g", "q", "j", "y"], "hint": "🐐 g는 goat(염소)처럼!"},
+    {"d": 1, "cat": "알파벳", "q": "'H'의 소문자는?", "sub": "H → ?", "ans": "h", "opts": ["h", "n", "b", "k"], "hint": "🎩 h는 hat(모자)처럼!"},
+    {"d": 1, "cat": "알파벳", "q": "'A' 다음에 오는 글자는?", "sub": "A → ?", "ans": "B", "opts": ["B", "C", "D", "E"], "hint": "ABC 노래를 불러 봐!"},
+    {"d": 1, "cat": "알파벳", "q": "'B' 다음에 오는 글자는?", "sub": "B → ?", "ans": "C", "opts": ["C", "A", "D", "E"], "hint": "에이-비-씨! B 다음 소리!"},
+    {"d": 1, "cat": "알파벳", "q": "'C' 다음에 오는 글자는?", "sub": "C → ?", "ans": "D", "opts": ["D", "B", "E", "F"], "hint": "씨-디-이! C 다음 소리!"},
+    {"d": 1, "cat": "파닉스", "q": "🍎 Apple은 어떤 글자로 시작할까?", "sub": "apple → ?", "ans": "A", "opts": ["A", "B", "C", "D"], "hint": "🍎 '애' 소리로 시작해!"},
+    {"d": 1, "cat": "파닉스", "q": "⚽ Ball은 어떤 글자로 시작할까?", "sub": "ball → ?", "ans": "B", "opts": ["B", "D", "P", "A"], "hint": "⚽ '브' 소리로 시작해!"},
+    {"d": 1, "cat": "파닉스", "q": "🐱 Cat은 어떤 글자로 시작할까?", "sub": "cat → ?", "ans": "C", "opts": ["C", "K", "S", "A"], "hint": "🐱 '크' 소리로 시작해!"},
+    {"d": 1, "cat": "색깔", "q": "빨간색 🍓은 영어로 뭐라고 할까?", "sub": "", "ans": "red", "opts": ["red", "blue", "green", "yellow"], "hint": "빨간 사과! \"레드\""},
+    {"d": 1, "cat": "색깔", "q": "파란색 🌊은 영어로 뭐라고 할까?", "sub": "", "ans": "blue", "opts": ["blue", "red", "pink", "white"], "hint": "바다와 하늘! \"블루\""},
+    {"d": 1, "cat": "색깔", "q": "노란색 🍌은 영어로 뭐라고 할까?", "sub": "", "ans": "yellow", "opts": ["yellow", "green", "orange", "red"], "hint": "바나나와 해님! \"옐로우\""},
+    {"d": 1, "cat": "색깔", "q": "초록색 🌳은 영어로 뭐라고 할까?", "sub": "", "ans": "green", "opts": ["green", "blue", "brown", "pink"], "hint": "나무와 풀! \"그린\""},
+    {"d": 1, "cat": "색깔", "q": "분홍색 🌸은 영어로 뭐라고 할까?", "sub": "", "ans": "pink", "opts": ["pink", "purple", "red", "white"], "hint": "벚꽃과 돼지! \"핑크\""},
+    {"d": 1, "cat": "숫자", "q": "하나(1) ☝️는 영어로 뭐라고 할까?", "sub": "", "ans": "one", "opts": ["one", "two", "three", "four"], "hint": "손가락 하나를 펴고! \"원\""},
+    {"d": 1, "cat": "숫자", "q": "둘(2) ✌️는 영어로 뭐라고 할까?", "sub": "", "ans": "two", "opts": ["two", "one", "three", "five"], "hint": "손가락 둘을 펴고! \"투\""},
+    {"d": 1, "cat": "숫자", "q": "셋(3)은 영어로 뭐라고 할까?", "sub": "", "ans": "three", "opts": ["three", "two", "four", "six"], "hint": "\"쓰리\" 소리로 시작!"},
+    {"d": 1, "cat": "숫자", "q": "넷(4)은 영어로 뭐라고 할까?", "sub": "", "ans": "four", "opts": ["four", "five", "three", "seven"], "hint": "\"포\" 소리로 시작!"},
+    {"d": 1, "cat": "숫자", "q": "다섯(5) 🖐️는 영어로 뭐라고 할까?", "sub": "", "ans": "five", "opts": ["five", "four", "six", "nine"], "hint": "손가락 다섯 개! \"파이브\""},
+    {"d": 1, "cat": "동물·과일", "q": "🐱 고양이는 영어로 뭐라고 할까?", "sub": "", "ans": "cat", "opts": ["cat", "dog", "pig", "duck"], "hint": "\"야옹\" 고양이는 c로 시작!"},
+    {"d": 1, "cat": "동물·과일", "q": "🐶 강아지는 영어로 뭐라고 할까?", "sub": "", "ans": "dog", "opts": ["dog", "cat", "bird", "cow"], "hint": "\"멍멍\" 강아지는 d로 시작!"},
+    {"d": 1, "cat": "동물·과일", "q": "🐷 돼지는 영어로 뭐라고 할까?", "sub": "", "ans": "pig", "opts": ["pig", "dog", "duck", "bee"], "hint": "\"꿀꿀\" 돼지는 p로 시작!"},
+    {"d": 1, "cat": "동물·과일", "q": "🐝 벌은 영어로 뭐라고 할까?", "sub": "", "ans": "bee", "opts": ["bee", "bird", "pig", "cat"], "hint": "\"윙윙\" 벌은 b로 시작!"},
+    {"d": 1, "cat": "동물·과일", "q": "🦆 오리는 영어로 뭐라고 할까?", "sub": "", "ans": "duck", "opts": ["duck", "dog", "cat", "pig"], "hint": "\"꽥꽥\" 오리는 d로 시작!"},
+    {"d": 1, "cat": "동물·과일", "q": "🍎 사과는 영어로 뭐라고 할까?", "sub": "", "ans": "apple", "opts": ["apple", "banana", "orange", "grape"], "hint": "a로 시작하는 빨간 과일!"},
+    {"d": 1, "cat": "동물·과일", "q": "🍌 바나나는 영어로 뭐라고 할까?", "sub": "", "ans": "banana", "opts": ["banana", "apple", "lemon", "melon"], "hint": "노란 길쭉한 과일! b로 시작!"},
+    {"d": 1, "cat": "가족·몸·사물", "q": "👩 엄마는 영어로 뭐라고 할까?", "sub": "", "ans": "mom", "opts": ["mom", "dad", "cat", "sun"], "hint": "m으로 시작해!"},
+    {"d": 1, "cat": "가족·몸·사물", "q": "👨 아빠는 영어로 뭐라고 할까?", "sub": "", "ans": "dad", "opts": ["dad", "mom", "dog", "book"], "hint": "d로 시작해!"},
+    {"d": 1, "cat": "가족·몸·사물", "q": "👀 눈은 영어로 뭐라고 할까?", "sub": "", "ans": "eye", "opts": ["eye", "ear", "nose", "hand"], "hint": "눈으로 보는 기관! \"아이\""},
+    {"d": 1, "cat": "가족·몸·사물", "q": "👂 귀는 영어로 뭐라고 할까?", "sub": "", "ans": "ear", "opts": ["ear", "eye", "nose", "hand"], "hint": "소리를 듣는 곳! \"이어\""},
+    {"d": 1, "cat": "가족·몸·사물", "q": "👃 코는 영어로 뭐라고 할까?", "sub": "", "ans": "nose", "opts": ["nose", "eye", "ear", "mouth"], "hint": "냄새를 맡는 곳! \"노즈\""},
+    {"d": 1, "cat": "가족·몸·사물", "q": "☀️ 해는 영어로 뭐라고 할까?", "sub": "", "ans": "sun", "opts": ["sun", "star", "moon", "sky"], "hint": "낮에 반짝반짝! s로 시작!"},
+    {"d": 1, "cat": "알파벳", "q": "'A'의 소문자를 써 봐!", "sub": "A → ?", "type": "input", "ans": "a", "placeholder": "영어 글자 하나로 쓰기", "hint": "🅰️ A를 작게 쓴 모양은 사과 a🍎!"},
+    {"d": 1, "cat": "동물·과일", "q": "🐱 고양이를 영어로 써 봐!", "sub": "c _ _   (3글자)", "type": "input", "ans": "cat", "placeholder": "c _ _ (3글자)로 쓰기", "hint": "c로 시작하는 3글자야!"},
+    {"d": 1, "cat": "동물·과일", "q": "🍎 사과를 영어로 써 봐!", "sub": "a _ _ _ _   (5글자)", "type": "input", "ans": "apple", "placeholder": "a _ _ _ _ (5글자)로 쓰기", "hint": "a로 시작하는 5글자야!"},
+    {"d": 1, "cat": "색깔", "q": "빨간색 🍓을 영어로 써 봐!", "sub": "r _ _   (3글자)", "type": "input", "ans": "red", "placeholder": "r _ _ (3글자)로 쓰기", "hint": "r로 시작하는 3글자야!"},
+    {"d": 1, "cat": "숫자", "q": "하나(1) ☝️를 영어로 써 봐!", "sub": "o _ _   (3글자)", "type": "input", "ans": "one", "placeholder": "o _ _ (3글자)로 쓰기", "hint": "o로 시작하는 3글자야!"},
+    {"d": 1, "cat": "가족·몸·사물", "q": "👩 엄마를 영어로 써 봐!", "sub": "m _ _   (3글자)", "type": "input", "ans": "mom", "placeholder": "m _ _ (3글자)로 쓰기", "hint": "m으로 시작하는 3글자야!"},
+    {"d": 1, "cat": "알파벳", "q": "'b'의 대문자를 써 봐!", "sub": "b → ?", "type": "input", "ans": "B", "placeholder": "큰 글자로 쓰기", "hint": "🐝 bee의 첫 글자를 크게!"},
+    {"d": 1, "cat": "가족·몸·사물", "q": "☀️ 해를 영어로 써 봐!", "sub": "s _ _   (3글자)", "type": "input", "ans": "sun", "placeholder": "s _ _ (3글자)로 쓰기", "hint": "s로 시작하는 3글자야!"},
+    {"d": 2, "cat": "알파벳", "q": "'a'의 대문자는?", "sub": "a → ?", "ans": "A", "opts": ["A", "B", "E", "O"], "hint": "⛰️ 소문자 a를 크게!"},
+    {"d": 2, "cat": "알파벳", "q": "'b'의 대문자는?", "sub": "b → ?", "ans": "B", "opts": ["B", "D", "P", "Q"], "hint": "🐝 bee의 첫 글자를 크게!"},
+    {"d": 2, "cat": "알파벳", "q": "'c'의 대문자는?", "sub": "c → ?", "ans": "C", "opts": ["C", "E", "G", "S"], "hint": "🐱 cat의 첫 글자를 크게!"},
+    {"d": 2, "cat": "알파벳", "q": "'d'의 대문자는?", "sub": "d → ?", "ans": "D", "opts": ["D", "B", "P", "Q"], "hint": "🐶 dog의 첫 글자를 크게!"},
+    {"d": 2, "cat": "알파벳", "q": "'e'의 대문자는?", "sub": "e → ?", "ans": "E", "opts": ["E", "C", "A", "O"], "hint": "🥚 egg의 첫 글자를 크게!"},
+    {"d": 2, "cat": "알파벳", "q": "'f'의 대문자는?", "sub": "f → ?", "ans": "F", "opts": ["F", "T", "L", "K"], "hint": "🐟 fish의 첫 글자를 크게!"},
+    {"d": 2, "cat": "알파벳", "q": "'g'의 대문자는?", "sub": "g → ?", "ans": "G", "opts": ["G", "Q", "J", "Y"], "hint": "🐐 goat의 첫 글자를 크게!"},
+    {"d": 2, "cat": "알파벳", "q": "'h'의 대문자는?", "sub": "h → ?", "ans": "H", "opts": ["H", "N", "B", "K"], "hint": "🎩 hat의 첫 글자를 크게!"},
+    {"d": 2, "cat": "알파벳", "q": "'m'의 대문자는?", "sub": "m → ?", "ans": "M", "opts": ["M", "N", "W", "H"], "hint": "🥛 milk의 첫 글자를 크게!"},
+    {"d": 2, "cat": "알파벳", "q": "'s'의 대문자는?", "sub": "s → ?", "ans": "S", "opts": ["S", "Z", "C", "T"], "hint": "☀️ sun의 첫 글자를 크게!"},
+    {"d": 2, "cat": "알파벳", "q": "'D' 다음에 오는 글자는?", "sub": "D → ?", "ans": "E", "opts": ["E", "C", "F", "G"], "hint": "디-이-에프-지! D 다음 소리!"},
+    {"d": 2, "cat": "알파벳", "q": "'E' 다음에 오는 글자는?", "sub": "E → ?", "ans": "F", "opts": ["F", "E", "G", "H"], "hint": "이-에프-지! E 다음 소리!"},
+    {"d": 2, "cat": "알파벳", "q": "'G' 다음에 오는 글자는?", "sub": "G → ?", "ans": "H", "opts": ["H", "G", "I", "J"], "hint": "지-에이치-아이! G 다음 소리!"},
+    {"d": 2, "cat": "알파벳", "q": "'H' 다음에 오는 글자는?", "sub": "H → ?", "ans": "I", "opts": ["I", "H", "J", "K"], "hint": "에이치-아이-제이! H 다음 소리!"},
+    {"d": 2, "cat": "파닉스", "q": "🐶 Dog는 어떤 글자로 시작할까?", "sub": "dog → ?", "ans": "D", "opts": ["D", "B", "T", "P"], "hint": "'드' 소리로 시작해!"},
+    {"d": 2, "cat": "파닉스", "q": "🐟 Fish는 어떤 글자로 시작할까?", "sub": "fish → ?", "ans": "F", "opts": ["F", "S", "P", "H"], "hint": "'프' 소리로 시작해!"},
+    {"d": 2, "cat": "파닉스", "q": "☀️ Sun은 어떤 글자로 시작할까?", "sub": "sun → ?", "ans": "S", "opts": ["S", "C", "Z", "N"], "hint": "'스' 소리로 시작해!"},
+    {"d": 2, "cat": "파닉스", "q": "🥛 Milk는 어떤 글자로 시작할까?", "sub": "milk → ?", "ans": "M", "opts": ["M", "N", "W", "K"], "hint": "'므' 소리로 시작해!"},
+    {"d": 2, "cat": "색깔", "q": "하얀색 ☁️은 영어로 뭐라고 할까?", "sub": "", "ans": "white", "opts": ["white", "black", "brown", "blue"], "hint": "구름과 눈처럼 하얀 색! \"화이트\""},
+    {"d": 2, "cat": "색깔", "q": "검은색 ⬛은 영어로 뭐라고 할까?", "sub": "", "ans": "black", "opts": ["black", "white", "brown", "gray"], "hint": "밤하늘처럼 까만 색! \"블랙\""},
+    {"d": 2, "cat": "색깔", "q": "주황색 🍊은 영어로 뭐라고 할까?", "sub": "", "ans": "orange", "opts": ["orange", "yellow", "brown", "pink"], "hint": "오렌지 색! \"오렌지\""},
+    {"d": 2, "cat": "숫자", "q": "여섯(6)은 영어로 뭐라고 할까?", "sub": "", "ans": "six", "opts": ["six", "five", "seven", "ten"], "hint": "\"식스\" 소리!"},
+    {"d": 2, "cat": "숫자", "q": "일곱(7)은 영어로 뭐라고 할까?", "sub": "", "ans": "seven", "opts": ["seven", "six", "eight", "nine"], "hint": "\"세븐\" 소리!"},
+    {"d": 2, "cat": "숫자", "q": "여덟(8)은 영어로 뭐라고 할까?", "sub": "", "ans": "eight", "opts": ["eight", "nine", "seven", "ten"], "hint": "\"에이트\" 소리!"},
+    {"d": 2, "cat": "숫자", "q": "아홉(9)은 영어로 뭐라고 할까?", "sub": "", "ans": "nine", "opts": ["nine", "eight", "ten", "six"], "hint": "\"나인\" 소리!"},
+    {"d": 2, "cat": "숫자", "q": "열(10)은 영어로 뭐라고 할까?", "sub": "", "ans": "ten", "opts": ["ten", "nine", "seven", "eight"], "hint": "\"텐\" 소리!"},
+    {"d": 2, "cat": "동물·과일", "q": "🐄 소는 영어로 뭐라고 할까?", "sub": "", "ans": "cow", "opts": ["cow", "horse", "pig", "dog"], "hint": "\"음매\" 소는 c로 시작!"},
+    {"d": 2, "cat": "동물·과일", "q": "🐟 물고기는 영어로 뭐라고 할까?", "sub": "", "ans": "fish", "opts": ["fish", "bird", "frog", "duck"], "hint": "물속을 헤엄쳐! f로 시작!"},
+    {"d": 2, "cat": "동물·과일", "q": "🐦 새는 영어로 뭐라고 할까?", "sub": "", "ans": "bird", "opts": ["bird", "fish", "cat", "cow"], "hint": "하늘을 날아! b로 시작!"},
+    {"d": 2, "cat": "동물·과일", "q": "🐴 말은 영어로 뭐라고 할까?", "sub": "", "ans": "horse", "opts": ["horse", "cow", "duck", "pig"], "hint": "달리는 동물! h로 시작!"},
+    {"d": 2, "cat": "동물·과일", "q": "🐸 개구리는 영어로 뭐라고 할까?", "sub": "", "ans": "frog", "opts": ["frog", "fish", "bird", "pig"], "hint": "\"개굴개굴\" 냇가의 f로 시작!"},
+    {"d": 2, "cat": "동물·과일", "q": "🥛 우유는 영어로 뭐라고 할까?", "sub": "", "ans": "milk", "opts": ["milk", "water", "juice", "egg"], "hint": "하얀 음료! m으로 시작!"},
+    {"d": 2, "cat": "동물·과일", "q": "🥚 달걀은 영어로 뭐라고 할까?", "sub": "", "ans": "egg", "opts": ["egg", "milk", "cake", "grape"], "hint": "닭이 낳아요! e로 시작!"},
+    {"d": 2, "cat": "동물·과일", "q": "🍇 포도는 영어로 뭐라고 할까?", "sub": "", "ans": "grape", "opts": ["grape", "apple", "banana", "peach"], "hint": "보라색 알알이! g로 시작!"},
+    {"d": 2, "cat": "동물·과일", "q": "🎂 케이크는 영어로 뭐라고 할까?", "sub": "", "ans": "cake", "opts": ["cake", "egg", "milk", "candy"], "hint": "생일에 먹어요! c로 시작!"},
+    {"d": 2, "cat": "인사·표현", "q": "고마워! 🎁를 영어로 하면?", "sub": "", "ans": "Thank you", "opts": ["Thank you", "Sorry", "Goodbye", "Yes"], "hint": "\"땡큐\"라고 해요!"},
+    {"d": 2, "cat": "인사·표현", "q": "헤어질 때 '잘 가!'는 영어로?", "sub": "", "ans": "Bye", "opts": ["Bye", "Hi", "Yes", "Sorry"], "hint": "손을 흔들며 \"바이\"!"},
+    {"d": 2, "cat": "알파벳", "q": "'c'의 대문자를 써 봐!", "sub": "c → ?", "type": "input", "ans": "C", "placeholder": "큰 글자로 쓰기", "hint": "🐱 cat의 첫 글자를 크게!"},
+    {"d": 2, "cat": "동물·과일", "q": "🐶 강아지를 영어로 써 봐!", "sub": "d _ _   (3글자)", "type": "input", "ans": "dog", "placeholder": "d _ _ (3글자)로 쓰기", "hint": "d로 시작하는 3글자야!"},
+    {"d": 2, "cat": "동물·과일", "q": "🐟 물고기를 영어로 써 봐!", "sub": "f _ _ _   (4글자)", "type": "input", "ans": "fish", "placeholder": "f _ _ _ (4글자)로 쓰기", "hint": "f로 시작하는 4글자야!"},
+    {"d": 2, "cat": "색깔", "q": "파란색 🌊을 영어로 써 봐!", "sub": "b _ _ _   (4글자)", "type": "input", "ans": "blue", "placeholder": "b _ _ _ (4글자)로 쓰기", "hint": "b로 시작하는 4글자야!"},
+    {"d": 2, "cat": "숫자", "q": "둘(2) ✌️를 영어로 써 봐!", "sub": "t _ _   (3글자)", "type": "input", "ans": "two", "placeholder": "t _ _ (3글자)로 쓰기", "hint": "t로 시작하는 3글자야!"},
+    {"d": 2, "cat": "가족·몸·사물", "q": "👨 아빠를 영어로 써 봐!", "sub": "d _ _   (3글자)", "type": "input", "ans": "dad", "placeholder": "d _ _ (3글자)로 쓰기", "hint": "d로 시작하는 3글자야!"},
+    {"d": 2, "cat": "알파벳", "q": "'m'의 대문자를 써 봐!", "sub": "m → ?", "type": "input", "ans": "M", "placeholder": "큰 글자로 쓰기", "hint": "🥛 milk의 첫 글자를 크게!"},
+    {"d": 2, "cat": "동물·과일", "q": "🥛 우유를 영어로 써 봐!", "sub": "m _ _ _   (4글자)", "type": "input", "ans": "milk", "placeholder": "m _ _ _ (4글자)로 쓰기", "hint": "m으로 시작하는 4글자야!"},
+    {"d": 3, "cat": "알파벳", "q": "'B'의 앞에 오는 글자는?", "sub": "? → B", "ans": "A", "opts": ["A", "C", "D", "E"], "hint": "에이-비! B 바로 앞은?"},
+    {"d": 3, "cat": "알파벳", "q": "'D'의 앞에 오는 글자는?", "sub": "? → D", "ans": "C", "opts": ["C", "B", "E", "A"], "hint": "씨-디! D 바로 앞은?"},
+    {"d": 3, "cat": "알파벳", "q": "'F'의 앞에 오는 글자는?", "sub": "? → F", "ans": "E", "opts": ["E", "D", "G", "H"], "hint": "이-에프! F 바로 앞은?"},
+    {"d": 3, "cat": "알파벳", "q": "'M'의 앞에 오는 글자는?", "sub": "? → M", "ans": "L", "opts": ["L", "N", "K", "H"], "hint": "엘-엠-엔! M 바로 앞은?"},
+    {"d": 3, "cat": "알파벳", "q": "'T'의 앞에 오는 글자는?", "sub": "? → T", "ans": "S", "opts": ["S", "R", "U", "P"], "hint": "에스-티-유! T 바로 앞은?"},
+    {"d": 3, "cat": "알파벳", "q": "'K'의 소문자는?", "sub": "K → ?", "ans": "k", "opts": ["k", "h", "r", "x"], "hint": "🪁 kite의 첫 글자 소문자!"},
+    {"d": 3, "cat": "알파벳", "q": "'L'의 소문자는?", "sub": "L → ?", "ans": "l", "opts": ["l", "i", "t", "f"], "hint": "🦁 lion의 첫 글자 소문자!"},
+    {"d": 3, "cat": "알파벳", "q": "'T'의 소문자는?", "sub": "T → ?", "ans": "t", "opts": ["t", "f", "l", "k"], "hint": "🐯 tiger의 첫 글자 소문자!"},
+    {"d": 3, "cat": "파닉스", "q": "🍌 Banana는 어떤 글자로 시작할까?", "sub": "banana → ?", "ans": "B", "opts": ["B", "D", "P", "N"], "hint": "'브' 소리로 시작해!"},
+    {"d": 3, "cat": "파닉스", "q": "🐯 Tiger는 어떤 글자로 시작할까?", "sub": "tiger → ?", "ans": "T", "opts": ["T", "D", "S", "K"], "hint": "'트' 소리로 시작해!"},
+    {"d": 3, "cat": "파닉스", "q": "🐰 Rabbit은 어떤 글자로 시작할까?", "sub": "rabbit → ?", "ans": "R", "opts": ["R", "B", "L", "N"], "hint": "'르' 소리로 시작해!"},
+    {"d": 3, "cat": "파닉스", "q": "🐙 Octopus는 어떤 글자로 시작할까?", "sub": "octopus → ?", "ans": "O", "opts": ["O", "A", "C", "Q"], "hint": "'오' 소리로 시작해!"},
+    {"d": 3, "cat": "파닉스", "q": "🦓 Zebra는 어떤 글자로 시작할까?", "sub": "zebra → ?", "ans": "Z", "opts": ["Z", "S", "X", "N"], "hint": "'즈' 소리로 시작해! 알파벳 마지막 글자!"},
+    {"d": 3, "cat": "인사·표현", "q": "'Good morning!'은 무슨 뜻일까?", "sub": "", "ans": "좋은 아침!", "opts": ["좋은 아침!", "잘 자!", "안녕히 가!", "고마워!"], "hint": "morning = 아침 ☀️"},
+    {"d": 3, "cat": "인사·표현", "q": "'Thank you!'는 무슨 뜻일까?", "sub": "", "ans": "고마워!", "opts": ["고마워!", "미안해!", "안녕!", "잘 자!"], "hint": "thank = 고맙다"},
+    {"d": 3, "cat": "인사·표현", "q": "'Sorry'는 무슨 뜻일까?", "sub": "", "ans": "미안해", "opts": ["미안해", "고마워", "안녕", "좋아"], "hint": "sorry = 미안한 😢"},
+    {"d": 3, "cat": "인사·표현", "q": "'Yes'는 무슨 뜻일까?", "sub": "", "ans": "응, 좋아", "opts": ["응, 좋아", "아니야", "모르겠어", "잘 가"], "hint": "yes = 응!"},
+    {"d": 3, "cat": "인사·표현", "q": "'No'는 무슨 뜻일까?", "sub": "", "ans": "아니야", "opts": ["아니야", "응", "고마워", "안녕"], "hint": "no = 아니야!"},
+    {"d": 3, "cat": "인사·표현", "q": "'Good night'은 무슨 뜻일까?", "sub": "", "ans": "잘 자 (좋은 밤)", "opts": ["잘 자 (좋은 밤)", "좋은 아침", "잘 가", "반가워"], "hint": "night = 밤 🌙"},
+    {"d": 3, "cat": "인사·표현", "q": "'How are you?'의 알맞은 대답은?", "sub": "", "ans": "I'm fine, thank you.", "opts": ["I'm fine, thank you.", "My name is Mina.", "It's Sunday.", "I'm seven."], "hint": "기분을 물어보는 말!"},
+    {"d": 3, "cat": "인사·표현", "q": "'What's your name?'은 무슨 뜻일까?", "sub": "", "ans": "이름이 뭐야?", "opts": ["이름이 뭐야?", "몇 살이야?", "뭐가 좋아?", "어디 살아?"], "hint": "name = 이름"},
+    {"d": 3, "cat": "색깔", "q": "보라색 🍇은 영어로 뭐라고 할까?", "sub": "", "ans": "purple", "opts": ["purple", "pink", "brown", "blue"], "hint": "포도 색이야! \"퍼플\""},
+    {"d": 3, "cat": "색깔", "q": "갈색 🐻은 영어로 뭐라고 할까?", "sub": "", "ans": "brown", "opts": ["brown", "black", "purple", "orange"], "hint": "곰돌이 색이야! \"브라운\""},
+    {"d": 3, "cat": "색깔", "q": "'The banana is ___.' (바나나는 노래.) 빈칸에 알맞은 말은?", "sub": "", "ans": "yellow", "opts": ["yellow", "purple", "brown", "pink"], "hint": "바나나 🍌 색!"},
+    {"d": 3, "cat": "숫자", "q": "one + two = ? (영어로)", "sub": "1 + 2 = ?", "ans": "three", "opts": ["three", "four", "five", "two"], "hint": "1 더하기 2는 3!"},
+    {"d": 3, "cat": "숫자", "q": "five - one = ? (영어로)", "sub": "5 - 1 = ?", "ans": "four", "opts": ["four", "three", "five", "six"], "hint": "5 빼기 1은 4!"},
+    {"d": 3, "cat": "동물·과일", "q": "🐵 원숭이는 영어로 뭐라고 할까?", "sub": "", "ans": "monkey", "opts": ["monkey", "lion", "rabbit", "tiger"], "hint": "\"므\" 소리로 시작! 나무를 잘 타요!"},
+    {"d": 3, "cat": "동물·과일", "q": "🦁 사자는 영어로 뭐라고 할까?", "sub": "", "ans": "lion", "opts": ["lion", "tiger", "monkey", "bear"], "hint": "동물의 왕! l로 시작!"},
+    {"d": 3, "cat": "동물·과일", "q": "🐘 코끼리는 영어로 뭐라고 할까?", "sub": "", "ans": "elephant", "opts": ["elephant", "lion", "monkey", "rabbit"], "hint": "e로 시작! 코가 길어요!"},
+    {"d": 3, "cat": "동물·과일", "q": "🍓 딸기는 영어로 뭐라고 할까?", "sub": "", "ans": "strawberry", "opts": ["strawberry", "grape", "orange", "apple"], "hint": "s로 시작! 빨간 과일!"},
+    {"d": 3, "cat": "동물·과일", "q": "🍊 오렌지는 영어로 뭐라고 할까?", "sub": "", "ans": "orange", "opts": ["orange", "strawberry", "banana", "apple"], "hint": "이름 그대로! \"오렌지\""},
+    {"d": 3, "cat": "가족·몸·사물", "q": "✋ 손은 영어로 뭐라고 할까?", "sub": "", "ans": "hand", "opts": ["hand", "foot", "eye", "ear"], "hint": "손을 흔들어 \"핸드\"!"},
+    {"d": 3, "cat": "가족·몸·사물", "q": "👄 입은 영어로 뭐라고 할까?", "sub": "", "ans": "mouth", "opts": ["mouth", "nose", "ear", "eye"], "hint": "밥을 먹고 말하는 곳! \"마우스\""},
+    {"d": 3, "cat": "가족·몸·사물", "q": "📖 책은 영어로 뭐라고 할까?", "sub": "", "ans": "book", "opts": ["book", "ball", "star", "pen"], "hint": "글자가 들어 있어요! b로 시작!"},
+    {"d": 3, "cat": "가족·몸·사물", "q": "⚽ 공은 영어로 뭐라고 할까?", "sub": "", "ans": "ball", "opts": ["ball", "book", "bell", "doll"], "hint": "둥글둥글 굴러가요! b로 시작!"},
+    {"d": 3, "cat": "가족·몸·사물", "q": "⭐ 별은 영어로 뭐라고 할까?", "sub": "", "ans": "star", "opts": ["star", "sun", "moon", "sky"], "hint": "밤하늘에 반짝반짝! s로 시작!"},
+    {"d": 3, "cat": "가족·몸·사물", "q": "💧 물은 영어로 뭐라고 할까?", "sub": "", "ans": "water", "opts": ["water", "milk", "juice", "rain"], "hint": "목마를 때 마셔요! w로 시작!"},
+    {"d": 3, "cat": "알파벳", "q": "'d'의 대문자를 써 봐!", "sub": "d → ?", "type": "input", "ans": "D", "placeholder": "큰 글자로 쓰기", "hint": "🐶 dog의 첫 글자를 크게!"},
+    {"d": 3, "cat": "동물·과일", "q": "🐵 원숭이를 영어로 써 봐!", "sub": "m _ _ _ _ _   (6글자)", "type": "input", "ans": "monkey", "placeholder": "m _ _ _ _ _ (6글자)로 쓰기", "hint": "m으로 시작하는 6글자야!"},
+    {"d": 3, "cat": "가족·몸·사물", "q": "⭐ 별을 영어로 써 봐!", "sub": "s _ _ _   (4글자)", "type": "input", "ans": "star", "placeholder": "s _ _ _ (4글자)로 쓰기", "hint": "s로 시작하는 4글자야!"},
+    {"d": 3, "cat": "색깔", "q": "노란색 🍌을 영어로 써 봐!", "sub": "y _ _ _ _ _   (6글자)", "type": "input", "ans": "yellow", "placeholder": "y _ _ _ _ _ (6글자)로 쓰기", "hint": "y로 시작하는 6글자야!"},
+    {"d": 3, "cat": "숫자", "q": "셋(3)을 영어로 써 봐!", "sub": "t _ _ _ _   (5글자)", "type": "input", "ans": "three", "placeholder": "t _ _ _ _ (5글자)로 쓰기", "hint": "t로 시작하는 5글자야!"},
+    {"d": 3, "cat": "가족·몸·사물", "q": "✋ 손을 영어로 써 봐!", "sub": "h _ _ _   (4글자)", "type": "input", "ans": "hand", "placeholder": "h _ _ _ (4글자)로 쓰기", "hint": "h로 시작하는 4글자야!"},
+    {"d": 3, "cat": "알파벳", "q": "'g'의 대문자를 써 봐!", "sub": "g → ?", "type": "input", "ans": "G", "placeholder": "큰 글자로 쓰기", "hint": "🐐 goat의 첫 글자를 크게!"},
+    {"d": 3, "cat": "동물·과일", "q": "🐷 돼지를 영어로 써 봐!", "sub": "p _ _   (3글자)", "type": "input", "ans": "pig", "placeholder": "p _ _ (3글자)로 쓰기", "hint": "p로 시작하는 3글자야!"}
   ];
-  // 초5~6 360 + 초1~2 120 = 480문제 (오답노트 조회·기본 문제 판별용)
-  const BASE_QS_ALL = BASE_QS.concat(QUESTIONS_G12);
-  // 현재 프로필의 학년(g56 → 초5~6 360문제 / g12 → 초1~2 120문제)에 맞는 문제 은행
-  function bankQuestions(grade) { return ((grade || activeGrade()) === 'g12') ? QUESTIONS_G12 : BASE_QS; }
+
+  // ===== 초4 수준 추가 120문제 (p1 · 지예원) — 티어별 40 (생활회화 10 / 요일·날씨·계절 8 / 장소·단어 8 / 동사 5 / 형용사 5 / 문장·빈칸 4) =====
+  const QUESTIONS_G4 = [
+    {"d": 1, "cat": "생활회화", "q": "'How are you?'에 알맞은 대답은?", "sub": "잘 지내? — ?", "ans": "I'm fine, thank you.", "opts": ["I'm fine, thank you.", "My name is Jiwon.", "I'm ten years old.", "It's Monday."], "hint": "기분을 대답해요!"},
+    {"d": 1, "cat": "생활회화", "q": "'What time is it?'은 무엇을 묻는 말일까?", "sub": "", "ans": "몇 시인지", "opts": ["몇 시인지", "무슨 요일인지", "날씨가 어떤지", "몇 살인지"], "hint": "time = 시간!"},
+    {"d": 1, "cat": "생활회화", "q": "아침에 친구를 만나면 하는 인사는?", "sub": "", "ans": "Good morning.", "opts": ["Good morning.", "Good night.", "Good evening.", "Goodbye."], "hint": "morning = 아침 ☀️"},
+    {"d": 1, "cat": "생활회화", "q": "'고마워요!'를 영어로 바르게 쓴 것은?", "sub": "", "ans": "Thank you.", "opts": ["Thank you.", "Sorry.", "Excuse me.", "See you."], "hint": "고마울 때 \"땡큐\"!"},
+    {"d": 1, "cat": "생활회화", "q": "문을 열어 달라고 부탁할 때 알맞은 말은?", "sub": "", "ans": "Open the door, please.", "opts": ["Open the door, please.", "Close the door, please.", "The door is open.", "I close the door."], "hint": "open = 열다!"},
+    {"d": 1, "cat": "생활회화", "q": "'See you later!'는 헤어질 때 하는 인사야. 무슨 뜻일까?", "sub": "", "ans": "나중에 또 만나!", "opts": ["나중에 또 만나!", "안녕히 주무세요!", "어서 오세요!", "생일 축하해!"], "hint": "See you = 또 봐!"},
+    {"d": 1, "cat": "생활회화", "q": "길을 지나가다 사람에게 '실례합니다'라고 말할 때 쓰는 표현은?", "sub": "", "ans": "Excuse me.", "opts": ["Excuse me.", "You're welcome.", "Nice to meet you.", "Good luck."], "hint": "말을 걸기 전에!"},
+    {"d": 1, "cat": "생활회화", "q": "처음 만난 친구에게 하는 인사는?", "sub": "", "ans": "Nice to meet you.", "opts": ["Nice to meet you.", "See you later.", "Good night.", "I'm sorry."], "hint": "만나서 반가워!"},
+    {"d": 1, "cat": "생활회화", "q": "'What's your name?'의 알맞은 대답은?", "sub": "", "ans": "My name is Jiwon.", "opts": ["My name is Jiwon.", "I'm fine.", "It's sunny.", "Yes, I am."], "hint": "name = 이름!"},
+    {"d": 1, "cat": "생활회화", "q": "'생일 축하해!'를 영어로 하면?", "sub": "", "ans": "Happy birthday!", "opts": ["Happy birthday!", "Happy New Year!", "Merry Christmas!", "Good job!"], "hint": "birthday = 생일 🎂"},
+    {"d": 1, "cat": "요일·날씨·계절", "q": "'월요일'은 영어로?", "sub": "", "ans": "Monday", "opts": ["Monday", "Sunday", "Friday", "Tuesday"], "hint": "\"먼데이\" 소리!"},
+    {"d": 1, "cat": "요일·날씨·계절", "q": "'수요일'은 영어로?", "sub": "", "ans": "Wednesday", "opts": ["Wednesday", "Thursday", "Tuesday", "Saturday"], "hint": "철자가 제일 길어요!"},
+    {"d": 1, "cat": "요일·날씨·계절", "q": "'날씨'를 뜻하는 영어 단어는?", "sub": "How is the ____ today?", "ans": "weather", "opts": ["weather", "water", "week", "winter"], "hint": "th 소리를 꼭 넣어!"},
+    {"d": 1, "cat": "요일·날씨·계절", "q": "화창하고 '맑은' 날씨는 영어로?", "sub": "", "ans": "sunny", "opts": ["sunny", "rainy", "cloudy", "snowy"], "hint": "sun = 해 ☀️"},
+    {"d": 1, "cat": "요일·날씨·계절", "q": "'비 오는' 날씨는 영어로?", "sub": "", "ans": "rainy", "opts": ["rainy", "sunny", "windy", "snowy"], "hint": "rain = 비 🌧️"},
+    {"d": 1, "cat": "요일·날씨·계절", "q": "봄·여름·가을·겨울 중 '겨울'은 영어로?", "sub": "", "ans": "winter", "opts": ["winter", "summer", "spring", "fall"], "hint": "눈 오고 추운 계절!"},
+    {"d": 1, "cat": "요일·날씨·계절", "q": "'일요일'은 영어로?", "sub": "", "ans": "Sunday", "opts": ["Sunday", "Monday", "Saturday", "Thursday"], "hint": "sun(해)이 들어가요!"},
+    {"d": 1, "cat": "요일·날씨·계절", "q": "'금요일'은 영어로?", "sub": "", "ans": "Friday", "opts": ["Friday", "Thursday", "Tuesday", "Wednesday"], "hint": "\"프라이데이\"!"},
+    {"d": 1, "cat": "장소·단어", "q": "친구들과 뛰어노는 '공원'은 영어로?", "sub": "", "ans": "park", "opts": ["park", "school", "bank", "home"], "hint": "p로 시작! \"파크\""},
+    {"d": 1, "cat": "장소·단어", "q": "아플 때 가는 '병원'은 영어로?", "sub": "", "ans": "hospital", "opts": ["hospital", "school", "bakery", "station"], "hint": "\"호스피탈\"!"},
+    {"d": 1, "cat": "장소·단어", "q": "빵을 사는 '빵집'은 영어로?", "sub": "", "ans": "bakery", "opts": ["bakery", "bank", "library", "museum"], "hint": "bake = 굽다!"},
+    {"d": 1, "cat": "장소·단어", "q": "물건을 사는 '시장'은 영어로?", "sub": "", "ans": "market", "opts": ["market", "museum", "station", "park"], "hint": "\"마켓\" 소리 그대로!"},
+    {"d": 1, "cat": "장소·단어", "q": "기차를 타는 '역'은 영어로?", "sub": "", "ans": "station", "opts": ["station", "school", "park", "hospital"], "hint": "\"스테이션\"!"},
+    {"d": 1, "cat": "장소·단어", "q": "'학교'는 영어로?", "sub": "", "ans": "school", "opts": ["school", "pool", "stool", "room"], "hint": "s-c-h-o-o-l!"},
+    {"d": 1, "cat": "장소·단어", "q": "'음식'은 영어로?", "sub": "", "ans": "food", "opts": ["food", "foot", "book", "good"], "hint": "o가 두 개!"},
+    {"d": 1, "cat": "장소·단어", "q": "'친구'는 영어로?", "sub": "", "ans": "friend", "opts": ["friend", "family", "father", "Friday"], "hint": "\"프렌드\"!"},
+    {"d": 1, "cat": "동사", "q": "책을 '읽다'는 영어로?", "sub": "", "ans": "read", "opts": ["read", "write", "sing", "sleep"], "hint": "'리드' 소리!"},
+    {"d": 1, "cat": "동사", "q": "글씨를 '쓰다'는 영어로?", "sub": "", "ans": "write", "opts": ["write", "read", "draw", "speak"], "hint": "w는 소리 없이!"},
+    {"d": 1, "cat": "동사", "q": "'달리다'는 영어로?", "sub": "", "ans": "run", "opts": ["run", "walk", "jump", "swim"], "hint": "빨리빨리!"},
+    {"d": 1, "cat": "동사", "q": "'먹다'는 영어로?", "sub": "", "ans": "eat", "opts": ["eat", "drink", "cook", "play"], "hint": "밥 먹을 때!"},
+    {"d": 1, "cat": "동사", "q": "'마시다'는 영어로?", "sub": "", "ans": "drink", "opts": ["drink", "eat", "cook", "sing"], "hint": "\"드링크\"!"},
+    {"d": 1, "cat": "형용사", "q": "'큰'은 영어로?", "sub": "", "ans": "big", "opts": ["big", "small", "long", "short"], "hint": "코끼리처럼!"},
+    {"d": 1, "cat": "형용사", "q": "'작은'은 영어로?", "sub": "", "ans": "small", "opts": ["small", "big", "tall", "long"], "hint": "쥐처럼!"},
+    {"d": 1, "cat": "형용사", "q": "'행복한'은 영어로?", "sub": "", "ans": "happy", "opts": ["happy", "angry", "sad", "tired"], "hint": "기분 최고!"},
+    {"d": 1, "cat": "형용사", "q": "빠른 것은 '빠른'이야. 영어로?", "sub": "", "ans": "fast", "opts": ["fast", "slow", "big", "late"], "hint": "기차처럼!"},
+    {"d": 1, "cat": "형용사", "q": "예쁜 꽃을 볼 때 '예쁜'은 영어로?", "sub": "", "ans": "pretty", "opts": ["pretty", "dirty", "ugly", "heavy"], "hint": "\"프리티\"!"},
+    {"d": 1, "cat": "문장·빈칸", "q": "I ___ a student. (나는 학생이야.) 빈칸에 알맞은 말은?", "sub": "", "ans": "am", "opts": ["am", "is", "are", "be"], "hint": "I 뒤에는 am!"},
+    {"d": 1, "cat": "문장·빈칸", "q": "She ___ my sister. (그녀는 내 언니야.) 빈칸은?", "sub": "", "ans": "is", "opts": ["is", "am", "are", "do"], "hint": "She 뒤에는 is!"},
+    {"d": 1, "cat": "문장·빈칸", "q": "I go to school ___ Monday. (월요일에)", "sub": "", "ans": "on", "opts": ["on", "in", "at", "by"], "hint": "요일 앞에는 on!"},
+    {"d": 1, "cat": "문장·빈칸", "q": "It ___ sunny today. (오늘은 맑아.) 빈칸은?", "sub": "", "ans": "is", "opts": ["is", "am", "are", "were"], "hint": "날씨는 It is!"},
+    {"d": 2, "cat": "생활회화", "q": "'몇 시야?'라고 물을 때 쓰는 말은?", "sub": "", "ans": "What time is it?", "opts": ["What time is it?", "What day is it?", "How's the weather?", "How old are you?"], "hint": "time이 들어가요!"},
+    {"d": 2, "cat": "생활회화", "q": "'지금 7시야.'를 영어로 바르게 말한 것은?", "sub": "", "ans": "It's seven o'clock.", "opts": ["It's seven o'clock.", "It's seven days.", "I'm seven.", "It's Sunday."], "hint": "o'clock = 정각!"},
+    {"d": 2, "cat": "생활회화", "q": "'날씨가 어때?'라고 물을 때 쓰는 말은?", "sub": "", "ans": "How's the weather?", "opts": ["How's the weather?", "How are you?", "What time is it?", "How old are you?"], "hint": "weather가 들어가요!"},
+    {"d": 2, "cat": "생활회화", "q": "'도와줘서 고마워!'는 영어로?", "sub": "", "ans": "Thank you for your help.", "opts": ["Thank you for your help.", "I'm sorry for your help.", "You're welcome.", "Please help me."], "hint": "help = 도움!"},
+    {"d": 2, "cat": "생활회화", "q": "'Do you like apples?'에 알맞은 대답은?", "sub": "", "ans": "Yes, I do.", "opts": ["Yes, I do.", "Yes, I am.", "Yes, it is.", "Yes, I can."], "hint": "Do로 물으면 do로!"},
+    {"d": 2, "cat": "생활회화", "q": "'Can you swim?'에 알맞은 대답은?", "sub": "", "ans": "Yes, I can.", "opts": ["Yes, I can.", "Yes, I do.", "Yes, I am.", "Yes, it is."], "hint": "Can으로 물으면 can으로!"},
+    {"d": 2, "cat": "생활회화", "q": "상대가 너무 빨리 말할 때 '천천히 말해 주세요'는 영어로?", "sub": "", "ans": "Please speak slowly.", "opts": ["Please speak slowly.", "Please sit down.", "Let's go fast.", "Stand up, please."], "hint": "slowly = 천천히!"},
+    {"d": 2, "cat": "생활회화", "q": "'무엇을 좋아해?'라고 물을 때 쓰는 말은?", "sub": "", "ans": "What do you like?", "opts": ["What do you like?", "What time is it?", "Where are you?", "Who is she?"], "hint": "What = 무엇!"},
+    {"d": 2, "cat": "생활회화", "q": "'Wait a minute.'은 무슨 뜻일까?", "sub": "", "ans": "잠깐만 기다려.", "opts": ["잠깐만 기다려.", "빨리 뛰어!", "다시 말해 줘.", "잘 가!"], "hint": "wait = 기다리다!"},
+    {"d": 2, "cat": "생활회화", "q": "'Goodbye!'는 무슨 뜻일까?", "sub": "", "ans": "안녕히 가세요.", "opts": ["안녕히 가세요.", "안녕하세요.", "고마워요.", "미안해요."], "hint": "헤어질 때 인사!"},
+    {"d": 2, "cat": "요일·날씨·계절", "q": "'화요일'은 영어로?", "sub": "", "ans": "Tuesday", "opts": ["Tuesday", "Thursday", "Monday", "Friday"], "hint": "\"튜즈데이\"!"},
+    {"d": 2, "cat": "요일·날씨·계절", "q": "'목요일'은 영어로?", "sub": "", "ans": "Thursday", "opts": ["Thursday", "Tuesday", "Saturday", "Wednesday"], "hint": "Th로 시작!"},
+    {"d": 2, "cat": "요일·날씨·계절", "q": "'토요일'은 영어로?", "sub": "", "ans": "Saturday", "opts": ["Saturday", "Sunday", "Friday", "Monday"], "hint": "\"새터데이\"!"},
+    {"d": 2, "cat": "요일·날씨·계절", "q": "하늘에 구름이 많은 '흐린' 날씨는 영어로?", "sub": "", "ans": "cloudy", "opts": ["cloudy", "sunny", "rainy", "windy"], "hint": "cloud = 구름 ☁️"},
+    {"d": 2, "cat": "요일·날씨·계절", "q": "'눈 오는' 날씨는 영어로?", "sub": "", "ans": "snowy", "opts": ["snowy", "rainy", "cloudy", "sunny"], "hint": "snow = 눈 ❄️"},
+    {"d": 2, "cat": "요일·날씨·계절", "q": "봄·여름·가을·겨울 중 '여름'은 영어로?", "sub": "", "ans": "summer", "opts": ["summer", "winter", "spring", "fall"], "hint": "덥고 바다 가는 계절!"},
+    {"d": 2, "cat": "요일·날씨·계절", "q": "봄·여름·가을·겨울 중 '가을'은 영어로?", "sub": "", "ans": "fall", "opts": ["fall", "spring", "summer", "winter"], "hint": "낙엽이 떨어지는 계절!"},
+    {"d": 2, "cat": "요일·날씨·계절", "q": "바람이 세게 부는 '바람 부는' 날씨는 영어로?", "sub": "", "ans": "windy", "opts": ["windy", "cloudy", "snowy", "rainy"], "hint": "wind = 바람 🌬️"},
+    {"d": 2, "cat": "장소·단어", "q": "'박물관'은 영어로?", "sub": "", "ans": "museum", "opts": ["museum", "market", "library", "hospital"], "hint": "\"뮤지엄\"!"},
+    {"d": 2, "cat": "장소·단어", "q": "'은행'은 영어로?", "sub": "", "ans": "bank", "opts": ["bank", "park", "book", "bakery"], "hint": "\"뱅크\"!"},
+    {"d": 2, "cat": "장소·단어", "q": "'공항'은 영어로?", "sub": "", "ans": "airport", "opts": ["airport", "station", "hospital", "school"], "hint": "하늘의 항구!"},
+    {"d": 2, "cat": "장소·단어", "q": "모래사장이 있는 '바다/해변'은 영어로?", "sub": "", "ans": "beach", "opts": ["beach", "bench", "peach", "boat"], "hint": "b로 시작! '비치'"},
+    {"d": 2, "cat": "장소·단어", "q": "'방'은 영어로?", "sub": "", "ans": "room", "opts": ["room", "roof", "road", "rain"], "hint": "내가 자는 공간!"},
+    {"d": 2, "cat": "장소·단어", "q": "'창문'은 영어로?", "sub": "", "ans": "window", "opts": ["window", "windy", "winter", "water"], "hint": "\"윈도우\"!"},
+    {"d": 2, "cat": "장소·단어", "q": "'문'은 영어로?", "sub": "", "ans": "door", "opts": ["door", "doll", "deer", "dog"], "hint": "o가 두 개!"},
+    {"d": 2, "cat": "장소·단어", "q": "'시계'는 영어로?", "sub": "", "ans": "clock", "opts": ["clock", "cloud", "coat", "clap"], "hint": "벽에 걸린 시계!"},
+    {"d": 2, "cat": "동사", "q": "'자다'는 영어로?", "sub": "", "ans": "sleep", "opts": ["sleep", "sweep", "swim", "speak"], "hint": "e가 두 개!"},
+    {"d": 2, "cat": "동사", "q": "'노래하다'는 영어로?", "sub": "", "ans": "sing", "opts": ["sing", "swing", "king", "swim"], "hint": "노래(song)를 불러요!"},
+    {"d": 2, "cat": "동사", "q": "'그리다'는 영어로?", "sub": "", "ans": "draw", "opts": ["draw", "drink", "drive", "drop"], "hint": "\"드로우\"!"},
+    {"d": 2, "cat": "동사", "q": "'걷다'는 영어로?", "sub": "", "ans": "walk", "opts": ["walk", "work", "talk", "run"], "hint": "천천히 걸어요!"},
+    {"d": 2, "cat": "동사", "q": "'놀다'는 영어로?", "sub": "", "ans": "play", "opts": ["play", "pray", "stay", "plan"], "hint": "\"플레이\"!"},
+    {"d": 2, "cat": "형용사", "q": "'긴'은 영어로?", "sub": "", "ans": "long", "opts": ["long", "short", "tall", "big"], "hint": "뱀처럼 길쭉!"},
+    {"d": 2, "cat": "형용사", "q": "'짧은'은 영어로?", "sub": "", "ans": "short", "opts": ["short", "long", "small", "thin"], "hint": "짧은 머리!"},
+    {"d": 2, "cat": "형용사", "q": "'배고픈'은 영어로?", "sub": "", "ans": "hungry", "opts": ["hungry", "thirsty", "sleepy", "angry"], "hint": "밥 생각이 절로!"},
+    {"d": 2, "cat": "형용사", "q": "'목마른'은 영어로?", "sub": "", "ans": "thirsty", "opts": ["thirsty", "hungry", "sleepy", "happy"], "hint": "물이 땡길 때!"},
+    {"d": 2, "cat": "형용사", "q": "'어려운'은 영어로?", "sub": "", "ans": "difficult", "opts": ["difficult", "easy", "funny", "lazy"], "hint": "easy의 반대!"},
+    {"d": 2, "cat": "문장·빈칸", "q": "They ___ my friends. (그들은 내 친구야.) 빈칸은?", "sub": "", "ans": "are", "opts": ["are", "is", "am", "be"], "hint": "They는 여러 명!"},
+    {"d": 2, "cat": "문장·빈칸", "q": "I have two ___. (나는 고양이 두 마리가 있어.) 빈칸은?", "sub": "", "ans": "cats", "opts": ["cats", "cat", "cates", "catz"], "hint": "두 마리 = 복수!"},
+    {"d": 2, "cat": "문장·빈칸", "q": "My mother ___ dinner every day. (엄마는 매일 저녁을 만드셔.) 빈칸은?", "sub": "", "ans": "cooks", "opts": ["cooks", "cook", "cooking", "cooked"], "hint": "She 뒤에는 -s!"},
+    {"d": 2, "cat": "문장·빈칸", "q": "___ you like pizza? (피자 좋아해?) 빈칸은?", "sub": "", "ans": "Do", "opts": ["Do", "Does", "Is", "Are"], "hint": "you로 묻는 질문!"},
+    {"d": 3, "cat": "생활회화", "q": "'Where is the library?'는 무엇을 묻는 말일까?", "sub": "", "ans": "도서관이 어디 있는지", "opts": ["도서관이 어디 있는지", "도서관이 몇 개인지", "도서관이 뭔지", "도서관에 몇 시에 가는지"], "hint": "Where = 어디!"},
+    {"d": 3, "cat": "생활회화", "q": "'How old are you?'의 알맞은 대답은?", "sub": "", "ans": "I'm eleven years old.", "opts": ["I'm eleven years old.", "I'm fine.", "It's eleven.", "My name is Jiwon."], "hint": "How old = 몇 살!"},
+    {"d": 3, "cat": "생활회화", "q": "'What's this?'의 알맞은 대답은?", "sub": "", "ans": "It's a book.", "opts": ["It's a book.", "I'm a book.", "Yes, it is.", "It's Monday."], "hint": "this → It!"},
+    {"d": 3, "cat": "생활회화", "q": "'누구의 것이야?'를 영어로 물을 때 쓰는 말은?", "sub": "", "ans": "Whose is it?", "opts": ["Whose is it?", "Who is it?", "Where is it?", "What is it?"], "hint": "e가 붙으면 \"누구의\"!"},
+    {"d": 3, "cat": "생활회화", "q": "상대가 뭐라고 했는데 못 알아들었을 때 '다시 말해 줘'는 영어로?", "sub": "", "ans": "Pardon me?", "opts": ["Pardon me?", "You're welcome.", "What time is it?", "Thank you."], "hint": "못 들었을 때 되묻기!"},
+    {"d": 3, "cat": "생활회화", "q": "'Would you like some juice?'에 알맞은 대답은?", "sub": "", "ans": "Yes, please.", "opts": ["Yes, please.", "Yes, I like.", "You're welcome.", "It's a juice."], "hint": "권할 때는 Yes, please!"},
+    {"d": 3, "cat": "생활회화", "q": "'오늘 기분이 어때?'를 묻는 말은?", "sub": "", "ans": "How do you feel today?", "opts": ["How do you feel today?", "How old are you?", "How's the weather?", "What day is today?"], "hint": "feel = 느끼다!"},
+    {"d": 3, "cat": "생활회화", "q": "'Let's play soccer!'의 뜻은?", "sub": "", "ans": "축구하자!", "opts": ["축구하자!", "축구를 좋아해?", "축구를 했어.", "축구를 못 해."], "hint": "Let's = ~하자!"},
+    {"d": 3, "cat": "생활회화", "q": "'How much is it?'은 무엇을 묻는 말일까?", "sub": "", "ans": "값이 얼마인지", "opts": ["값이 얼마인지", "몇 개인지", "몇 시인지", "어디 있는지"], "hint": "How much = 얼마!"},
+    {"d": 3, "cat": "생활회화", "q": "'Where are you from?'의 알맞은 대답은?", "sub": "", "ans": "I'm from Korea.", "opts": ["I'm from Korea.", "I'm eleven.", "I'm fine.", "It's Monday."], "hint": "from = ~에서 왔어!"},
+    {"d": 3, "cat": "요일·날씨·계절", "q": "'무슨 요일이야?'를 묻는 말은?", "sub": "", "ans": "What day is it today?", "opts": ["What day is it today?", "What time is it?", "How's the weather?", "What's your name?"], "hint": "day = 요일!"},
+    {"d": 3, "cat": "요일·날씨·계절", "q": "'화요일'의 철자가 바른 것은?", "sub": "", "ans": "Tuesday", "opts": ["Tuesday", "Teusday", "Tuseday", "Toosday"], "hint": "T-u-e... 순서!"},
+    {"d": 3, "cat": "요일·날씨·계절", "q": "'2월'은 영어로?", "sub": "", "ans": "February", "opts": ["February", "Janurary", "Fabruary", "Feburary"], "hint": "F-e-b...!"},
+    {"d": 3, "cat": "요일·날씨·계절", "q": "다음 중 계절이 아닌 것은?", "sub": "", "ans": "Monday", "opts": ["Monday", "spring", "summer", "winter"], "hint": "계절 4총사는?"},
+    {"d": 3, "cat": "요일·날씨·계절", "q": "'날씨가 춥다'를 영어로 바르게 말한 것은?", "sub": "", "ans": "It's cold.", "opts": ["It's cold.", "It's hot.", "It's warm.", "It's cool."], "hint": "추운 겨울!"},
+    {"d": 3, "cat": "요일·날씨·계절", "q": "봄 날씨처럼 '따뜻한'은 영어로?", "sub": "", "ans": "warm", "opts": ["warm", "cold", "cool", "hot"], "hint": "w로 시작! '웜'"},
+    {"d": 3, "cat": "요일·날씨·계절", "q": "'비가 와요.'를 영어로 바르게 말한 것은?", "sub": "", "ans": "It's rainy.", "opts": ["It's rainy.", "It's snowy.", "It's windy.", "It's cloudy."], "hint": "rain = 비 🌧️"},
+    {"d": 3, "cat": "요일·날씨·계절", "q": "'오늘은 월요일이야.'를 영어로 바르게 말한 것은?", "sub": "", "ans": "Today is Monday.", "opts": ["Today is Monday.", "Today is sun.", "It's Monday time.", "Monday is today day."], "hint": "Today = 오늘!"},
+    {"d": 3, "cat": "장소·단어", "q": "'우체국'은 영어로?", "sub": "", "ans": "post office", "opts": ["post office", "police office", "bus office", "book office"], "hint": "post = 우편!"},
+    {"d": 3, "cat": "장소·단어", "q": "음식을 사 먹는 '식당'은 영어로?", "sub": "", "ans": "restaurant", "opts": ["restaurant", "hospital", "library", "market"], "hint": "\"레스토랑\"!"},
+    {"d": 3, "cat": "장소·단어", "q": "아픈 사람을 고쳐 주는 '의사'는 영어로?", "sub": "", "ans": "doctor", "opts": ["doctor", "teacher", "driver", "student"], "hint": "\"닥터\"!"},
+    {"d": 3, "cat": "장소·단어", "q": "학교에서 가르치는 '선생님'은 영어로?", "sub": "", "ans": "teacher", "opts": ["teacher", "doctor", "driver", "student"], "hint": "teach = 가르치다!"},
+    {"d": 3, "cat": "장소·단어", "q": "학교에서 공부하는 '학생'은 영어로?", "sub": "", "ans": "student", "opts": ["student", "teacher", "doctor", "driver"], "hint": "\"스튜던트\"!"},
+    {"d": 3, "cat": "장소·단어", "q": "버스나 자동차를 운전하는 '운전사'는 영어로?", "sub": "", "ans": "driver", "opts": ["driver", "diver", "doctor", "teacher"], "hint": "drive = 운전하다!"},
+    {"d": 3, "cat": "장소·단어", "q": "돈을 넣고 다니는 '지갑'은 영어로?", "sub": "", "ans": "wallet", "opts": ["wallet", "window", "water", "watch"], "hint": "\"월렛\"!"},
+    {"d": 3, "cat": "장소·단어", "q": "비 올 때 쓰는 '우산'은 영어로?", "sub": "", "ans": "umbrella", "opts": ["umbrella", "wallet", "window", "water"], "hint": "\"엄브렐라\"!"},
+    {"d": 3, "cat": "동사", "q": "'열다'는 영어로?", "sub": "", "ans": "open", "opts": ["open", "close", "turn", "stop"], "hint": "반대말은 close!"},
+    {"d": 3, "cat": "동사", "q": "'닫다'는 영어로?", "sub": "", "ans": "close", "opts": ["close", "open", "clean", "climb"], "hint": "반대말은 open!"},
+    {"d": 3, "cat": "동사", "q": "'사다'는 영어로?", "sub": "", "ans": "buy", "opts": ["buy", "sell", "fly", "try"], "hint": "가게에서 물건 사기!"},
+    {"d": 3, "cat": "동사", "q": "'팔다'는 영어로?", "sub": "", "ans": "sell", "opts": ["sell", "buy", "tell", "smell"], "hint": "buy의 반대!"},
+    {"d": 3, "cat": "동사", "q": "'만들다'는 영어로?", "sub": "", "ans": "make", "opts": ["make", "take", "bake", "wake"], "hint": "요리도 공작도 make!"},
+    {"d": 3, "cat": "형용사", "q": "'무거운'은 영어로?", "sub": "", "ans": "heavy", "opts": ["heavy", "light", "easy", "happy"], "hint": "들기 힘든 가방!"},
+    {"d": 3, "cat": "형용사", "q": "'가벼운'은 영어로?", "sub": "", "ans": "light", "opts": ["light", "heavy", "right", "night"], "hint": "깃털처럼!"},
+    {"d": 3, "cat": "형용사", "q": "도서관처럼 '조용한' 곳은 영어로?", "sub": "", "ans": "quiet", "opts": ["quiet", "quite", "quick", "loud"], "hint": "도서관에서는 조용히!"},
+    {"d": 3, "cat": "형용사", "q": "남을 잘 도와주는 '친절한'은 영어로?", "sub": "", "ans": "kind", "opts": ["kind", "king", "kite", "kid"], "hint": "마음이 따뜻한!"},
+    {"d": 3, "cat": "형용사", "q": "소리가 큰 '시끄러운'은 영어로?", "sub": "", "ans": "loud", "opts": ["loud", "quiet", "cloud", "slow"], "hint": "quiet의 반대!"},
+    {"d": 3, "cat": "문장·빈칸", "q": "She ___ a book every day. (그녀는 매일 책을 읽어.) 빈칸은?", "sub": "", "ans": "reads", "opts": ["reads", "read", "reading", "readed"], "hint": "She 뒤에는 -s!"},
+    {"d": 3, "cat": "문장·빈칸", "q": "I can ___ fast. (나는 빨리 달릴 수 있어.) 빈칸은?", "sub": "", "ans": "run", "opts": ["run", "runs", "running", "ran"], "hint": "can 뒤에는 원형!"},
+    {"d": 3, "cat": "문장·빈칸", "q": "There ___ a cat on the sofa. (소파 위에 고양이가 있어.) 빈칸은?", "sub": "", "ans": "is", "opts": ["is", "are", "am", "be"], "hint": "a cat = 하나!"},
+    {"d": 3, "cat": "문장·빈칸", "q": "Don't ___ in the classroom. (교실에서 뛰지 마.) 빈칸은?", "sub": "", "ans": "run", "opts": ["run", "runs", "running", "ran"], "hint": "Don't 뒤에는 원형!"}
+  ];
+
+  // ===== 초5~6 주관식 36문제 (p1 · 지예원) — 티어별 12 (초4 단어 스펠링 / 빈칸·스펠링 / 초5~6 스펠링·영어→한글) =====
+  const QUESTIONS_G56_INPUT = [
+    {"d": 1, "cat": "주관식·스펠링", "q": "🍎 '사과'를 영어로 쓰면?", "sub": "a _ _ _ _   (5글자)", "type": "input", "ans": "apple", "placeholder": "영어로 쓰기", "hint": "a로 시작하는 5글자야!"},
+    {"d": 1, "cat": "주관식·스펠링", "q": "💧 '물'을 영어로 쓰면?", "sub": "w _ _ _ _   (5글자)", "type": "input", "ans": "water", "placeholder": "영어로 쓰기", "hint": "w로 시작하는 5글자야!"},
+    {"d": 1, "cat": "주관식·스펠링", "q": "🏫 '학교'를 영어로 쓰면?", "sub": "s _ _ _ _ _   (6글자)", "type": "input", "ans": "school", "placeholder": "영어로 쓰기", "hint": "s로 시작하는 6글자야!"},
+    {"d": 1, "cat": "주관식·스펠링", "q": "😊 '행복한'을 영어로 쓰면?", "sub": "h _ _ _ _   (5글자)", "type": "input", "ans": "happy", "placeholder": "영어로 쓰기", "hint": "h로 시작하는 5글자야!"},
+    {"d": 1, "cat": "주관식·스펠링", "q": "📖 '책'을 영어로 쓰면?", "sub": "b _ _ _   (4글자)", "type": "input", "ans": "book", "placeholder": "영어로 쓰기", "hint": "b로 시작하는 4글자야!"},
+    {"d": 1, "cat": "주관식·스펠링", "q": "🐱 '고양이'를 영어로 쓰면?", "sub": "c _ _   (3글자)", "type": "input", "ans": "cat", "placeholder": "영어로 쓰기", "hint": "c로 시작하는 3글자야!"},
+    {"d": 1, "cat": "주관식·스펠링", "q": "⭐ '별'을 영어로 쓰면?", "sub": "s _ _ _   (4글자)", "type": "input", "ans": "star", "placeholder": "영어로 쓰기", "hint": "s로 시작하는 4글자야!"},
+    {"d": 1, "cat": "주관식·스펠링", "q": "☀️ '해'를 영어로 쓰면?", "sub": "s _ _   (3글자)", "type": "input", "ans": "sun", "placeholder": "영어로 쓰기", "hint": "s로 시작하는 3글자야!"},
+    {"d": 1, "cat": "주관식·스펠링", "q": "☂️ '우산'을 영어로 쓰면?", "sub": "u _ _ _ _ _ _ _   (8글자)", "type": "input", "ans": "umbrella", "placeholder": "영어로 쓰기", "hint": "u로 시작하는 8글자야!"},
+    {"d": 1, "cat": "주관식·스펠링", "q": "🚗 '자동차'를 영어로 쓰면?", "sub": "c _ _   (3글자)", "type": "input", "ans": "car", "placeholder": "영어로 쓰기", "hint": "c로 시작하는 3글자야!"},
+    {"d": 1, "cat": "주관식·스펠링", "q": "🍌 '바나나'를 영어로 쓰면?", "sub": "b _ _ _ _ _   (6글자)", "type": "input", "ans": "banana", "placeholder": "영어로 쓰기", "hint": "b로 시작하는 6글자야!"},
+    {"d": 1, "cat": "주관식·스펠링", "q": "🕐 '시계'를 영어로 쓰면?", "sub": "c _ _ _ _   (5글자)", "type": "input", "ans": "clock", "placeholder": "영어로 쓰기", "hint": "c로 시작하는 5글자야!"},
+    {"d": 2, "cat": "주관식·빈칸", "q": "빈칸에 알맞은 말을 써 봐: I ___ a student. (나는 학생이야.)", "sub": "be동사 자리", "type": "input", "ans": "am", "placeholder": "빈칸에 들어갈 한 단어", "hint": "I 뒤에는 am!"},
+    {"d": 2, "cat": "주관식·빈칸", "q": "빈칸에 알맞은 말을 써 봐: She ___ my sister. (그녀는 내 언니야.)", "sub": "be동사 자리", "type": "input", "ans": "is", "placeholder": "빈칸에 들어갈 한 단어", "hint": "She 뒤에는 is!"},
+    {"d": 2, "cat": "주관식·빈칸", "q": "빈칸에 알맞은 말을 써 봐: They ___ my friends. (그들은 내 친구야.)", "sub": "be동사 자리", "type": "input", "ans": "are", "placeholder": "빈칸에 들어갈 한 단어", "hint": "They 뒤에는 are!"},
+    {"d": 2, "cat": "주관식·스펠링", "q": "'월요일'을 영어로 쓰면?", "sub": "M _ _ _ _ _   (6글자)", "type": "input", "ans": "Monday", "placeholder": "영어로 쓰기", "hint": "M으로 시작하는 6글자야!"},
+    {"d": 2, "cat": "주관식·스펠링", "q": "'날씨'를 영어로 쓰면?", "sub": "w _ _ _ _ _ _   (7글자)", "type": "input", "ans": "weather", "placeholder": "영어로 쓰기", "hint": "w로 시작하는 7글자야!"},
+    {"d": 2, "cat": "주관식·스펠링", "q": "'친구'를 영어로 쓰면?", "sub": "f _ _ _ _ _   (6글자)", "type": "input", "ans": "friend", "placeholder": "영어로 쓰기", "hint": "f로 시작하는 6글자야!"},
+    {"d": 2, "cat": "주관식·스펠링", "q": "'도서관'을 영어로 쓰면?", "sub": "l _ _ _ _ _ _   (7글자)", "type": "input", "ans": "library", "placeholder": "영어로 쓰기", "hint": "l로 시작하는 7글자야!"},
+    {"d": 2, "cat": "주관식·스펠링", "q": "'아침 식사'를 영어로 쓰면?", "sub": "b _ _ _ _ _ _ _ _   (9글자)", "type": "input", "ans": "breakfast", "placeholder": "영어로 쓰기", "hint": "b로 시작하는 9글자야!"},
+    {"d": 2, "cat": "주관식·빈칸", "q": "빈칸에 알맞은 말을 써 봐: I go to school ___ bus. (버스를 타고)", "sub": "교통수단 앞에 오는 단어", "type": "input", "ans": "by", "placeholder": "빈칸에 들어갈 한 단어", "hint": "\"~를 타고\"는 by!"},
+    {"d": 2, "cat": "주관식·빈칸", "q": "빈칸에 알맞은 말을 써 봐: It's ___ today. (오늘 눈이 와.)", "sub": "snow + y", "type": "input", "ans": "snowy", "placeholder": "빈칸에 들어갈 한 단어", "hint": "snow(눈)에 -y를 붙여!"},
+    {"d": 2, "cat": "주관식·스펠링", "q": "'선생님'을 영어로 쓰면?", "sub": "t _ _ _ _ _ _   (7글자)", "type": "input", "ans": "teacher", "placeholder": "영어로 쓰기", "hint": "t로 시작하는 7글자야!"},
+    {"d": 2, "cat": "주관식·스펠링", "q": "'가족'을 영어로 쓰면?", "sub": "f _ _ _ _ _   (6글자)", "type": "input", "ans": "family", "placeholder": "영어로 쓰기", "hint": "f로 시작하는 6글자야!"},
+    {"d": 3, "cat": "주관식·스펠링", "q": "'숙제'를 영어로 쓰면?", "sub": "h _ _ _ _ _ _ _   (8글자)", "type": "input", "ans": "homework", "placeholder": "영어로 쓰기", "hint": "home(집) + work(일)!"},
+    {"d": 3, "cat": "주관식·스펠링", "q": "'과학'을 영어로 쓰면?", "sub": "s _ _ _ _ _ _   (7글자)", "type": "input", "ans": "science", "placeholder": "영어로 쓰기", "hint": "s로 시작하는 7글자야!"},
+    {"d": 3, "cat": "주관식·스펠링", "q": "'생일'을 영어로 쓰면?", "sub": "b _ _ _ _ _ _ _ _   (8글자)", "type": "input", "ans": "birthday", "placeholder": "영어로 쓰기", "hint": "birth(태어남) + day(날)!"},
+    {"d": 3, "cat": "주관식·스펠링", "q": "'계절'을 영어로 쓰면?", "sub": "s _ _ _ _ _   (6글자)", "type": "input", "ans": "season", "placeholder": "영어로 쓰기", "hint": "s로 시작하는 6글자야!"},
+    {"d": 3, "cat": "주관식·스펠링", "q": "'이웃'을 영어로 쓰면?", "sub": "n _ _ _ _ _ _ _   (8글자)", "type": "input", "ans": "neighbor", "accept": ["neighbour"], "placeholder": "영어로 쓰기", "hint": "n으로 시작하는 8글자야!"},
+    {"d": 3, "cat": "주관식·스펠링", "q": "'여행'을 영어로 쓰면?", "sub": "t _ _ _   (4글자)", "type": "input", "ans": "trip", "placeholder": "영어로 쓰기", "hint": "t로 시작하는 4글자야!"},
+    {"d": 3, "cat": "주관식·뜻", "q": "영어 'library'는 무슨 뜻일까? 한글로 써 봐!", "sub": "library", "type": "input", "ans": "도서관", "placeholder": "한글로 쓰기", "hint": "책을 빌려서 읽는 곳!"},
+    {"d": 3, "cat": "주관식·뜻", "q": "영어 'umbrella'는 무슨 뜻일까? 한글로 써 봐!", "sub": "umbrella", "type": "input", "ans": "우산", "placeholder": "한글로 쓰기", "hint": "비 올 때 펼쳐 쓰는 물건!"},
+    {"d": 3, "cat": "주관식·뜻", "q": "영어 'weather'는 무슨 뜻일까? 한글로 써 봐!", "sub": "weather", "type": "input", "ans": "날씨", "placeholder": "한글로 쓰기", "hint": "맑음·비·눈을 말해요!"},
+    {"d": 3, "cat": "주관식·뜻", "q": "영어 'breakfast'는 무슨 뜻일까? 한글로 써 봐!", "sub": "breakfast", "type": "input", "ans": "아침식사", "accept": ["아침"], "placeholder": "한글로 쓰기", "hint": "하루의 첫 번째 식사!"},
+    {"d": 3, "cat": "주관식·뜻", "q": "영어 'favorite'는 무슨 뜻일까? 한글로 써 봐!", "sub": "favorite", "type": "input", "ans": "제일 좋아하는", "accept": ["가장 좋아하는", "좋아하는"], "placeholder": "한글로 쓰기", "hint": "What's your favorite food? (___ 음식이 뭐야?)"},
+    {"d": 3, "cat": "주관식·뜻", "q": "영어 'homework'는 무슨 뜻일까? 한글로 써 봐!", "sub": "homework", "type": "input", "ans": "숙제", "placeholder": "한글로 쓰기", "hint": "집에서 하는 일!"}
+  ];
+
+  // 초5~6(지예원) = 기존 초5~6 360 + 초4 추가 120 + 주관식 36 = 516문제 / 초1 입문(이연서) = 135문제 / 전체 651문제
+  const G56_QS_ALL = BASE_QS.concat(QUESTIONS_G4, QUESTIONS_G56_INPUT);
+  const BASE_QS_ALL = G56_QS_ALL.concat(QUESTIONS_G12);
+  // 현재 프로필의 학년(g56 → 초4~6 516문제 / g12 → 초1 입문 135문제)에 맞는 문제 은행
+  function bankQuestions(grade) { return ((grade || activeGrade()) === 'g12') ? QUESTIONS_G12 : G56_QS_ALL; }
 
   // ===== 360문제 전부 '초등 5~6학년 눈높이 더 쉽게 설명' (BASE_QS 순서와 1:1) =====
   // why = 왜 이게 정답인지 한 줄 핵심 · tip = 절대 안 까먹는 기억 꿀팁 · ex = 실생활 예문 + 한글 해석
@@ -9789,132 +8447,314 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     {"why": "agree with = ~에 동의하다! can't가 있으니 '동의할 수 없어'!", "tip": "agree with + 사람 = ~의 말에 동의해! 반대는 I can't agree with you.", "ex": "I can't agree with you. (네 말에 동의할 수 없어.)"}
   ];
 
-  // ===== 초1~2 120문제 전부 '초등 1~2학년 눈높이 더 쉽게 설명' (QUESTIONS_G12 순서와 1:1) =====
+  // ===== 초1 입문 135문제 전부 '영어를 처음 배우는 아이 눈높이 더 쉽게 설명' (QUESTIONS_G12 순서와 1:1) =====
   const EASY_G12 = [
-    {"why": "대문자 A를 작게 쓰면 동그란 배가 달린 'a'가 돼!", "tip": "A는 뾰족한 산 모양, a는 사과🍎처럼 동글동글! 소리도 둘 다 '애'야.", "ex": "A is for apple. a, a, apple. (A는 사과야. 애, 애, 사과.)"},
-    {"why": "대문자 B를 작게 쓰면 긴 기둥 오른쪽에 배가 두 개 붙은 'b'야!", "tip": "b는 bee🐝(벌)처럼 '브' 소리! d는 반대로 배가 왼쪽에 있어.", "ex": "B is for ball. b, b, ball. (B는 공이야. 브, 브, 공.)"},
-    {"why": "대문자 C를 작게 쓰면 똑같이 살짝 열린 동그라미 'c'가 돼!", "tip": "c는 cat🐱(고양이)처럼 '크' 소리! 모양도 고양이 등처럼 동그랗게 굽었어.", "ex": "C is for cat. c, c, cat. (C는 고양이야. 크, 크, 고양이.)"},
-    {"why": "대문자 D를 작게 쓰면 동그란 배가 왼쪽으로 간 'd'야!", "tip": "d는 dog🐶(강아지)처럼 '드' 소리! b랑 쌍둥이인데 배가 반대쪽이야.", "ex": "D is for dog. d, d, dog. (D는 강아지야. 드, 드, 강아지.)"},
-    {"why": "대문자 E를 작게 쓰면 빗살 세 개가 달린 동그란 'e'가 돼!", "tip": "e는 elephant🐘(코끼리)처럼 '에' 소리! 동그란 얼굴에 입이 하나 있어.", "ex": "E is for egg. e, e, egg. (E는 달걀이야. 에, 에, 달걀.)"},
-    {"why": "대문자 F를 작게 쓰면 갈고리 모양 'f'가 돼!", "tip": "f는 fish🐟(물고기)처럼 '프' 소리! 위가 구불구불 지느러미 같아.", "ex": "F is for fish. f, f, fish. (F는 물고기야. 프, 프, 물고기.)"},
-    {"why": "대문자 G를 작게 쓰면 꼬리가 내려간 동그라미 'g'가 돼!", "tip": "g는 goat🐐(염소)처럼 '그' 소리! 동그란 얼굴 아래 꼬리가 뿅 나왔어.", "ex": "G is for goat. g, g, goat. (G는 염소야. 그, 그, 염소.)"},
-    {"why": "대문자 H를 작게 쓰면 기둥 두 개를 다리로 이은 'h'가 돼!", "tip": "h는 horse🐴(말)처럼 '흐' 소리! 의자처럼 생겼다고 기억해.", "ex": "H is for hat. h, h, hat. (H는 모자야. 흐, 흐, 모자.)"},
-    {"why": "대문자 M을 작게 쓰면 동굴 입구 두 개 'm'이 돼!", "tip": "m은 monkey🐵(원숭이)처럼 '므' 소리! 손가락 세 개로 산 두 개를 그려 봐.", "ex": "M is for milk. m, m, milk. (M은 우유야. 므, 므, 우유.)"},
-    {"why": "대문자 S를 작게 쓰면 뱀처럼 구불구불 's'가 돼!", "tip": "s는 sun☀️(해)처럼 '스' 소리! 해가 둥글둥글 빛나는 소리야.", "ex": "S is for sun. s, s, sun. (S는 해야. 스, 스, 해.)"},
-    {"why": "book은 '브' 소리로 시작해서 첫 글자가 b야!", "tip": "b는 book📚·ball⚽·banana🍌처럼 '브' 소리 나는 친구들이 모여 있어!", "ex": "b, b, book! (b, b, 책!)"},
+    {"why": "대문자 A를 작게 쓰면 동그란 배가 달린 'a'가 돼!", "tip": "A는 뾰족한 산⛰️, a는 사과🍎처럼 동글동글! 둘 다 '애' 소리야.", "ex": "A is for apple. (A는 사과야.)"},
+    {"why": "대문자 B를 작게 쓰면 긴 기둥 오른쪽에 배가 두 개 붙은 'b'야!", "tip": "b는 bee🐝(벌)처럼 '브' 소리! d는 배가 반대쪽(왼쪽)에 있어.", "ex": "B is for ball. (B는 공이야.)"},
+    {"why": "대문자 C를 작게 쓰면 살짝 열린 동그라미 'c'가 돼!", "tip": "c는 cat🐱(고양이)처럼 '크' 소리! 고양이 등처럼 동글하게 굽었어.", "ex": "C is for cat. (C는 고양이야.)"},
+    {"why": "대문자 D를 작게 쓰면 동그란 배가 왼쪽으로 간 'd'야!", "tip": "d는 dog🐶(강아지)처럼 '드' 소리! b와 쌍둥이인데 배가 반대쪽이야.", "ex": "D is for dog. (D는 강아지야.)"},
+    {"why": "대문자 E를 작게 쓰면 동그란 얼굴에 입이 하나 있는 'e'가 돼!", "tip": "e는 egg🥚(달걀)처럼 '에' 소리! 동그란 얼굴 가운데를 살짝 그어.", "ex": "E is for egg. (E는 달걀이야.)"},
+    {"why": "대문자 F를 작게 쓰면 위가 구불구불한 갈고리 'f'야!", "tip": "f는 fish🐟(물고기)처럼 '프' 소리! 위가 지느러미처럼 굽었어.", "ex": "F is for fish. (F는 물고기야.)"},
+    {"why": "대문자 G를 작게 쓰면 꼬리가 아래로 뿅 나온 'g'야!", "tip": "g는 goat🐐(염소)처럼 '그' 소리! 얼굴 아래에 꼬리가 달렸어.", "ex": "G is for goat. (G는 염소야.)"},
+    {"why": "대문자 H를 작게 쓰면 기둥 두 개를 다리로 이은 'h'야!", "tip": "h는 hat🎩(모자)처럼 '흐' 소리! 의자처럼 생겼다고 기억해.", "ex": "H is for hat. (H는 모자야.)"},
+    {"why": "알파벳은 A·B·C 순서로 가! A 다음은 B야.", "tip": "ABC 노래를 불러 봐! 에이-비-씨-디-이~ A 뒤는 바로 B!", "ex": "A, B, C! (에이, 비, 씨!)"},
+    {"why": "알파벳은 A·B·C·D 순서로 가! B 다음은 C야.", "tip": "ABC 노래에서 비 다음은 씨! 손뼉을 짝짝 치며 불러 봐.", "ex": "A, B, C, D! (에이, 비, 씨, 디!)"},
+    {"why": "알파벳은 A·B·C·D 순서로 가! C 다음은 D야.", "tip": "ABC 노래에서 씨 다음은 디! D는 dog🐶의 D야.", "ex": "A, B, C, D, E! (에이, 비, 씨, 디, 이!)"},
+    {"why": "apple은 '애' 소리로 시작해서 첫 글자가 a야!", "tip": "a는 apple🍎·ant🐜처럼 '애' 소리 친구들!", "ex": "a, a, apple! (a, a, 사과!)"},
+    {"why": "ball은 '브' 소리로 시작해서 첫 글자가 b야!", "tip": "b는 ball⚽·book📚·banana🍌처럼 '브' 소리 친구들!", "ex": "b, b, ball! (b, b, 공!)"},
     {"why": "cat은 '크' 소리로 시작해서 첫 글자가 c야!", "tip": "c는 cat🐱·cup🥤·car🚗처럼 '크' 소리 친구들!", "ex": "c, c, cat! (c, c, 고양이!)"},
-    {"why": "dog는 '드' 소리로 시작해서 첫 글자가 d야!", "tip": "d는 dog🐶·duck🦆·dad👨처럼 '드' 소리 친구들!", "ex": "d, d, dog! (d, d, 강아지!)"},
-    {"why": "fish는 '프' 소리로 시작해서 첫 글자가 f야!", "tip": "f는 fish🐟·flower🌸·frog🐸처럼 '프' 소리 친구들!", "ex": "f, f, fish! (f, f, 물고기!)"},
-    {"why": "sun은 '스' 소리로 시작해서 첫 글자가 s야!", "tip": "s는 sun☀️·star⭐·sister👧처럼 '스' 소리 친구들!", "ex": "s, s, sun! (s, s, 해!)"},
-    {"why": "milk는 '므' 소리로 시작해서 첫 글자가 m야!", "tip": "m은 milk🥛·mom👩·monkey🐵처럼 '므' 소리 친구들!", "ex": "m, m, milk! (m, m, 우유!)"},
-    {"why": "apple은 '애' 소리로 시작해서 첫 글자가 a야!", "tip": "a는 apple🍎·ant🐜·arm처럼 '애' 소리 친구들!", "ex": "a, a, apple! (a, a, 사과!)"},
-    {"why": "egg는 '에' 소리로 시작해서 첫 글자가 e야!", "tip": "e는 egg🥚·elephant🐘·eye👀처럼 '에' 소리 친구들!", "ex": "e, e, egg! (e, e, 달걀!)"},
-    {"why": "알파벳은 A·B·C·D 순서로 가! B 다음은 C야.", "tip": "ABC 노래를 불러 봐! 에이-비-씨-디-이-에프-지~ B 뒤는 바로 C!", "ex": "A, B, C, D! (에이, 비, 씨, 디!)"},
-    {"why": "pencil은 '프' 소리로 시작해서 p가 정답이야!", "tip": "banana는 b(브), rabbit은 r(르), tiger는 t(트)! pencil은 p(프) 시작!", "ex": "p, p, pencil! (p, p, 연필!)"},
-    {"why": "What letter는 '무슨 글자', It's A는 'A야'라는 뜻이야!", "tip": "letter = 글자📝! What는 '무엇'을 묻는 말이야.", "ex": "What letter is this? — It's B. (이 글자 뭐야? — B야.)"},
-    {"why": "대문자 A의 짝은 소문자 a! B의 짝은 b, D의 짝은 d, P의 짝은 p야.", "tip": "같은 알파벳끼리만 짝이 돼! B-d는 서로 다른 글자라 짝이 아니야.", "ex": "Big A, small a. They are a pair! (큰 A, 작은 a. 둘은 짝이야!)"},
-    {"why": "B is for + B로 시작하는 단어! bee🐝가 b 소리로 시작해.", "tip": "B is for bee, C is for cat, D is for dog! 노래처럼 외워.", "ex": "B is for bee. (B는 벌이야.)"},
-    {"why": "apple은 '애' 소리, 즉 a로 시작해!", "tip": "milk는 m, sun은 s, dog는 d로 시작해. a로 시작하는 건 apple🍎뿐!", "ex": "a, a, apple! (a, a, 사과!)"},
-    {"why": "read는 '읽다', letter는 '글자'라서 '글자 A를 읽어 보라'는 말이야!", "tip": "Read = 읽어! Write = 써! Say = 말해! 세 개를 짝지어 외워.", "ex": "Read the letter B. — B! (글자 B 읽어 봐. — B!)"},
-    {"why": "빨간색은 red! 딸기🍓처럼 새빨간 색이야.", "tip": "red는 '레드' 소리! 빨간 사과, 빨간 소방차는 모두 red!", "ex": "The apple is red. (사과는 빨갛다.)"},
-    {"why": "파란색은 blue! 바다🌊와 하늘이 파래.", "tip": "blue는 '블루' 소리! 바다와 하늘을 보면 blue를 외쳐 봐.", "ex": "The sky is blue. (하늘은 파랗다.)"},
-    {"why": "노란색은 yellow! 바나나🍌와 해☀️가 노래.", "tip": "yel-low, '옐로우' 소리! 해님처럼 노란색!", "ex": "The banana is yellow. (바나나는 노랗다.)"},
-    {"why": "초록색은 green! 나무🌳와 풀이 초록색이야.", "tip": "green은 '그린' 소리! 풀밭에서 '그린!' 하고 외워 봐.", "ex": "The tree is green. (나무는 초록색이다.)"},
-    {"why": "분홍색은 pink! 벚꽃🌸과 돼지가 분홍색이야.", "tip": "pink는 '핑크' 소리! 핑크 공주님 색이라고 기억해.", "ex": "The flower is pink. (꽃은 분홍색이다.)"},
-    {"why": "하얀색은 white! 구름☁️과 눈❄️이 하얘.", "tip": "white는 '화이트' 소리! 하얀 눈사람을 떠올려 봐.", "ex": "The cloud is white. (구름은 하얗다.)"},
+    {"why": "빨간색은 red! 딸기🍓처럼 새빨간 색이야.", "tip": "red는 '레드' 소리! 빨간 사과, 빨간 소방차는 모두 red!", "ex": "The apple is red. (사과는 빨개.)"},
+    {"why": "파란색은 blue! 바다🌊와 하늘이 파래.", "tip": "blue는 '블루' 소리! 바다를 보면 blue를 외쳐 봐.", "ex": "The sky is blue. (하늘은 파래.)"},
+    {"why": "노란색은 yellow! 바나나🍌와 해☀️가 노래.", "tip": "yel-low, '옐로우' 소리! 해님처럼 노란색!", "ex": "The banana is yellow. (바나나는 노래.)"},
+    {"why": "초록색은 green! 나무🌳와 풀이 초록색이야.", "tip": "green은 '그린' 소리! 풀밭에서 '그린!' 하고 외워 봐.", "ex": "The tree is green. (나무는 초록색이야.)"},
+    {"why": "분홍색은 pink! 벚꽃🌸과 아기 돼지가 분홍색이야.", "tip": "pink는 '핑크' 소리! 공주님 드레스 색이라고 기억해.", "ex": "The flower is pink. (꽃은 분홍색이야.)"},
     {"why": "하나(1)는 one이야!", "tip": "one은 '원' 소리! 손가락 하나☝️를 세며 '원!' 하고 외쳐 봐.", "ex": "One apple. (사과 하나.)"},
     {"why": "둘(2)은 two야!", "tip": "two는 '투' 소리! 손가락 둘✌️을 세며 '투!' 하고 외쳐 봐.", "ex": "Two cats. (고양이 둘.)"},
-    {"why": "셋(3)은 three야!", "tip": "three는 '쓰리' 소리! 손가락 셋🐾을 세며 '쓰리!' 하고 외쳐 봐.", "ex": "Three dogs. (강아지 셋.)"},
-    {"why": "다섯(5)은 five야!", "tip": "high five✋! 손바닥을 마주치는 five는 다섯 다섯! 손가락을 다 펴 보자.", "ex": "Give me five! (손바닥 한 번 마주쳐!)"},
-    {"why": "11은 eleven이야! ten(10)에 하나 더한 수.", "tip": "el-e-ven, '일레븐' 소리! twelve(12)와는 앞소리가 '일' vs '트웰'로 달라.", "ex": "I have eleven pencils. (나는 연필이 열한 자루 있어.)"},
-    {"why": "12는 twelve야!", "tip": "시계🕛를 보면 12는 항상 맨 위! 시계 앞에 서면 '트웰브' 소리를 기억해.", "ex": "Twelve o'clock! (12시야!)"},
-    {"why": "13은 thirteen이야! three(3)에 -teen을 붙였어.", "tip": "13~19는 숫자 + teen! three → thirteen, four → fourteen, five → fifteen! (30은 thirty라서 '티' 소리가 길어!)", "ex": "I'm thirteen. (나는 열세 살이야.)"},
-    {"why": "15는 fifteen이야! five가 fifteen으로 모양이 살짝 바뀌어.", "tip": "five → fifteen! v가 f로 바뀌고 teen이 붙어. fifty(50)는 '피프티' 소리라서 달라.", "ex": "Fifteen apples. (사과 열다섯 개.)"},
-    {"why": "20은 twenty야! two(2)에 -ty를 붙였어.", "tip": "20 = two + ty = twenty! 12(twelve)와 헷갈리지 말고 '트웬티' 소리를 기억해.", "ex": "Twenty stars! (별 스무 개!)"},
-    {"why": "주황색은 orange! 오렌지🍊 색깔이 바로 orange야.", "tip": "orange는 과일 이름이자 색 이름! 오렌지가 주황색이라 그대로 '오렌지'!", "ex": "The orange is orange! (오렌지는 주황색이다!)"},
-    {"why": "보라색은 purple! 포도🍇가 보라색이야.", "tip": "purple은 '퍼플' 소리! 포도를 보며 '퍼플!' 하고 외워 봐.", "ex": "The grape is purple. (포도는 보라색이다.)"},
-    {"why": "검은색은 black! 밤하늘🌑처럼 까만 색이야.", "tip": "black은 '블랙' 소리! 검은 고양이를 black cat이라고 해.", "ex": "The cat is black. (고양이는 검다.)"},
-    {"why": "갈색은 brown! 곰돌이🐻 털 색이야.", "tip": "brown은 '브라운' 소리! 곰돌이를 보면 '브라운!' 하고 불러 봐.", "ex": "The bear is brown. (곰은 갈색이다.)"},
-    {"why": "회색은 gray! 코끼리🐘 색이야.", "tip": "gray는 '그레이' 소리! 회색 코끼리를 떠올려 봐.", "ex": "The elephant is gray. (코끼리는 회색이다.)"},
-    {"why": "What color는 '무슨 색', It's red는 '빨간색이야'라는 뜻이야!", "tip": "color = 색깔🎨! What + color = 무슨 색?", "ex": "What color is it? — It's blue. (무슨 색이야? — 파란색이야.)"},
-    {"why": "How many는 '몇 개', Three는 '세 개'라는 뜻이야!", "tip": "How many + 물건 = 몇 개야? 대답은 숫자! Three = 셋!", "ex": "How many cats? — Two. (고양이 몇 마리야? — 두 마리.)"},
-    {"why": "It's a blue ball = It is a blue ball, '파란 공이야'라는 뜻이야!", "tip": "It's = It is! blue(파란) + ball(공) = 파란 공!", "ex": "It's a red ball. (빨간 공이야.)"},
-    {"why": "I see two cats = 나는 고양이 두 마리를 봐 → 고양이 두 마리가 보여!", "tip": "see = 보다👀! two = 둘! I see = 내가 봐요.", "ex": "I see three dogs. (강아지 세 마리가 보여.)"},
-    {"why": "What number는 '무슨 숫자', It's ten은 '10이야'라는 뜻이야!", "tip": "number = 숫자🔢! What number = 무슨 숫자?", "ex": "What number is it? — It's five. (무슨 숫자야? — 5야.)"},
-    {"why": "고양이는 cat! '야옹' 하는 동물이야.", "tip": "cat은 '캣' 소리! c는 '크' 소리로 시작해.", "ex": "I have a cat. (나는 고양이가 있어.)"},
-    {"why": "강아지는 dog! '멍멍' 하는 동물이야.", "tip": "dog는 '도그' 소리! d는 '드' 소리로 시작해.", "ex": "The dog is cute. (그 강아지는 귀여워.)"},
-    {"why": "토끼는 rabbit! 긴 귀가 있고 깡충깡충 뛰어.", "tip": "rab-bit, '래빗' 소리! 긴 귀 두 개를 떠올려 봐.", "ex": "The rabbit is white. (토끼는 하얘.)"},
-    {"why": "새는 bird! 하늘을 날아다니는 동물이야.", "tip": "bird는 '버드' 소리! 날개를 펄럭이며 '버드!'", "ex": "A bird can fly. (새는 날 수 있어.)"},
-    {"why": "사과는 apple! 빨갛고 달콤한 과일이야.", "tip": "apple은 '애플' 소리! a로 시작하는 대표 과일!", "ex": "I like apples. (나는 사과를 좋아해.)"},
-    {"why": "바나나는 banana! 노랗고 길쭉한 과일이야.", "tip": "ba-na-na, '바나나' 세 번! 원숭이🐵가 제일 좋아하는 과일!", "ex": "The banana is yellow. (바나나는 노래.)"},
-    {"why": "포도는 grape! 보라색 알갱이가 모여 있어.", "tip": "grape는 '그레이프' 소리! 알알이 모인 보라색 과일!", "ex": "The grape is purple. (포도는 보라색이야.)"},
-    {"why": "딸기는 strawberry! 빨간색에 씨가 콕콕 있고 달아.", "tip": "straw(짚) + berry(베리) = strawberry! '스트로베리' 소리!", "ex": "I love strawberries. (나는 딸기를 좋아해.)"},
-    {"why": "물고기는 fish! 물속에서 헤엄쳐.", "tip": "fish는 '피시' 소리! f는 '프' 소리로 시작해.", "ex": "The fish is in the water. (물고기는 물속에 있어.)"},
-    {"why": "코끼리는 elephant! 코가 길고 몸집이 커.", "tip": "el-e-phant, '엘리펀트' 소리! 긴 코를 흉내 내며 '엘리펀트!'", "ex": "The elephant is big. (코끼리는 커.)"},
-    {"why": "원숭이는 monkey! 나무를 잘 타고 바나나를 좋아해.", "tip": "mon-key, '멍키' 소리! 나무 위 원숭이를 떠올려 봐.", "ex": "The monkey likes bananas. (원숭이는 바나나를 좋아해.)"},
-    {"why": "호랑이는 tiger! 줄무늬가 있고 '어흥!' 하고 울어.", "tip": "ti-ger, '타이거' 소리! 노란 줄무늬 고양이 친구.", "ex": "The tiger is big. (호랑이는 커.)"},
-    {"why": "기린은 giraffe! 목이 아주 길어.", "tip": "gi-raffe, '지라프' 소리! 높은 나무 잎을 먹으려 목이 길어졌어.", "ex": "The giraffe is tall. (기린은 키가 커.)"},
-    {"why": "오리는 duck! '꽥꽥' 하고 울고 물에서 헤엄쳐.", "tip": "duck은 '덕' 소리! 노란 오리 🦆를 떠올려 봐.", "ex": "The duck can swim. (오리는 헤엄칠 수 있어.)"},
-    {"why": "돼지는 pig! 분홍색이고 '꿀꿀' 하고 울어.", "tip": "pig는 '피그' 소리! 분홍 돼지 🐷를 떠올려 봐.", "ex": "The pig is pink. (돼지는 분홍색이야.)"},
-    {"why": "수박은 watermelon! water(물)가 많아서 이름도 water + melon이야.", "tip": "water(물) + melon(멜론) = watermelon! 여름 과일의 왕!", "ex": "The watermelon is big. (수박은 커.)"},
-    {"why": "레몬은 lemon! 노랗고 신맛이 나.", "tip": "le-mon, '레몬' 소리! 신 레몬을 먹으면 얼굴이 찡그려져.", "ex": "The lemon is sour. (레몬은 시다.)"},
-    {"why": "복숭아는 peach! 분홍색이고 달아.", "tip": "peach는 '피치' 소리! 알파벳 'p'로 시작해.", "ex": "I like peaches. (나는 복숭아를 좋아해.)"},
-    {"why": "체리는 cherry! 빨간 작은 열매가 두 알씩 열려.", "tip": "cher-ry, '체리' 소리! 케이크 위 체리🍒를 떠올려 봐.", "ex": "The cherry is red. (체리는 빨개.)"},
-    {"why": "It's a cat = It is a cat, '고양이야'라는 뜻이야!", "tip": "It's a + 동물 = ~이야! It's a dog(강아지야), It's a bird(새야).", "ex": "It's a rabbit. (토끼야.)"},
-    {"why": "like는 '좋아하다', apples는 '사과들'이라서 '나는 사과를 좋아해'야!", "tip": "I like + 물건 = 나는 ~를 좋아해! 좋아하면 like!", "ex": "I like cats. (나는 고양이를 좋아해.)"},
-    {"why": "big은 '크다'! The dog is big = 그 강아지는 커.", "tip": "big = 크다, small = 작다! 반대말 짝꿍으로 외워.", "ex": "The elephant is big. (코끼리는 커.)"},
-    {"why": "Is it a rabbit?은 '토끼야?', Yes, it is는 '응, 그래'라는 뜻이야!", "tip": "Yes, it is = 응, 맞아! No, it isn't = 아니야!", "ex": "Is it a cat? — Yes, it is. (고양이야? — 응!)"},
-    {"why": "Look at은 '~을 봐', the bird는 '새' → '저 새를 봐!'라는 뜻이야!", "tip": "Look at + 물건 = ~를 봐! 손가락으로 가리키며 말해.", "ex": "Look at the cat! (저 고양이를 봐!)"},
-    {"why": "Do you like ~?는 '~좋아해?', Yes, I do는 '응, 좋아해'라는 뜻이야!", "tip": "Do you like bananas? — Yes, I do / No, I don't.", "ex": "Do you like apples? — Yes, I do. (사과 좋아해? — 응!)"},
-    {"why": "엄마는 mom! '맘' 하고 소리 내면 쉬워.", "tip": "mom은 m으로 시작하고 '맘' 소리! 아빠 dad와 짝꿍!", "ex": "This is my mom. (이분은 우리 엄마야.)"},
-    {"why": "아빠는 dad! '대드' 소리인데 우리는 '대디'라고 불러.", "tip": "dad는 d로 시작! mom과 함께 짝꿍으로 외워.", "ex": "I love my dad. (나는 아빠를 사랑해.)"},
-    {"why": "손은 hand! 손가락 다섯 개가 달려 있어.", "tip": "hand는 '핸드' 소리! 손을 흔들며 '핸드!'", "ex": "Wash your hands. (손을 씻어.)"},
-    {"why": "발은 foot! 신발을 신는 곳이야.", "tip": "foot은 '풋' 소리! 발은 foot, 발 두 개는 feet! 축구공을 발로 차면 football!", "ex": "My foot is small. (내 발은 작아.)"},
-    {"why": "책은 book! 글씨가 가득한 물건이야.", "tip": "book은 '북' 소리! b로 시작해.", "ex": "Open your book. (책을 펼쳐.)"},
-    {"why": "공은 ball! 둥글둥글 굴러가.", "tip": "ball은 '볼' 소리! b로 시작하고 동그랗게 생겼어.", "ex": "It's a red ball. (빨간 공이야.)"},
-    {"why": "컵은 cup! 물을 담는 그릇이야.", "tip": "cup은 '컵' 소리! 소리도 뜻도 똑같아서 쉬워!", "ex": "I have a cup. (나는 컵이 있어.)"},
-    {"why": "물은 water! 마시는 반짝반짝한 물이야.", "tip": "wa-ter, '워터' 소리! 목마를 때 마시는 water!", "ex": "I drink water. (나는 물을 마셔.)"},
-    {"why": "자매(여자 형제)는 sister! girl(여자) 쪽이야.", "tip": "sis-ter, '시스터' 소리! sister는 여자 쪽, brother는 남자 쪽!", "ex": "She is my sister. (그녀는 내 자매야.)"},
-    {"why": "형제(남자 형제)는 brother! boy(남자) 쪽이야.", "tip": "bro-ther, '브라더' 소리! bro는 '형'이라는 뜻도 있어.", "ex": "He is my brother. (그는 내 형제야.)"},
-    {"why": "할머니는 grandma! grand(큰) + ma(엄마) = 큰 엄마.", "tip": "grand + ma = grandma! grand + pa = grandpa(할아버지)!", "ex": "My grandma is kind. (우리 할머니는 다정해.)"},
-    {"why": "눈은 eyes! 두 개라서 복수형 eyes야.", "tip": "눈 하나는 eye, 둘이면 eyes! eye 한가운데 e가 두 개라더니 눈이 두 개 같아!", "ex": "I see with my eyes. (나는 눈으로 봐.)"},
-    {"why": "코는 nose! 냄새를 맡는 곳이야.", "tip": "nose는 '노즈' 소리! 냄새를 맡으며 '노즈!'", "ex": "Touch your nose. (코를 만져 봐.)"},
-    {"why": "입은 mouth! 말하고 먹는 곳이야.", "tip": "mouth는 '마우스' 소리! 쥐(mouse)와 소리가 비슷해. 입을 쥐처럼 오무려 봐.", "ex": "Open your mouth. (입을 벌려.)"},
-    {"why": "연필은 pencil! 글씨를 쓰는 물건이야.", "tip": "pen-cil, '펜슬' 소리! pen(펜)에서 시작했어.", "ex": "This is my pencil. (이건 내 연필이야.)"},
-    {"why": "가방은 bag! 책을 넣고 메고 다녀.", "tip": "bag은 '백' 소리! 바구니 모양을 떠올려 봐.", "ex": "It's in the bag. (가방 안에 있어.)"},
-    {"why": "This is는 '이분은 ~이야', my mom은 '우리 엄마'라는 뜻이야!", "tip": "This is + 사람 = 이분은 ~이야! 처음 소개할 때 써.", "ex": "This is my dad. (이분은 우리 아빠야.)"},
-    {"why": "love는 '사랑하다', my dad는 '아빠' → '나는 아빠를 사랑해'야!", "tip": "I love + 사람 = 나는 ~를 사랑해! love는 하트❤️만큼 큰 사랑!", "ex": "I love my mom. (나는 엄마를 사랑해.)"},
-    {"why": "Wash는 '씻다', your hands는 '네 손' → '손을 씻어'야!", "tip": "Wash your hands! 밥 먹기 전에 꼭! 🧼", "ex": "Wash your hands! (손 씻어!)"},
-    {"why": "Open은 '열다', your book은 '네 책' → '책을 펼쳐'야!", "tip": "Open = 열다, Close = 닫다! 반대말 짝꿍!", "ex": "Open your book, please. (책 좀 펼쳐 줘.)"},
-    {"why": "This is는 '이건 ~이야', my bag은 '내 가방' → '이건 내 가방이야'야!", "tip": "my = 내 것, your = 네 것! 내 물건은 my!", "ex": "This is my book. (이건 내 책이야.)"},
-    {"why": "Touch는 '만지다', your nose는 '네 코' → '코를 만져 봐'야!", "tip": "Touch your + 몸 = ~를 만져 봐! 게임처럼 따라 해!", "ex": "Touch your eyes. (눈을 만져 봐.)"},
-    {"why": "Where is는 '어디 있어', It's in the bag은 '가방 안에 있어'라는 뜻이야!", "tip": "Where is + 물건 = 어디 있어? in = 안에!", "ex": "Where is my book? — It's in the bag. (내 책 어디 있어? — 가방 안에 있어.)"},
-    {"why": "He는 '그는', my brother는 '내 형제' → '그는 내 형제야'야!", "tip": "He = 그는(남자), She = 그녀는(여자)!", "ex": "He is my brother. (그는 내 형제야.)"},
-    {"why": "I have는 '나는 ~가 있어', a sister는 '자매 한 명' → '나는 자매가 한 명 있어'야!", "tip": "I have = 나는 가지고 있어! a = 하나!", "ex": "I have a brother. (나는 형제가 한 명 있어.)"},
-    {"why": "만날 때 '안녕!'은 Hello야!", "tip": "Hello는 '헬로' 소리! 전화할 때도 'Hello!' 하고 말해.", "ex": "Hello! I'm Mina. (안녕! 나는 미나야.)"},
-    {"why": "헤어질 때 '잘 가!'는 Bye야!", "tip": "Bye는 '바이' 소리! 손을 흔들며 Bye bye!", "ex": "Bye! See you! (잘 가! 또 봐!)"},
-    {"why": "고마울 때는 Thank you! 여기서 '고마워'에 해당하는 말은 Thank야.", "tip": "Thank you = 고마워요! '땡큐' 소리로 외워.", "ex": "Thank you! (고마워!)"},
-    {"why": "미안할 때는 I'm sorry! '미안해'에 해당하는 말은 Sorry야.", "tip": "Sorry는 '쏘리' 소리! 잘못했을 때 '쏘리!'", "ex": "I'm sorry. (미안해.)"},
-    {"why": "Nice to meet you는 '만나서 반가워'라는 인사야!", "tip": "meet = 만나다! 처음 보는 친구에게 Nice to meet you!", "ex": "Nice to meet you! — Nice to meet you, too. (만나서 반가워! — 나도 반가워.)"},
-    {"why": "Good morning은 '좋은 아침'이라서 아침에 만났을 때 하는 인사야!", "tip": "morning = 아침🌅! Good morning은 아침 인사!", "ex": "Good morning! (좋은 아침이야!)"},
-    {"why": "How are you?는 '어떻게 지내?' 즉 '잘 지내?'라는 안부 인사야!", "tip": "How + are you = 어떻게 지내? 만나면 '하우 아 유?'", "ex": "Hi! How are you? (안녕! 잘 지내?)"},
-    {"why": "How are you?는 '잘 지내?', I'm fine은 '잘 지내'라는 뜻이야!", "tip": "fine = 잘 지내! I'm fine, thank you라고 길게 대답해도 좋아.", "ex": "How are you? — I'm fine. (잘 지내? — 응, 잘 지내.)"},
-    {"why": "happy는 '행복한' → I'm happy는 '나는 행복해'야!", "tip": "happy는 웃는 얼굴😄! 반대말은 sad(슬퍼).", "ex": "I'm happy today! (오늘 나는 행복해!)"},
-    {"why": "sad는 '슬픈' → I'm sad는 '나는 슬퍼'야!", "tip": "sad는 울상😢! happy와 짝꿍인 반대말!", "ex": "I'm sad. (나는 슬퍼.)"},
-    {"why": "sleepy는 '졸린' → I'm sleepy는 '나는 졸려'야!", "tip": "sleep(자다) + y = sleepy! 자고 싶으면 졸려🥱", "ex": "I'm sleepy. (나는 졸려.)"},
-    {"why": "hungry는 '배고픈' → I'm hungry는 '나는 배고파'야!", "tip": "hungry는 배에서 꼬르륵🍽️! hunger(배고픔)와 함께 외워.", "ex": "I'm hungry. (나는 배고파.)"},
-    {"why": "angry는 '화난' → I'm angry는 '나는 화가 나'야!", "tip": "angry는 얼굴이 빨개지고 😠! 화날 때 '앵그리!'", "ex": "I'm angry! (나 화났어!)"},
-    {"why": "See you tomorrow는 '내일 봐!'라는 인사야!", "tip": "tomorrow = 내일! See you = 또 봐!", "ex": "See you tomorrow! (내일 봐!)"},
-    {"why": "Good night은 '좋은 밤'이라서 잘 자는 인사일 때 해!", "tip": "night = 밤🌙! 잘 때는 Good night!", "ex": "Good night, mom! (잘 자요, 엄마!)"},
-    {"why": "Nice to meet you는 처음 만난 친구에게 '만나서 반가워'라고 하는 말이야!", "tip": "nice = 좋은, meet = 만나다 → 만나서 반가워!", "ex": "Nice to meet you! (만나서 반가워!)"},
-    {"why": "I'm sorry는 '미안해'라는 뜻이야!", "tip": "sorry = 미안한😢! 잘못했을 때 '아임 쏘리!'", "ex": "I'm sorry. (미안해.)"},
-    {"why": "You're welcome은 Thank you(고마워)에 '천만에!'라고 대답하는 말이야!", "tip": "Thank you → You're welcome! 짝꿍 인사로 외워.", "ex": "Thank you! — You're welcome! (고마워! — 천만에!)"},
-    {"why": "How are you?에는 기분을 말해 줘: I'm fine, thank you!", "tip": "내 이름(My name is...), 나이(I'm seven)가 아니라 '기분'을 대답해!", "ex": "How are you? — I'm fine, thank you. (잘 지내? — 응, 잘 지내. 고마워.)"},
-    {"why": "Happy birthday!는 '생일 축하해!'라는 뜻이야!", "tip": "birthday = 생일🎂! 생일 카드에는 Happy birthday!", "ex": "Happy birthday! (생일 축하해!)"}
+    {"why": "셋(3)은 three야!", "tip": "three는 '쓰리' 소리! th는 혀를 살짝 내밀고 '쓰'라고 내.", "ex": "Three dogs. (강아지 셋.)"},
+    {"why": "넷(4)은 four야!", "tip": "four는 '포' 소리! f(프)+our(오어) = 포!", "ex": "Four books. (책 네 권.)"},
+    {"why": "다섯(5)은 five야!", "tip": "five는 '파이브' 소리! 손바닥을 펴고 '파이브!' 하고 하이파이브!", "ex": "Five fingers. (손가락 다섯 개.)"},
+    {"why": "고양이는 cat! c-a-t 세 글자야.", "tip": "c(크)+a(애)+t(트) = cat! 야옹🐱 하고 울어.", "ex": "The cat says meow. (고양이가 야옹 해.)"},
+    {"why": "강아지는 dog! d-o-g 세 글자야.", "tip": "d(드)+o(어)+g(그) = dog! 멍멍🐶 하고 울어.", "ex": "The dog is cute. (강아지는 귀여워.)"},
+    {"why": "돼지는 pig! p-i-g 세 글자야.", "tip": "p(프)+i(이)+g(그) = pig! 꿀꿀🐷 하고 울어.", "ex": "The pig is pink. (돼지는 분홍색이야.)"},
+    {"why": "벌은 bee! b-e-e 세 글자야.", "tip": "b(브)+ee(이) = bee! 벌은 '윙윙~' 날아다녀.", "ex": "The bee is small. (벌은 작아.)"},
+    {"why": "오리는 duck! d-u-c-k 네 글자야.", "tip": "d(드)+u(어)+ck(크) = duck! 꽥꽥🦆 하고 울어.", "ex": "The duck can swim. (오리는 헤엄칠 수 있어.)"},
+    {"why": "사과는 apple! a-p-p-l-e 다섯 글자야.", "tip": "a 다음에 p가 두 개! a-p-p-l-e. '애플' 소리!", "ex": "I like apples. (나는 사과를 좋아해.)"},
+    {"why": "바나나는 banana! b-a-n-a-n-a 여섯 글자야.", "tip": "ba-na-na, '바나나' 소리와 거의 같아!", "ex": "The monkey likes bananas. (원숭이는 바나나를 좋아해.)"},
+    {"why": "엄마는 mom! m-o-m 세 글자야.", "tip": "m이 앞에도 뒤에도! m-o-m, '맘' 소리!", "ex": "I love my mom. (나는 엄마를 사랑해.)"},
+    {"why": "아빠는 dad! d-a-d 세 글자야.", "tip": "d가 앞에도 뒤에도! d-a-d, '대드' 소리!", "ex": "My dad is tall. (우리 아빠는 키가 커.)"},
+    {"why": "눈은 eye! e-y-e 세 글자야.", "tip": "e·y·e 세 글자로 눈👀 두 개를 닮았어! '아이' 소리!", "ex": "I see with my eyes. (나는 눈으로 봐.)"},
+    {"why": "귀는 ear! e-a-r 세 글자야.", "tip": "e(이)+a(어)+r(르) = ear! '이어' 소리!", "ex": "I hear with my ears. (나는 귀로 들어.)"},
+    {"why": "코는 nose! n-o-s-e 네 글자야.", "tip": "n(느)+o(오)+s(즈)+e = nose! '노즈' 소리!", "ex": "I smell with my nose. (나는 코로 냄새를 맡아.)"},
+    {"why": "해는 sun! s-u-n 세 글자야.", "tip": "s(스)+u(어)+n(은) = sun! 하늘 높이 빛나는 해☀️!", "ex": "The sun is bright. (해가 환해.)"},
+    {"why": "대문자 A를 작게 쓰면 동그란 'a'가 돼!", "tip": "A는 뾰족한 산, a는 동그란 사과 모양🍎!", "ex": "A is for apple. (A는 사과야.)"},
+    {"why": "고양이는 cat! c-a-t 세 글자야.", "tip": "c(크)+a(애)+t(트) = cat!", "ex": "The cat is cute. (고양이는 귀여워.)"},
+    {"why": "사과는 apple! a-p-p-l-e 다섯 글자야.", "tip": "a 다음에 p가 두 개! a-p-p-l-e.", "ex": "I eat an apple. (나는 사과를 먹어.)"},
+    {"why": "빨간색은 red! r-e-d 세 글자야.", "tip": "r(르)+e(에)+d(드) = red!", "ex": "The apple is red. (사과는 빨개.)"},
+    {"why": "하나는 one! o-n-e 세 글자야.", "tip": "o(오)+n(엔)+e(이) = one!", "ex": "One apple, please. (사과 하나 주세요.)"},
+    {"why": "엄마는 mom! m-o-m 세 글자야.", "tip": "m이 앞에도 뒤에도! m-o-m.", "ex": "This is my mom. (이분은 우리 엄마야.)"},
+    {"why": "소문자 b를 크게 쓰면 'B'가 돼!", "tip": "B는 기둥에 배 두 개, b는 배 하나!", "ex": "B is for bee. (B는 벌이야.)"},
+    {"why": "해는 sun! s-u-n 세 글자야.", "tip": "s(스)+u(어)+n(은) = sun!", "ex": "The sun is bright. (해가 환해.)"},
+    {"why": "소문자 a를 크게 쓰면 뾰족한 산 모양 'A'가 돼!", "tip": "a는 동글동글, A는 두 다리로 선 산⛰️! 둘 다 '애' 소리.", "ex": "A is for apple. (A는 사과야.)"},
+    {"why": "소문자 b를 크게 쓰면 'B'가 돼! 기둥에 배 두 개를 붙여.", "tip": "b와 B는 모두 '브' 소리! bee🐝를 떠올려.", "ex": "B is for bee. (B는 벌이야.)"},
+    {"why": "소문자 c를 크게 쓰면 똑같이 열린 동그라미 'C'가 돼!", "tip": "c와 C는 모양이 거의 같아! 크기만 커진다고 생각해.", "ex": "C is for cup. (C는 컵이야.)"},
+    {"why": "소문자 d를 크게 쓰면 'D'가 돼! 곧은 기둥에 큰 배 하나.", "tip": "d와 D는 모두 '드' 소리! dog🐶를 떠올려.", "ex": "D is for duck. (D는 오리야.)"},
+    {"why": "소문자 e를 크게 쓰면 빗살 세 개가 달린 'E'가 돼!", "tip": "e는 동그랗고 E는 뾰족뾰족! 둘 다 '에' 소리.", "ex": "E is for egg. (E는 달걀이야.)"},
+    {"why": "소문자 f를 크게 쓰면 뾰족한 깃발 'F'가 돼!", "tip": "f와 F는 모두 '프' 소리! fish🐟를 떠올려.", "ex": "F is for fish. (F는 물고기야.)"},
+    {"why": "소문자 g를 크게 쓰면 'G'가 돼! 꼬리 대신 안쪽에 작은 선이 있어.", "tip": "g와 G는 모두 '그' 소리! goat🐐를 떠올려.", "ex": "G is for goat. (G는 염소야.)"},
+    {"why": "소문자 h를 크게 쓰면 기둥 두 개를 이은 'H'가 돼!", "tip": "h와 H는 모두 '흐' 소리! hat🎩을 떠올려.", "ex": "H is for hat. (H는 모자야.)"},
+    {"why": "소문자 m을 크게 쓰면 산 두 개 모양 'M'이 돼!", "tip": "m과 M은 모두 '므' 소리! milk🥛·mom👩를 떠올려.", "ex": "M is for milk. (M은 우유야.)"},
+    {"why": "소문자 s를 크게 쓰면 뱀처럼 구불구불 'S'가 돼!", "tip": "s와 S는 모두 '스' 소리! sun☀️·star⭐를 떠올려.", "ex": "S is for sun. (S는 해야.)"},
+    {"why": "알파벳은 A·B·C·D·E 순서로 가! D 다음은 E야.", "tip": "ABC 노래에서 디 다음은 이! D는 dog, E는 egg의 글자야.", "ex": "D, E, F! (디, 이, 에프!)"},
+    {"why": "알파벳은 E 다음에 F가 와!", "tip": "에프(F)는 fish🐟의 첫 글자! E-에프-지 노래로 외워.", "ex": "E, F, G! (이, 에프, 지!)"},
+    {"why": "알파벳은 G 다음에 H가 와!", "tip": "H는 hat🎩의 첫 글자! H 다음은 I(아이)야.", "ex": "G, H, I! (지, 에이치, 아이!)"},
+    {"why": "알파벳은 H 다음에 I가 와!", "tip": "대문자 I는 기둥 하나! 소문자 i는 점이 하나 있어.", "ex": "H, I, J! (에이치, 아이, 제이!)"},
+    {"why": "dog는 '드' 소리로 시작해서 첫 글자가 d야!", "tip": "d는 dog🐶·duck🦆·dad👨처럼 '드' 소리 친구들!", "ex": "d, d, dog! (d, d, 강아지!)"},
+    {"why": "fish는 '프' 소리로 시작해서 첫 글자가 f야!", "tip": "f는 fish🐟·flower🌸·frog🐸처럼 '프' 소리 친구들!", "ex": "f, f, fish! (f, f, 물고기!)"},
+    {"why": "sun은 '스' 소리로 시작해서 첫 글자가 s야!", "tip": "s는 sun☀️·star⭐·six6처럼 '스' 소리 친구들!", "ex": "s, s, sun! (s, s, 해!)"},
+    {"why": "milk는 '므' 소리로 시작해서 첫 글자가 m야!", "tip": "m은 milk🥛·mom👩·monkey🐵처럼 '므' 소리 친구들!", "ex": "m, m, milk! (m, m, 우유!)"},
+    {"why": "하얀색은 white! 구름☁️과 눈❄️이 하얘.", "tip": "white는 '화이트' 소리! 하얀 눈사람을 떠올려 봐.", "ex": "The cloud is white. (구름은 하얘.)"},
+    {"why": "검은색은 black! 까만 고양이도 black이야.", "tip": "black은 '블랙' 소리! white의 반대색이야.", "ex": "The cat is black. (고양이는 검어.)"},
+    {"why": "주황색은 orange! 오렌지🍊 색이야.", "tip": "orange는 과일 오렌지와 똑같은 이름이야!", "ex": "The carrot is orange. (당근은 주황색이야.)"},
+    {"why": "여섯(6)은 six야!", "tip": "six는 '식스' 소리! s로 시작하는 짧은 세 글자!", "ex": "Six apples. (사과 여섯 개.)"},
+    {"why": "일곱(7)은 seven이야!", "tip": "seven은 '세븐' 소리! se-ven 두 덩어리로 외워.", "ex": "Seven days. (일곱 날.)"},
+    {"why": "여덟(8)은 eight이야!", "tip": "eight는 '에이트' 소리! 8은 옆으로 눕히면 ∞ 같아.", "ex": "Eight birds. (새 여덟 마리.)"},
+    {"why": "아홉(9)은 nine이야!", "tip": "nine은 '나인' 소리! n으로 시작해.", "ex": "Nine cats. (고양이 아홉 마리.)"},
+    {"why": "열(10)은 ten이야!", "tip": "ten은 '텐' 소리! 손가락 열 개를 펼치면 ten!", "ex": "Ten fingers. (손가락 열 개.)"},
+    {"why": "소는 cow! c-o-w 세 글자야.", "tip": "c(크)+o(어)+w = cow! 음매~🐄", "ex": "The cow eats grass. (소는 풀을 먹어.)"},
+    {"why": "물고기는 fish! f-i-s-h 네 글자야.", "tip": "f(프)+i(이)+s(스)+h(흐) = fish! 물속에서 헤엄쳐.", "ex": "The fish can swim. (물고기는 헤엄칠 수 있어.)"},
+    {"why": "새는 bird! b-i-r-d 네 글자야.", "tip": "b(브)+ird(어드) = bird! 하늘을 날아다니지.", "ex": "The bird can fly. (새는 날 수 있어.)"},
+    {"why": "말은 horse! h-o-r-s-e 다섯 글자야.", "tip": "h(흐)+or(오)+se = horse! 씽씽 달려.", "ex": "The horse runs fast. (말은 빨리 달려.)"},
+    {"why": "개구리는 frog! f-r-o-g 네 글자야.", "tip": "f(프)+r(르)+o(오)+g(그) = frog! 개굴개굴🐸", "ex": "The frog jumps high. (개구리는 높이 뛰어.)"},
+    {"why": "우유는 milk! m-i-l-k 네 글자야.", "tip": "m(므)+i(이)+l(을)+k(크) = milk!", "ex": "I drink milk. (나는 우유를 마셔.)"},
+    {"why": "달걀은 egg! e-g-g 세 글자야.", "tip": "e(에)+gg(그) = egg! 노른자가 콕!", "ex": "I eat an egg. (나는 달걀을 먹어.)"},
+    {"why": "포도는 grape! g-r-a-p-e 다섯 글자야.", "tip": "g(그)+r(르)+ape(에입) = grape! 알알이 모여 있어.", "ex": "I like grapes. (나는 포도를 좋아해.)"},
+    {"why": "케이크는 cake! c-a-k-e 네 글자야.", "tip": "c(크)+a(애)+ke(크) = cake! '케이크' 소리와 비슷해.", "ex": "Happy birthday cake! (생일 케이크!)"},
+    {"why": "고마워는 Thank you! 누가 도와주면 'Thank you!'", "tip": "thank(고맙다)+you(너) = 너에게 고마워!", "ex": "Thank you for the gift! (선물 고마워!)"},
+    {"why": "헤어질 때는 Bye! 만날 때는 Hi!", "tip": "Bye는 '바이' 소리! 손을 흔들며 인사해.", "ex": "Bye! See you later. (잘 가! 나중에 봐.)"},
+    {"why": "소문자 c를 크게 쓰면 'C'가 돼!", "tip": "c와 C는 모양이 똑같고 크기만 커져!", "ex": "C is for cat. (C는 고양이야.)"},
+    {"why": "강아지는 dog! d-o-g 세 글자야.", "tip": "d(드)+o(어)+g(그) = dog!", "ex": "I have a dog. (나는 강아지가 있어.)"},
+    {"why": "물고기는 fish! f-i-s-h 네 글자야.", "tip": "f(프)+i(이)+s(스)+h(흐) = fish!", "ex": "The fish can swim. (물고기는 헤엄칠 수 있어.)"},
+    {"why": "파란색은 blue! b-l-u-e 네 글자야.", "tip": "b(블)+l(루)+u(우)+e(이) = blue!", "ex": "The sky is blue. (하늘은 파래.)"},
+    {"why": "둘은 two! t-w-o 세 글자야.", "tip": "w는 소리 없이 지나가! '투'! t-w-o.", "ex": "Two cats. (고양이 둘.)"},
+    {"why": "아빠는 dad! d-a-d 세 글자야.", "tip": "d가 앞에도 뒤에도! d-a-d.", "ex": "My dad is tall. (우리 아빠는 키가 커.)"},
+    {"why": "소문자 m을 크게 쓰면 산 두 개 모양 'M'이 돼!", "tip": "M은 뾰족뾰족 산 두 개⛰️⛰️!", "ex": "M is for milk. (M은 우유야.)"},
+    {"why": "우유는 milk! m-i-l-k 네 글자야.", "tip": "m(므)+i(이)+l(을)+k(크) = milk!", "ex": "I drink milk every day. (나는 매일 우유를 마셔.)"},
+    {"why": "알파벳은 A 다음에 B! 그래서 B 앞은 A야.", "tip": "ABC 노래를 거꾸로 불러 봐! 비-에이, B 앞은 A!", "ex": "A, B! (에이, 비!)"},
+    {"why": "알파벳은 C 다음에 D! 그래서 D 앞은 C야.", "tip": "C는 cat🐱의 C! 디 앞에는 씨!", "ex": "C, D! (씨, 디!)"},
+    {"why": "알파벳은 E 다음에 F! 그래서 F 앞은 E야.", "tip": "E는 egg🥚의 E! 에프 앞에는 이!", "ex": "E, F! (이, 에프!)"},
+    {"why": "알파벳은 L 다음에 M! 그래서 M 앞은 L이야.", "tip": "K-L-M-N 순서! 엠 앞에는 엘, 엠 뒤에는 엔!", "ex": "L, M, N! (엘, 엠, 엔!)"},
+    {"why": "알파벳은 S 다음에 T! 그래서 T 앞은 S야.", "tip": "S는 sun☀️의 S, T는 tiger🐯의 T!", "ex": "S, T, U! (에스, 티, 유!)"},
+    {"why": "대문자 K를 작게 쓰면 'k'가 돼!", "tip": "k는 기다란 기둥에 팔 두 개가 뻗은 모양!", "ex": "K is for kite. (K는 연이야.)"},
+    {"why": "대문자 L을 작게 쓰면 곧은 기둥 하나 'l'이 돼!", "tip": "소문자 l은 길쭉한 기둥 하나! 점이 있으면 i!", "ex": "L is for lion. (L은 사자야.)"},
+    {"why": "대문자 T를 작게 쓰면 십자가 모양 't'가 돼!", "tip": "t는 기둥에 짧은 팔 하나! 아래로 살짝 굽었어.", "ex": "T is for tiger. (T는 호랑이야.)"},
+    {"why": "banana는 '브' 소리로 시작해서 첫 글자가 b야!", "tip": "b는 book📚·ball⚽·banana🍌처럼 '브' 소리 친구들!", "ex": "b, b, banana! (b, b, 바나나!)"},
+    {"why": "tiger는 '트' 소리로 시작해서 첫 글자가 t야!", "tip": "t는 tiger🐯·turtle🐢·table처럼 '트' 소리 친구들!", "ex": "t, t, tiger! (t, t, 호랑이!)"},
+    {"why": "rabbit은 '르' 소리로 시작해서 첫 글자가 r야!", "tip": "r은 rabbit🐰·rain🌧️·red처럼 '르' 소리 친구들!", "ex": "r, r, rabbit! (r, r, 토끼!)"},
+    {"why": "octopus는 '오' 소리로 시작해서 첫 글자가 o야!", "tip": "o는 orange🍊·octopus🐙·ox처럼 '오' 소리 친구들!", "ex": "o, o, octopus! (o, o, 문어!)"},
+    {"why": "zebra는 '즈' 소리로 시작해서 첫 글자가 z야!", "tip": "z는 알파벳의 마지막 글자! zebra🦓·zoo처럼 '즈' 소리!", "ex": "z, z, zebra! (z, z, 얼룩말!)"},
+    {"why": "Good morning은 '좋은 아침!'이라는 인사야!", "tip": "good(좋은)+morning(아침) = 좋은 아침! 아침에 만나면 해 줘.", "ex": "Good morning, mom! (좋은 아침이에요, 엄마!)"},
+    {"why": "Thank you는 '고마워!'라는 뜻이야!", "tip": "누가 도와주면 'Thank you!' 하고 말해.", "ex": "Thank you for your help. (도와줘서 고마워.)"},
+    {"why": "Sorry는 '미안해'라는 뜻이야!", "tip": "잘못했을 때 'I'm sorry!' 하고 말해.", "ex": "I'm sorry. (미안해.)"},
+    {"why": "Yes는 '응, 좋아'라는 뜻이야!", "tip": "질문에 맞으면 Yes, 아니면 No!", "ex": "Yes, I like apples. (응, 나는 사과를 좋아해.)"},
+    {"why": "No는 '아니야'라는 뜻이야!", "tip": "싫거나 아니면 No! Yes의 반대말이야.", "ex": "No, thank you. (아니야, 괜찮아.)"},
+    {"why": "Good night은 '좋은 밤', 즉 잘 자라는 인사야!", "tip": "night는 밤🌙! 잘 때는 Good night!", "ex": "Good night, mom! (잘 자요, 엄마!)"},
+    {"why": "How are you?는 '잘 지내?'라는 뜻! 기분을 대답해: I'm fine, thank you.", "tip": "I'm fine(난 잘 지내) + thank you(고마워)!", "ex": "How are you? — I'm fine, thank you. (잘 지내? — 응, 잘 지내. 고마워.)"},
+    {"why": "What's your name?은 '이름이 뭐야?'라는 뜻이야.", "tip": "name은 이름! 대답은 My name is ...!", "ex": "What's your name? — My name is Lisa. (이름이 뭐야? — 리사야.)"},
+    {"why": "보라색은 purple! 포도🍇가 보라색이야.", "tip": "purple은 '퍼플' 소리! p로 시작해.", "ex": "I like purple. (나는 보라색을 좋아해.)"},
+    {"why": "갈색은 brown! 곰🐻이 갈색이야.", "tip": "brown은 '브라운' 소리! b로 시작해.", "ex": "The bear is brown. (곰은 갈색이야.)"},
+    {"why": "바나나는 노란색! 그래서 The banana is yellow.", "tip": "yellow를 빈칸에 쏙! 문장을 소리 내어 읽어 보자.", "ex": "The banana is yellow. (바나나는 노래.)"},
+    {"why": "1+2는 3! 3은 영어로 three야.", "tip": "one(1)+two(2) = three(3)! 손가락으로 세어 봐.", "ex": "One plus two is three. (1 더하기 2는 3.)"},
+    {"why": "5-1은 4! 4는 영어로 four야.", "tip": "five(5)에서 하나를 빼면 four(4)! 손가락을 하나 접어 봐.", "ex": "Five minus one is four. (5 빼기 1은 4.)"},
+    {"why": "원숭이는 monkey! m-o-n-k-e-y 여섯 글자야.", "tip": "m(므)+o(어)+n(은)+key(키) = monkey!", "ex": "The monkey likes bananas. (원숭이는 바나나를 좋아해.)"},
+    {"why": "사자는 lion! l-i-o-n 네 글자야.", "tip": "l(르)+i(이)+on(언) = lion! 멋진 갈기!", "ex": "The lion is big. (사자는 커.)"},
+    {"why": "코끼리는 elephant! e-l-e-p-h-a-n-t 여덟 글자야.", "tip": "e(에)+le(레)+phant(판트) = elephant! 긴 코로 물을 뿜어.", "ex": "The elephant is big. (코끼리는 커.)"},
+    {"why": "딸기는 strawberry! s-t-r-a-w-b-e-r-r-y 열 글자야.", "tip": "straw(빨대)+berry(베리) = strawberry! 빨갛고 달아.", "ex": "I like strawberries. (나는 딸기를 좋아해.)"},
+    {"why": "오렌지는 orange! 주황색도 orange라고 해.", "tip": "과일 orange와 색깔 orange는 이름이 같아!", "ex": "I eat an orange. (나는 오렌지를 먹어.)"},
+    {"why": "손은 hand! h-a-n-d 네 글자야.", "tip": "h(흐)+a(애)+n(은)+d(드) = hand!", "ex": "Wash your hands. (손을 씻어.)"},
+    {"why": "입은 mouth! m-o-u-t-h 다섯 글자야.", "tip": "m(마)+ou(우)+th(쓰) = mouth!", "ex": "Open your mouth. (입을 벌려.)"},
+    {"why": "책은 book! b-o-o-k 네 글자야.", "tip": "b(브)+oo(우)+k(크) = book! o가 두 개야.", "ex": "I read a book. (나는 책을 읽어.)"},
+    {"why": "공은 ball! b-a-l-l 네 글자야.", "tip": "b(브)+a(애)+ll(을) = ball! l이 두 개야.", "ex": "Kick the ball! (공을 차!)"},
+    {"why": "별은 star! s-t-a-r 네 글자야.", "tip": "s(스)+t(트)+a(아)+r(르) = star! 반짝반짝⭐", "ex": "I see a star. (나는 별을 봐.)"},
+    {"why": "물은 water! w-a-t-e-r 다섯 글자야.", "tip": "w(워)+a(어)+ter(터) = water! '워터' 소리!", "ex": "I drink water. (나는 물을 마셔.)"},
+    {"why": "소문자 d를 크게 쓰면 'D'가 돼!", "tip": "D는 곧은 기둥에 큰 배 하나!", "ex": "D is for dog. (D는 강아지야.)"},
+    {"why": "원숭이는 monkey! m-o-n-k-e-y 여섯 글자야.", "tip": "m(므)+o(어)+n(은)+key(키) = monkey!", "ex": "The monkey is funny. (원숭이는 재미있어.)"},
+    {"why": "별은 star! s-t-a-r 네 글자야.", "tip": "s(스)+t(트)+a(아)+r(르) = star☆!", "ex": "I see a star. (나는 별을 봐.)"},
+    {"why": "노란색은 yellow! y-e-l-l-o-w 여섯 글자야.", "tip": "yel + low, '옐로우' 소리로 기억해!", "ex": "The sun is yellow. (해는 노래.)"},
+    {"why": "셋은 three! t-h-r-e-e 다섯 글자야.", "tip": "t+h+r(쓰르) + e+e(이) = three!", "ex": "Three dogs. (강아지 셋.)"},
+    {"why": "손은 hand! h-a-n-d 네 글자야.", "tip": "h(흐)+a(애)+n(은)+d(드) = hand!", "ex": "Wash your hands. (손을 씻어.)"},
+    {"why": "소문자 g를 크게 쓰면 'G'가 돼!", "tip": "G는 동그란 얼굴에 작은 선 하나!", "ex": "G is for goat. (G는 염소야.)"},
+    {"why": "돼지는 pig! p-i-g 세 글자야.", "tip": "p(프)+i(이)+g(그) = pig!", "ex": "The pig is pink. (돼지는 분홍색이야.)"}
   ];
+
+  // ===== 초4 추가 120문제 전부 '초등 4학년 눈높이 더 쉽게 설명' (QUESTIONS_G4 순서와 1:1) =====
+  const EASY_G4 = [
+    {"why": "How are you?는 '잘 지내?'라는 인사! 기분을 말해 줘: I'm fine, thank you.", "tip": "이름(My name), 나이(I'm ten), 요일(It's Monday)은 모두 다른 질문의 대답이야!", "ex": "How are you? — I'm fine, thank you. (잘 지내? — 응, 잘 지내. 고마워.)"},
+    {"why": "time은 '시간'! What time is it?은 '지금 몇 시야?'라는 뜻.", "tip": "time(시간) ↔ day(요일) ↔ weather(날씨) ↔ age(나이)를 구분해!", "ex": "What time is it? — It's three o'clock. (몇 시야? — 3시야.)"},
+    {"why": "morning은 아침! 아침 인사는 Good morning.", "tip": "아침 morning ☀️ / 저녁 evening 🌆 / 밤 night 🌙", "ex": "Good morning, class! (좋은 아침이에요, 여러분!)"},
+    {"why": "고마움을 말할 때는 Thank you.", "tip": "Sorry는 미안, Excuse me는 실례합니다, See you는 나중에 봐!", "ex": "Thank you for your help. (도와줘서 고마워요.)"},
+    {"why": "open은 열다, close는 닫다! Please를 붙이면 공손한 부탁이 돼.", "tip": "Open(열어) ↔ Close(닫아)!", "ex": "Open the door, please. (문 좀 열어 주세요.)"},
+    {"why": "See you는 '또 봐', later는 '나중에'! 그래서 '나중에 또 만나!'", "tip": "See you later = 나중에 봐 / See you tomorrow = 내일 봐", "ex": "See you later! — Bye! (나중에 봐! — 응, 잘 가!)"},
+    {"why": "Excuse me는 말을 걸기 전에 '실례합니다'라고 하는 말이야.", "tip": "Thank you → You're welcome, 말 걸기 전 → Excuse me!", "ex": "Excuse me, where is the bank? (실례합니다, 은행이 어디예요?)"},
+    {"why": "처음 만나 반가울 때는 Nice to meet you!", "tip": "nice(좋은)+meet(만나다)+you(너) = 만나서 반가워!", "ex": "Nice to meet you, Mina! (만나서 반가워, 미나!)"},
+    {"why": "What's your name?은 '이름이 뭐야?'! My name is + 이름으로 대답해.", "tip": "name = 이름! My name is ... 를 통째로 외워.", "ex": "What's your name? — My name is Jiwon. (이름이 뭐야? — 지예원이야.)"},
+    {"why": "birthday는 생일! 생일 축하해는 Happy birthday!", "tip": "Happy + birthday(생일) = 생일 축하해 / Happy New Year = 새해 복 많이 받아", "ex": "Happy birthday to you! (생일 축하해!)"},
+    {"why": "한 주의 첫날(월요일)은 Monday!", "tip": "Mon-day! '먼데이' 소리로 외워.", "ex": "Today is Monday. (오늘은 월요일이야.)"},
+    {"why": "수요일은 Wednesday! w-e-d-n-e-s-d-a-y로 외워.", "tip": "d 하나는 소리 내지 않아! '웬즈데이'!", "ex": "We have art on Wednesday. (우리는 수요일에 미술을 해.)"},
+    {"why": "날씨는 weather! How's the weather?는 '날씨가 어때?'", "tip": "weather(날씨)와 water(물)는 첫 소리가 비슷해! th를 꼭 넣어.", "ex": "How is the weather today? (오늘 날씨 어때?)"},
+    {"why": "sun(해)에 -ny가 붙어 sunny, 맑은 날씨야!", "tip": "sunny(맑음)·rainy(비)·cloudy(흐림)·snowy(눈) — 끝이 모두 -y!", "ex": "It's sunny today. (오늘은 맑아.)"},
+    {"why": "rain(비)에 -y를 붙이면 rainy, 비 오는 날씨야.", "tip": "rain(비) → rainy(비 오는)! 명사에 y를 붙여 형용사로!", "ex": "It's rainy. Take your umbrella. (비 와. 우산 챙겨.)"},
+    {"why": "겨울은 winter! 눈이 오고 추운 계절이야.", "tip": "spring(봄)·summer(여름)·fall(가을)·winter(겨울)", "ex": "Winter is cold. (겨울은 추워.)"},
+    {"why": "일요일은 Sunday! sun(해)이 들어가 있어.", "tip": "Sun(해) + day(날) = Sunday! 해님이 쉬는 날!", "ex": "I play with my family on Sunday. (일요일에 가족과 놀아.)"},
+    {"why": "금요일은 Friday! 내일이 토요일이라 신나는 날이야.", "tip": "Fri-day! '프라이데이' 소리!", "ex": "We have music on Friday. (우리는 금요일에 음악을 해.)"},
+    {"why": "공원은 park! 친구들과 놀고 산책하는 곳이야.", "tip": "p(프)+ark(아크) = park!", "ex": "Let's go to the park. (공원에 가자.)"},
+    {"why": "병원은 hospital! 아플 때 의사 선생님을 만나러 가는 곳이야.", "tip": "hos-pi-tal 세 덩어리로 외워!", "ex": "I go to the hospital. (나는 병원에 가.)"},
+    {"why": "빵집은 bakery! bake(굽다)에 -ry를 붙인 말이야.", "tip": "bake(빵 굽다) → bakery(빵집)! 냄새가 솔솔~", "ex": "The bakery smells good. (빵집에서 좋은 냄새가 나.)"},
+    {"why": "시장은 market! 과일과 채소를 파는 곳이야.", "tip": "마켓! 소리 그대로 market.", "ex": "Mom buys fruit at the market. (엄마는 시장에서 과일을 사.)"},
+    {"why": "기차역은 station! 버스 정류장은 bus stop이라고 해.", "tip": "기차역 = train station!", "ex": "The train station is big. (기차역은 커.)"},
+    {"why": "학교는 school! s-c-h-o-o-l, c 다음에 h가 와.", "tip": "school의 ch는 '크'가 아니라 'ㅋ'에 가까워! skul처럼 들려.", "ex": "I go to school by bus. (나는 버스로 학교에 가.)"},
+    {"why": "음식은 food! f-o-o-d, o가 두 개야.", "tip": "foot(발)은 t로 끝나고, food(음식)는 d로 끝나!", "ex": "I like Korean food. (나는 한식을 좋아해.)"},
+    {"why": "친구는 friend! 내가 아끼는 사람이야.", "tip": "f-r-i-e-n-d! '프렌드' 소리. 철자 조심!", "ex": "She is my best friend. (그녀는 내 가장 친한 친구야.)"},
+    {"why": "글자를 읽는 건 read! 책을 볼 때 쓰는 말이야.", "tip": "read(읽다) ↔ write(쓰다) — 반대말 짝이야!", "ex": "I read books every day. (나는 매일 책을 읽어.)"},
+    {"why": "글씨를 쓰는 건 write! w-r-i-t-e.", "tip": "w는 소리 없이 지나가! '라이트'처럼 들려.", "ex": "Write your name here. (여기에 이름을 써.)"},
+    {"why": "빠르게 달리는 건 run!", "tip": "run(달리다)·walk(걷다)·jump(뛰다)·swim(수영하다) — 몸을 움직이는 동사 친구들!", "ex": "I can run fast. (나는 빨리 달릴 수 있어.)"},
+    {"why": "음식을 먹는 건 eat!", "tip": "eat(먹다) ↔ drink(마시다)!", "ex": "I eat breakfast at seven. (나는 7시에 아침을 먹어.)"},
+    {"why": "물이나 우유를 마시는 건 drink!", "tip": "d-r-i-n-k, '드링크' 소리!", "ex": "I drink milk every morning. (나는 매일 아침 우유를 마셔.)"},
+    {"why": "크기가 큰 건 big!", "tip": "big ↔ small(작은)", "ex": "The elephant is big. (코끼리는 커.)"},
+    {"why": "작은 건 small!", "tip": "small ↔ big! '스몰' 소리.", "ex": "The mouse is small. (쥐는 작아.)"},
+    {"why": "기분이 좋고 행복한 건 happy!", "tip": "happy ↔ sad(슬픈)!", "ex": "I'm happy today. (나는 오늘 행복해.)"},
+    {"why": "빠른 건 fast! 빨리 달리는 것이 fast.", "tip": "fast ↔ slow(느린)", "ex": "The train is fast. (기차는 빨라.)"},
+    {"why": "예쁜 건 pretty! 꽃과 공주님에게 쓰는 말이야.", "tip": "pretty(예쁜) ↔ ugly(못생긴)!", "ex": "The flower is pretty. (꽃은 예뻐.)"},
+    {"why": "I(나는) 뒤에는 am! I am a student.", "tip": "I am / You are / He·She·It is — be동사 짝꿍!", "ex": "I am a student. (나는 학생이야.)"},
+    {"why": "She(그녀)는 한 사람이라 is를 써! She is my sister.", "tip": "He·She·It 뒤에는 is! I 뒤에는 am, You·They 뒤에는 are.", "ex": "She is my sister. (그녀는 내 언니야.)"},
+    {"why": "요일(하루) 앞에는 on을 써! on Monday = 월요일에.", "tip": "요일·날짜 = on / 시각 = at / 달·계절 = in", "ex": "I go to school on Monday. (나는 월요일에 학교에 가.)"},
+    {"why": "It(날씨)은 한 개라서 is! It is sunny today.", "tip": "날씨 말할 때는 항상 It is ~ / It's ~!", "ex": "It is sunny today. (오늘은 맑아.)"},
+    {"why": "몇 시인지 물을 때는 What time is it?", "tip": "time(시간)이 들어가면 시계를 봐!", "ex": "What time is it? — It's eight o'clock. (몇 시야? — 8시야.)"},
+    {"why": "시각을 말할 때는 It's + 숫자 + o'clock!", "tip": "o'clock은 '정각'이라는 뜻! 세 시 정각 = three o'clock.", "ex": "It's seven o'clock. (지금 7시야.)"},
+    {"why": "How's the weather?가 '날씨가 어때?'라는 뜻이야.", "tip": "How's = How is! weather(날씨)가 들어가면 날씨 질문!", "ex": "How's the weather? — It's sunny. (날씨 어때? — 맑아.)"},
+    {"why": "Thank you for ~는 '~해 줘서 고마워'! help는 도움.", "tip": "for 뒤에 고마운 일을 붙여: Thank you for the gift(선물 고마워)!", "ex": "Thank you for your help. (도와줘서 고마워!)"},
+    {"why": "Do you like ~?로 물으면 Do로 대답해: Yes, I do. / No, I don't.", "tip": "Do로 물으면 do로, Are로 물으면 am/is로, Can으로 물으면 can으로 대답!", "ex": "Do you like apples? — Yes, I do. (사과 좋아해? — 응, 좋아해.)"},
+    {"why": "Can으로 물으면 can으로 대답해: Yes, I can. / No, I can't.", "tip": "can은 '~할 수 있다'! 질문과 대답의 첫 단어를 맞춰!", "ex": "Can you swim? — Yes, I can. (수영할 수 있어? — 응, 할 수 있어.)"},
+    {"why": "slowly는 '천천히'! Please speak slowly. = 천천히 말해 주세요.", "tip": "slow(느린) + ly = slowly(천천히)!", "ex": "Please speak slowly. (천천히 말해 주세요.)"},
+    {"why": "What은 '무엇', like는 '좋아하다'! What do you like? = 무엇을 좋아해?", "tip": "What(무엇)·Where(어디)·Who(누구)를 구분해!", "ex": "What do you like? — I like pizza. (뭐 좋아해? — 피자 좋아해.)"},
+    {"why": "wait는 '기다리다', a minute는 '1분'! 그래서 '잠깐만 기다려'.", "tip": "Wait a minute! / Just a minute! 둘 다 '잠깐만!'", "ex": "Wait a minute, please. (잠깐만 기다려 주세요.)"},
+    {"why": "Goodbye는 헤어질 때 하는 인사, '안녕히 가세요'야.", "tip": "만날 때 Hello / 헤어질 때 Goodbye!", "ex": "Goodbye! See you tomorrow. (안녕히 가세요! 내일 봐요.)"},
+    {"why": "화요일은 Tuesday! T-u-e-s-d-a-y.", "tip": "T로 시작하는 요일이 Tuesday(화)와 Thursday(목) 둘이야.", "ex": "We have gym on Tuesday. (우리는 화요일에 체육을 해.)"},
+    {"why": "목요일은 Thursday! Th로 시작해.", "tip": "Tuesday(화)·Wednesday(수)·Thursday(목) — T·W·Th 순서로 외워!", "ex": "Today is Thursday. (오늘은 목요일이야.)"},
+    {"why": "토요일은 Saturday! s-a-t-u-r-d-a-y.", "tip": "S로 시작하는 요일은 Sunday(일)와 Saturday(토)!", "ex": "I play soccer on Saturday. (토요일에 축구를 해.)"},
+    {"why": "cloud(구름)에 -y를 붙여 cloudy, 흐린 날씨야!", "tip": "cloud(구름) → cloudy(흐린)! 하늘에 구름이 잔뜩~", "ex": "It's cloudy today. (오늘은 흐려.)"},
+    {"why": "snow(눈)에 -y를 붙여 snowy, 눈 오는 날씨야!", "tip": "snow(눈) → snowy(눈 오는)!", "ex": "It's snowy outside. (밖에 눈이 와.)"},
+    {"why": "여름은 summer! 덥고 바다에 가는 계절이야.", "tip": "summer(여름)·fall(가을)·winter(겨울)! 여름 방학은 summer vacation!", "ex": "I swim in summer. (나는 여름에 수영해.)"},
+    {"why": "가을은 fall! 미국에서는 autumn이라고도 해.", "tip": "fall은 '떨어지다'라는 뜻도 있어! 낙엽이 떨어지는 계절이 가을.", "ex": "Leaves fall in fall. (가을에는 잎이 떨어져.)"},
+    {"why": "wind(바람)에 -y를 붙여 windy, 바람 부는 날씨야!", "tip": "wind(바람) → windy(바람 부는)!", "ex": "It's windy today. (오늘은 바람이 불어.)"},
+    {"why": "박물관은 museum! 옛날 물건과 그림을 보러 가는 곳이야.", "tip": "mu-se-um, '뮤지엄' 소리!", "ex": "We went to the museum. (우리는 박물관에 갔어.)"},
+    {"why": "은행은 bank! 돈을 넣고 찾는 곳이야.", "tip": "bank와 park는 b와 p만 달라! 소리로 구분해.", "ex": "The bank is next to the park. (은행은 공원 옆에 있어.)"},
+    {"why": "공항은 airport! air(하늘)+port(항구) = 하늘의 항구!", "tip": "air(하늘) + port(항구) = airport!", "ex": "We go to the airport. (우리는 공항에 가.)"},
+    {"why": "해변은 beach! 바다 옆의 모래사장이야.", "tip": "beach(해변)와 peach(복숭아)는 첫 소리만 달라!", "ex": "Let's go to the beach. (바다에 가자.)"},
+    {"why": "방은 room! 내가 자고 공부하는 공간이야.", "tip": "classroom(교실) = class + room!", "ex": "This is my room. (이건 내 방이야.)"},
+    {"why": "창문은 window! 밖을 내다보는 곳이야.", "tip": "win-dow, '윈도우' 소리! 컴퓨터 윈도우와 같은 단어야.", "ex": "Open the window, please. (창문 좀 열어 주세요.)"},
+    {"why": "문은 door! d-o-o-r, o가 두 개야.", "tip": "door(문)와 doll(인형)은 끝 글자가 달라!", "ex": "Close the door, please. (문 좀 닫아 주세요.)"},
+    {"why": "시계는 clock! 벽에 걸린 시계가 clock이야.", "tip": "손목시계는 watch, 벽시계는 clock!", "ex": "Look at the clock. (시계를 봐.)"},
+    {"why": "잠을 자는 건 sleep!", "tip": "s-l-e-e-p, '슬립' 소리! o가 아니라 e가 두 개야.", "ex": "I sleep at nine. (나는 9시에 자.)"},
+    {"why": "노래하다는 sing! 노래는 song, 부르는 건 sing.", "tip": "song(노래)과 sing(노래하다)을 같이 외워!", "ex": "I like to sing. (나는 노래하는 걸 좋아해.)"},
+    {"why": "그림을 그리는 건 draw!", "tip": "d-r-a-w, '드로우' 소리!", "ex": "I draw a cat. (나는 고양이를 그려.)"},
+    {"why": "걷는 건 walk! 빨리 뛰는 건 run.", "tip": "walk(걷다)와 work(일하다)는 모음이 달라! al은 '오' 소리.", "ex": "I walk to school. (나는 걸어서 학교에 가.)"},
+    {"why": "노는 건 play! 게임도 play, 공놀이도 play.", "tip": "p-l-a-y, '플레이' 소리!", "ex": "Let's play together. (같이 놀자.)"},
+    {"why": "길이가 긴 건 long!", "tip": "long ↔ short(짧은)", "ex": "The snake is long. (뱀은 길어.)"},
+    {"why": "짧은 건 short! 길이도, 키도 작으면 short.", "tip": "short ↔ long(긴) / short ↔ tall(키 큰)", "ex": "My hair is short. (내 머리는 짧아.)"},
+    {"why": "배가 고픈 건 hungry! 밥 생각이 날 때 쓰는 말이야.", "tip": "hungry(배고픈)·thirsty(목마른)·sleepy(졸린) — 끝이 모두 -y!", "ex": "I'm hungry. (나 배고파.)"},
+    {"why": "물이 마시고 싶으면 thirsty!", "tip": "thirsty(목마른)는 물💧, hungry(배고픈)는 밥🍚!", "ex": "I'm thirsty. Can I have some water? (나 목말라. 물 좀 마셔도 돼?)"},
+    {"why": "어려운 건 difficult! easy(쉬운)의 반대말이야.", "tip": "difficult ↔ easy! '디피컬트' 소리.", "ex": "This question is difficult. (이 문제는 어려워.)"},
+    {"why": "They(그들)는 여러 명이라서 are를 써! They are my friends.", "tip": "I am / He·She·It is / You·We·They are!", "ex": "They are my friends. (그들은 내 친구야.)"},
+    {"why": "두 마리(복수)면 명사 끝에 -s를 붙여 cats!", "tip": "one cat → two cats! 숫자가 2 이상이면 -s!", "ex": "I have two cats. (나는 고양이 두 마리가 있어.)"},
+    {"why": "My mother는 한 사람이라 동사에 -s를 붙여 cooks!", "tip": "He·She·It 뒤에는 동사에 -s 요정이 붙어!", "ex": "My mother cooks dinner. (엄마는 저녁을 만드셔.)"},
+    {"why": "you와 일반동사(like)로 물을 때는 Do! Do you like pizza?", "tip": "Do you ~? / Does he ~? / Are you ~?", "ex": "Do you like pizza? — Yes, I do. (피자 좋아해? — 응, 좋아해.)"},
+    {"why": "Where는 '어디'! is는 '있어'! 그래서 '도서관이 어디 있어?' (어디 있는지 묻는 말)", "tip": "Where = 어디 / What = 무엇 / When = 언제 / Who = 누구", "ex": "Where is the library? — It's next to the school. (도서관 어디 있어? — 학교 옆에 있어.)"},
+    {"why": "How old는 '몇 살'! 나이를 대답해: I'm eleven years old.", "tip": "old는 '나이 든'이 아니라 '몇 살'을 묻는 말! years old를 붙여.", "ex": "How old are you? — I'm eleven years old. (몇 살이야? — 열한 살이야.)"},
+    {"why": "What's this?는 '이게 뭐야?'! It's a + 이름으로 대답해.", "tip": "this(이것)는 It으로 받아: It's a book.", "ex": "What's this? — It's a pen. (이게 뭐야? — 펜이야.)"},
+    {"why": "Whose는 '누구의'! 소유를 물을 때 쓰는 말이야.", "tip": "Who(누구) vs Whose(누구의) — e가 붙으면 '누구의'!", "ex": "Whose is it? — It's my pencil. (누구 거야? — 내 연필이야.)"},
+    {"why": "Pardon me?는 못 알아들었을 때 '다시 말해 줘?'라고 되묻는 말이야.", "tip": "Pardon me? = Excuse me? = 다시 말씀해 주세요!", "ex": "Pardon me? — I said 'open the door'. (뭐라고? — 문을 열으라고.)"},
+    {"why": "Would you like ~?는 '~할래?'라는 공손한 질문! 받을 땐 Yes, please. 거절은 No, thank you.", "tip": "권하는 말에는 Yes, please! / No, thank you!", "ex": "Would you like some juice? — Yes, please. (주스 좀 마실래? — 응, 좋아.)"},
+    {"why": "How do you feel?은 '기분이 어때?'! feel은 '느끼다'.", "tip": "How are you?(잘 지내?)보다 How do you feel?(기분 어때?)는 기분을 더 콕 묻는 말!", "ex": "How do you feel today? — I'm happy. (오늘 기분 어때? — 행복해.)"},
+    {"why": "Let's + 동사는 '~하자!'라는 뜻! play soccer = 축구하다.", "tip": "Let's go(가자)·Let's eat(먹자)·Let's play(놀자)!", "ex": "Let's play soccer! — Good idea! (축구하자! — 좋은 생각이야!)"},
+    {"why": "How much는 '얼마'! 가격을 물을 때 쓰는 말이야.", "tip": "How many(몇 개) / How much(얼마·가격)!", "ex": "How much is it? — It's five dollars. (얼마야? — 5달러야.)"},
+    {"why": "Where are you from?은 '어디에서 왔어?' 출신을 묻는 말! I'm from + 나라로 대답해.", "tip": "질문에 from이 있으면 대답에도 from!", "ex": "Where are you from? — I'm from Korea. (어디에서 왔어? — 나는 한국에서 왔어.)"},
+    {"why": "What day는 '무슨 요일'! 날짜·요일을 묻는 말이야.", "tip": "day(요일)가 들어가면 요일 질문, time(시각)이 들어가면 시간 질문!", "ex": "What day is it today? — It's Monday. (오늘 무슨 요일이야? — 월요일이야.)"},
+    {"why": "화요일은 Tuesday! T-u-e-s-d-a-y 순서야.", "tip": "T-u-e... '튜' 소리! u가 e보다 먼저 와!", "ex": "Tuesday is the second day of the week. (화요일은 한 주의 둘째 날이야.)"},
+    {"why": "2월은 February! F-e-b-r-u-a-r-y.", "tip": "1월 January · 2월 February — 둘 다 -uary로 끝나!", "ex": "My birthday is in February. (내 생일은 2월에 있어.)"},
+    {"why": "spring(봄)·summer(여름)·winter(겨울)는 계절! Monday는 요일이야.", "tip": "계절 4총사: spring·summer·fall·winter / 요일은 ~day로 끝나!", "ex": "Spring is my favorite season. (봄이 내가 좋아하는 계절이야.)"},
+    {"why": "추운 건 cold! 날씨는 It's로 시작해.", "tip": "cold(추운)·hot(더운)·warm(따뜻한)·cool(시원한)", "ex": "It's cold in winter. (겨울에는 추워.)"},
+    {"why": "따뜻한 건 warm! 많이 덥지 않고 살짝 따뜻한 날씨야.", "tip": "warm(따뜻한) ↔ cool(시원한)!", "ex": "It's warm in spring. (봄에는 따뜻해.)"},
+    {"why": "비 오는 날씨는 rainy! It's rainy. = 비가 와.", "tip": "rain(비) + y = rainy! 날씨 문장은 It's ~!", "ex": "It's rainy. Bring an umbrella. (비가 와. 우산 가져가.)"},
+    {"why": "오늘은 Today, 월요일은 Monday! Today is Monday.가 맞아.", "tip": "Today is + 요일! 순서를 꼭 지켜.", "ex": "Today is Monday. (오늘은 월요일이야.)"},
+    {"why": "우체국은 post office! post는 우편이라는 뜻이야.", "tip": "post(우편) + office(사무실) = 우체국!", "ex": "The post office is near my house. (우체국은 우리 집 근처에 있어.)"},
+    {"why": "식당은 restaurant! 밥을 사 먹는 곳이야.", "tip": "res-tau-rant, '레스토랑' 소리!", "ex": "Let's go to a restaurant. (식당에 가자.)"},
+    {"why": "의사는 doctor! 병원에서 일해.", "tip": "doc-tor, '닥터' 소리!", "ex": "My father is a doctor. (우리 아빠는 의사야.)"},
+    {"why": "선생님은 teacher! teach(가르치다)에 -er를 붙인 말이야.", "tip": "teach(가르치다) + er(하는 사람) = teacher!", "ex": "Our teacher is kind. (우리 선생님은 친절하세요.)"},
+    {"why": "학생은 student! 공부하는 사람이야.", "tip": "stu-dent, '스튜던트' 소리!", "ex": "I'm a student. (나는 학생이야.)"},
+    {"why": "운전사는 driver! drive(운전하다)에 r을 붙인 말이야.", "tip": "drive(운전하다) + r = driver(운전사)!", "ex": "My uncle is a bus driver. (삼촌은 버스 운전사야.)"},
+    {"why": "지갑은 wallet! 돈과 카드를 넣고 다니는 물건이야.", "tip": "wal-let, '월렛' 소리!", "ex": "I lost my wallet. (나는 지갑을 잃어버렸어.)"},
+    {"why": "우산은 umbrella! 비🌧️ 올 때 펼쳐 쓰는 물건이야.", "tip": "um-brel-la, '엄브렐라' 소리! l이 두 개야.", "ex": "Take your umbrella. (우산 챙겨.)"},
+    {"why": "여는 건 open! 반대말 닫는 건 close.", "tip": "Please open the door / Please close the door", "ex": "Open the window, please. (창문 좀 열어 주세요.)"},
+    {"why": "닫는 건 close! open의 반대말이야.", "tip": "close(닫다) ↔ open(열다)", "ex": "Close the door, please. (문 좀 닫아 주세요.)"},
+    {"why": "사는 건 buy! 가게에서 물건을 살 때 쓰는 말이야.", "tip": "buy(사다) ↔ sell(팔다)!", "ex": "I buy a book. (나는 책을 사.)"},
+    {"why": "파는 건 sell! buy의 반대말이야.", "tip": "sell(팔다)과 smell(냄새 맡다)은 첫 소리만 달라!", "ex": "They sell apples. (그들은 사과를 팔아.)"},
+    {"why": "만드는 건 make! 요리도, 공작도 make로 말해.", "tip": "make(만들다)·take(가지다)·bake(굽다)·wake(깨다) — 소리가 비슷해!", "ex": "Let's make a cake. (케이크를 만들자.)"},
+    {"why": "무거운 건 heavy! 들기 힘든 가방이 heavy.", "tip": "heavy(무거운) ↔ light(가벼운)!", "ex": "My bag is heavy. (내 가방은 무거워.)"},
+    {"why": "가벼운 건 light! heavy의 반대말이야.", "tip": "light는 '빛'이라는 뜻도 있어! 두 뜻을 같이 외워.", "ex": "The feather is light. (깃털은 가벼워.)"},
+    {"why": "조용한 건 quiet! 도서관에서는 quiet하게!", "tip": "q-u-i-e-t! '콰이엇' 소리.", "ex": "Be quiet, please. (조용히 해 주세요.)"},
+    {"why": "친절한 건 kind! 마음이 따뜻한 사람에게 쓰는 말이야.", "tip": "kind는 '종류'라는 뜻도 있어! 두 뜻을 같이 외워.", "ex": "She is very kind. (그녀는 아주 친절해.)"},
+    {"why": "시끄러운 건 loud! quiet의 반대말이야.", "tip": "loud(시끄러운) ↔ quiet(조용한)", "ex": "The music is too loud. (음악이 너무 시끄러워.)"},
+    {"why": "She(그녀)는 한 사람이라 동사에 -s! read → reads.", "tip": "every day처럼 반복되면 현재형! She·He 뒤에는 -s.", "ex": "She reads a book every day. (그녀는 매일 책을 읽어.)"},
+    {"why": "can 뒤에는 동사원형 그대로! 그래서 run.", "tip": "can·will 뒤에는 항상 동사원형!", "ex": "I can run fast. (나는 빨리 달릴 수 있어.)"},
+    {"why": "There is + 하나! a cat은 한 마리라서 is.", "tip": "There is a ~(하나) / There are ~s(여러 개)!", "ex": "There is a cat on the sofa. (소파 위에 고양이가 있어.)"},
+    {"why": "Don't 뒤에는 동사원형! 그래서 run.", "tip": "Don't + 동사원형 = ~하지 마!", "ex": "Don't run in the classroom. (교실에서 뛰지 마.)"}
+  ];
+
+  // ===== 초5~6 주관식 36문제 전부 '더 쉽게 설명' (QUESTIONS_G56_INPUT 순서와 1:1) =====
+  const EASY_G56_INPUT = [
+    {"why": "사과는 apple! a-p-p-l-e 다섯 글자야.", "tip": "a 다음에 p가 두 개! a-p-p-l-e.", "ex": "I eat an apple every day. (나는 매일 사과를 먹어.)"},
+    {"why": "물은 water! w-a-t-e-r 다섯 글자야.", "tip": "w(워)+a(어)+ter(터) = water!", "ex": "I drink water. (나는 물을 마셔.)"},
+    {"why": "학교는 school! s-c-h-o-o-l 여섯 글자야.", "tip": "c 다음에 h! o가 두 개야.", "ex": "I go to school by bus. (나는 버스로 학교에 가.)"},
+    {"why": "행복한은 happy! h-a-p-p-y 다섯 글자야.", "tip": "p가 두 개! h-a-p-p-y.", "ex": "I'm happy today. (나는 오늘 행복해.)"},
+    {"why": "책은 book! b-o-o-k 네 글자야.", "tip": "o가 두 개야! b-o-o-k.", "ex": "I read a book. (나는 책을 읽어.)"},
+    {"why": "고양이는 cat! c-a-t 세 글자야.", "tip": "c(크)+a(애)+t(트) = cat!", "ex": "The cat is cute. (고양이는 귀여워.)"},
+    {"why": "별은 star! s-t-a-r 네 글자야.", "tip": "s(스)+t(트)+a(아)+r(르) = star!", "ex": "I see a star. (나는 별을 봐.)"},
+    {"why": "해는 sun! s-u-n 세 글자야.", "tip": "s(스)+u(어)+n(은) = sun!", "ex": "The sun is bright. (해가 환해.)"},
+    {"why": "우산은 umbrella! u-m-b-r-e-l-l-a 여덟 글자야.", "tip": "l이 두 개야! um-brel-la.", "ex": "Take your umbrella. (우산 챙겨.)"},
+    {"why": "자동차는 car! c-a-r 세 글자야.", "tip": "c(크)+a(애)+r(르) = car!", "ex": "My dad drives a car. (우리 아빠는 자동차를 운전해.)"},
+    {"why": "바나나는 banana! b-a-n-a-n-a 여섯 글자야.", "tip": "ba-na-na! a가 세 개야.", "ex": "The monkey likes bananas. (원숭이는 바나나를 좋아해.)"},
+    {"why": "시계는 clock! c-l-o-c-k 다섯 글자야.", "tip": "c가 앞에도 뒤에도! c-l-o-c-k.", "ex": "Look at the clock. (시계를 봐.)"},
+    {"why": "I(나는) 뒤에는 am! I am a student.", "tip": "I am / You are / He·She·It is — be동사 짝꿍!", "ex": "I am a student. (나는 학생이야.)"},
+    {"why": "She(그녀)는 한 사람이라 is를 써! She is my sister.", "tip": "He·She·It 뒤에는 is!", "ex": "She is my sister. (그녀는 내 언니야.)"},
+    {"why": "They(그들)는 여러 명이라서 are를 써! They are my friends.", "tip": "You·We·They 뒤에는 are!", "ex": "They are my friends. (그들은 내 친구야.)"},
+    {"why": "월요일은 Monday! M-o-n-d-a-y 여섯 글자야.", "tip": "Mon(먼) + day(데이) = Monday!", "ex": "Today is Monday. (오늘은 월요일이야.)"},
+    {"why": "날씨는 weather! w-e-a-t-h-e-r 일곱 글자야.", "tip": "th 소리를 꼭 넣어! wea-ther.", "ex": "How is the weather today? (오늘 날씨 어때?)"},
+    {"why": "친구는 friend! f-r-i-e-n-d 여섯 글자야.", "tip": "f-r-i 다음에 e-n-d! 철자를 조심해.", "ex": "She is my best friend. (그녀는 내 가장 친한 친구야.)"},
+    {"why": "도서관은 library! l-i-b-r-a-r-y 일곱 글자야.", "tip": "li-bra-ry 세 덩어리로 외워!", "ex": "I read books at the library. (나는 도서관에서 책을 읽어.)"},
+    {"why": "아침 식사는 breakfast! b-r-e-a-k-f-a-s-t 아홉 글자야.", "tip": "break(깨다) + fast = 아침 식사!", "ex": "I eat breakfast at seven. (나는 7시에 아침을 먹어.)"},
+    {"why": "by + 교통수단 = ~를 타고! by bus = 버스로.", "tip": "by bus(버스로)·by car(차로)·by train(기차로)!", "ex": "I go to school by bus. (나는 버스로 학교에 가.)"},
+    {"why": "눈 오는 날씨는 snowy! snow + y = snowy.", "tip": "snow(눈) → snowy(눈 오는)!", "ex": "It's snowy today. (오늘 눈이 와.)"},
+    {"why": "선생님은 teacher! t-e-a-c-h-e-r 일곱 글자야.", "tip": "teach(가르치다) + er(하는 사람) = teacher!", "ex": "Our teacher is kind. (우리 선생님은 친절하세요.)"},
+    {"why": "가족은 family! f-a-m-i-l-y 여섯 글자야.", "tip": "fa-mi-ly 세 덩어리로 외워!", "ex": "I love my family. (나는 우리 가족을 사랑해.)"},
+    {"why": "숙제는 homework! home(집) + work(일) = 집에서 하는 일!", "tip": "home + work = homework!", "ex": "I do my homework after school. (나는 학교 끝나고 숙제를 해.)"},
+    {"why": "과학은 science! s-c-i-e-n-c-e 일곱 글자야.", "tip": "sci-ence! sc는 스, ci는 시 소리.", "ex": "My favorite subject is science. (내가 좋아하는 과목은 과학이야.)"},
+    {"why": "생일은 birthday! birth(태어남) + day(날) = 생일!", "tip": "Happy birthday!를 떠올려!", "ex": "My birthday is in May. (내 생일은 5월이야.)"},
+    {"why": "계절은 season! s-e-a-s-o-n 여섯 글자야.", "tip": "'씨즌' 소리로 외워: sea-son.", "ex": "There are four seasons in a year. (1년에는 네 계절이 있어.)"},
+    {"why": "이웃은 neighbor! n-e-i-g-h-b-o-r 여덟 글자야. 영국식은 neighbour.", "tip": "neigh-bor! gh는 소리 없이 지나가.", "ex": "Our neighbor is kind. (우리 이웃은 친절해.)"},
+    {"why": "여행은 trip! t-r-i-p 네 글자야.", "tip": "t(트)+r(르)+i(이)+p(프) = trip!", "ex": "We went on a trip to Jeju. (우리는 제주로 여행을 갔어.)"},
+    {"why": "library는 도서관! 책을 빌려 읽는 곳이야.", "tip": "l로 시작하는 긴 단어 = 도서관!", "ex": "I borrowed a book at the library. (나는 도서관에서 책을 빌렸어.)"},
+    {"why": "umbrella는 우산! 비 오는 날 꼭 챙겨.", "tip": "비 오는 날 = umbrella!", "ex": "Take an umbrella. It's rainy. (우산 챙겨. 비 와.)"},
+    {"why": "weather는 날씨! How is the weather?는 날씨 질문.", "tip": "weather(날씨) vs water(물) — th를 기억해!", "ex": "How is the weather today? (오늘 날씨 어때?)"},
+    {"why": "breakfast는 아침 식사! 하루의 첫 끼야.", "tip": "breakfast(아침)·lunch(점심)·dinner(저녁)!", "ex": "I eat breakfast at seven. (나는 7시에 아침을 먹어.)"},
+    {"why": "favorite는 제일 좋아하는! 가장 마음에 드는 것.", "tip": "What's your favorite ~? = 제일 좋아하는 ~가 뭐야?", "ex": "My favorite food is pizza. (내가 제일 좋아하는 음식은 피자야.)"},
+    {"why": "homework는 숙제! home(집) + work(일).", "tip": "home(집)+work(일) = 숙제!", "ex": "I do my homework after school. (나는 학교 끝나고 숙제를 해.)"}
+  ];
+
   const EASY_EXPLAIN = {};
   BASE_QS.forEach((q, i) => { if (EASY_LIST[i]) EASY_EXPLAIN[q.q] = EASY_LIST[i]; });
-  QUESTIONS_G12.forEach((q, i) => { if (EASY_G12[i]) EASY_EXPLAIN[q.q] = EASY_G12[i]; });
+  [[QUESTIONS_G4, EASY_G4], [QUESTIONS_G56_INPUT, EASY_G56_INPUT], [QUESTIONS_G12, EASY_G12]].forEach(pair => {
+    pair[0].forEach((q, i) => { if (pair[1][i]) EASY_EXPLAIN[q.q] = pair[1][i]; });
+  });
   // 이모부 추가문제(customQs)는 EASY_EXPLAIN에 없으므로 easyOf()가 힌트·정답으로 기본 설명을 만들어 준다.
 
 
@@ -10200,8 +9040,8 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       <label class="pedit-field"><span>이름 (최대 8자)</span><input type="text" id="peditName" maxlength="8" value="${escHtml(pm.name)}" autocomplete="off" aria-label="프로필 이름" /></label>
       <div class="pedit-field"><span>학년 (출제 문제 수준)</span>
         <div class="pedit-grades" role="radiogroup" aria-label="학년">
-          <button type="button" class="pedit-grade${pm.grade === 'g12' ? ' on' : ''}" data-pgrade="g12" role="radio" aria-checked="${pm.grade === 'g12' ? 'true' : 'false'}">초1~2</button>
-          <button type="button" class="pedit-grade${pm.grade === 'g56' ? ' on' : ''}" data-pgrade="g56" role="radio" aria-checked="${pm.grade === 'g56' ? 'true' : 'false'}">초5~6</button>
+          <button type="button" class="pedit-grade${pm.grade === 'g12' ? ' on' : ''}" data-pgrade="g12" role="radio" aria-checked="${pm.grade === 'g12' ? 'true' : 'false'}">초1 입문</button>
+          <button type="button" class="pedit-grade${pm.grade === 'g56' ? ' on' : ''}" data-pgrade="g56" role="radio" aria-checked="${pm.grade === 'g56' ? 'true' : 'false'}">초4~6</button>
         </div>
       </div>
       <div class="pedit-field"><span>아바타</span>
@@ -10376,7 +9216,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
   function pickQuestions(n = 24, diffTarget = null) {
     normUsedQ();
     const d = String(diffTarget || currentDiff());
-    const all = [...bankQuestions(), ...customQs]; // 현재 프로필 학년의 문제 은행(초5~6 360 / 초1~2 120) + 이모부 추가문제
+    const all = [...bankQuestions(), ...customQs]; // 현재 프로필 학년의 문제 은행(초4~6 516 / 초1 입문 135) + 이모부 추가문제
     const picked = [];
     const seen = new Set();
     const inBattle = new Set(((battle && Array.isArray(battle.qs)) ? battle.qs : []).map(qKeyOf));
@@ -10500,6 +9340,41 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
   }
 
+  // ── 주관식(type:'input') 채점: 앞뒤 공백·대소문자·문장부호·띄어쓰기를 정리해 비교한다(한글·영문 모두).
+  function isInputQ(q) { return !!(q && q.type === 'input'); }
+  function normAnsKey(v) {
+    let t = String(v == null ? '' : v);
+    try { t = t.normalize('NFKC'); } catch (_) {}
+    t = t.toLowerCase();
+    t = t.replace(/[.,!?;:~'`’‘"·]/g, ' ');
+    return t.replace(/\s+/g, '');
+  }
+  function isCorrectAnswer(q, chosen) {
+    if (!q) return false;
+    if (!isInputQ(q)) return chosen === q.ans;
+    const got = normAnsKey(chosen);
+    if (!got) return false;
+    const ok = [q.ans].concat(Array.isArray(q.accept) ? q.accept : []);
+    return ok.some(a => normAnsKey(a) === got);
+  }
+  // 주관식 입력칸 상태 표시: 정답이면 초록 고정, 오답이면 빨갛게 번쩍하고 비워서 다시 쓰게 한다.
+  function markQuizInput(state) {
+    const inp = document.getElementById('qInput');
+    const sb = document.getElementById('btnQSubmit');
+    if (!inp) return;
+    if (state === 'ok') {
+      inp.classList.remove('ng'); inp.classList.add('ok');
+      inp.disabled = true; inp.readOnly = true;
+      if (sb) { sb.disabled = true; sb.classList.add('ok'); }
+    } else {
+      inp.classList.add('ng');
+      clearTimeout(inp._ngT);
+      inp._ngT = setTimeout(() => { try { inp.classList.remove('ng'); } catch (_) {} }, 650);
+      inp.value = '';
+      try { if (!inp.disabled) inp.focus(); } catch (_) {}
+    }
+  }
+
   function showQuestion() {
     if (battle.idx >= battle.qs.length) battle.qs.push(...pickQuestions(12, battle.diffTarget));
     const q = battle.qs[battle.idx];
@@ -10518,25 +9393,61 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     clearTimeout(fb._t); fb.className = 'fb-strip'; fb.textContent = '';
     const _nq = document.getElementById('btnNextQ'); _nq.style.visibility = 'hidden'; _nq.style.display = 'inline-flex';
 
-    const opts = [...q.opts].sort(() => Math.random() - 0.5);
     const el = document.getElementById('qOpts');
     el.innerHTML = '';
-    opts.forEach((opt, i) => {
-      const b = document.createElement('button');
-      b.className = 'cmd-btn';
-      b.innerHTML = `<span>▶</span><span>${opt}</span>`;
-      b.addEventListener('click', () => handleAnswer(b, opt, q));
-      el.appendChild(b);
-    });
+    el.classList.remove('q-input-mode');
+    if (isInputQ(q)) {
+      // 주관식: 입력칸 + 제출 버튼 (제출 버튼 클릭 · Enter 키 둘 다 지원)
+      el.classList.add('q-input-mode');
+      const row = document.createElement('div');
+      row.className = 'q-input-row';
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.id = 'qInput';
+      inp.className = 'q-input';
+      inp.placeholder = q.placeholder || '답을 입력해 줘!';
+      inp.setAttribute('autocomplete', 'off');
+      inp.setAttribute('autocapitalize', 'none');
+      inp.setAttribute('autocorrect', 'off');
+      inp.setAttribute('spellcheck', 'false');
+      inp.setAttribute('enterkeyhint', 'done');
+      inp.setAttribute('aria-label', '주관식 답 입력');
+      inp.setAttribute('maxlength', '24');
+      const sb = document.createElement('button');
+      sb.type = 'button';
+      sb.id = 'btnQSubmit';
+      sb.className = 'btn btn-blue q-submit';
+      sb.textContent = '제출';
+      const submit = () => {
+        if (!battle || battle.locked || battle.idx >= battle.qs.length) return;
+        if (battle.qs[battle.idx] !== q) return;
+        const raw = String(inp.value || '').trim();
+        if (!raw) { toast('답을 먼저 적어 줘!'); try { inp.focus(); } catch (_) {} return; }
+        handleAnswer(null, raw, q);
+      };
+      sb.addEventListener('click', submit);
+      inp.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; e.preventDefault(); submit(); });
+      row.appendChild(inp); row.appendChild(sb);
+      el.appendChild(row);
+    } else {
+      const opts = [...q.opts].sort(() => Math.random() - 0.5);
+      opts.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.className = 'cmd-btn';
+        b.innerHTML = `<span>▶</span><span>${opt}</span>`;
+        b.addEventListener('click', () => handleAnswer(b, opt, q));
+        el.appendChild(b);
+      });
+    }
   }
 
   function handleAnswer(btn, chosen, q) {
     if (battle.locked) return;
     markUsedQ(q); // 푼 문제는 셔플 덱에 기록 → 한 바퀴 다 풀기 전까지 반복되지 않는다
     const fb = document.getElementById('qFb');
-    if (chosen === q.ans) {
+    if (isCorrectAnswer(q, chosen)) {
       battle.locked = true;
-      btn.classList.add('ok');
+      if (btn) btn.classList.add('ok'); else markQuizInput('ok');
       sfxHit();
       battle.enemyHp = Math.max(0, battle.enemyHp - 1);
       profile.solved += 1;
@@ -10571,8 +9482,8 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       nxt.textContent = battle.enemyHp === 0 ? '포획 도전! →' : '다음 →';
       nxt.style.visibility = 'visible'; nxt.style.display = 'inline-flex';
     } else {
-      btn.classList.add('ng');
-      btn.disabled = true;
+      if (btn) { btn.classList.add('ng'); btn.disabled = true; }
+      else { markQuizInput('ng'); } // 주관식 오답: 입력칸을 비워 다시 쓸 수 있게 둔다
       sfxHurt();
       battle.combo = 0;
       battle.playerHp = Math.max(0, battle.playerHp - 1);
@@ -11545,6 +10456,9 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     return {
       q: src.q, sub: src.sub || '', ans: src.ans,
       opts: Array.isArray(src.opts) ? src.opts.slice() : [],
+      type: src.type === 'input' ? 'input' : 'choice',
+      accept: Array.isArray(src.accept) ? src.accept.slice() : [],
+      placeholder: src.placeholder || '',
       cat: src.cat || '추가', d: Number(src.d) || 1, hint: src.hint || ''
     };
   }
@@ -11609,6 +10523,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       entry.sub = q.sub || '';
       entry.opts = Array.isArray(q.opts) ? q.opts.slice(0, 6) : [];
       entry.ans = q.ans; entry.hint = q.hint || '';
+      if (q.type === 'input') { entry.type = 'input'; entry.accept = Array.isArray(q.accept) ? q.accept.slice(0, 8) : []; entry.placeholder = q.placeholder || ''; }
     }
     profile.wrongNotes[key] = entry;
     saveProfile();
@@ -11624,6 +10539,25 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
   function wnRetryHtml(idx, key, info) {
     const st = wrongRetryState[key];
     if (!st) return '';
+    if (info.type === 'input') {
+      // 주관식 다시 풀기: 직접 써서 제출 (Enter 키도 가능)
+      const done = st.result === 'ok';
+      const cls = done ? ' ok' : (st.result === 'ng' ? ' ng' : '');
+      const fb2 = done
+        ? '완전 이해 완료! 🎉 이 문제는 마스터 완료! 다음에 또 나오면 바로 맞힐 수 있어.'
+        : st.result === 'ng'
+          ? '괜찮아! 다시 쉬운 설명을 보고 해 보자! (🐣 쉬운 설명을 펼쳐 뒀어!)'
+          : '';
+      return `
+      <div class="wn-retry">
+        <div class="wn-retry-title">🔁 다시 풀어 보기 — 답을 직접 써 봐!</div>
+        <div class="wn-retry-input-row">
+          <input type="text" class="q-input wn-input${cls}" data-wn-input="${idx}" placeholder="${escHtml(info.placeholder || '답을 입력해 줘!')}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24" aria-label="주관식 답 입력"${done ? ' disabled readonly' : ''} />
+          <button type="button" class="btn btn-blue btn-sm wn-submit" data-wn-act="typed" data-idx="${idx}"${done ? ' disabled' : ''}>제출</button>
+        </div>
+        ${st.result ? `<div class="wn-retry-fb ${done ? 'ok' : 'ng'}">${fb2}</div>` : ''}
+      </div>`;
+    }
     const rows = st.opts.map((opt, i) => {
       let cls = 'cmd-btn';
       if (st.picked === opt) cls += st.result === 'ok' ? ' ok' : ' ng';
@@ -11708,7 +10642,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     const info = resolveWrongInfo(key, note);
     const st = wrongRetryState[key];
     if (!info || !st) return;
-    if (chosen === info.ans) {
+    if (isCorrectAnswer(info, chosen)) {
       // 정답이면 마스터 완료로 이동! (내가 고른 답 ✕ 칸에는 마지막으로 틀렸던 답이 그대로 남는다)
       note.mastered = true; note.ts = Date.now();
       saveProfile();
@@ -11759,11 +10693,21 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
         } else {
           const entry = wrongNoteEntries().find(x => x.key === key);
           if (!entry) return;
-          const opts = entry.info.opts.length >= 2 ? wnShuffle(entry.info.opts) : [entry.info.ans];
+          const isInp = entry.info.type === 'input';
+          const opts = isInp ? [] : (entry.info.opts.length >= 2 ? wnShuffle(entry.info.opts) : [entry.info.ans]);
           wrongRetryOpen.add(key);
           wrongRetryState[key] = { opts, picked: null, result: null };
         }
         renderWrongNote();
+      } else if (act === 'typed') {
+        // 주관식 다시 풀기: 입력칸에 쓴 답을 채점
+        const st = wrongRetryState[key];
+        if (!st || st.result === 'ok') return;
+        const wrap = btn.closest('.wn-retry');
+        const inp = wrap ? wrap.querySelector('.wn-input') : null;
+        const raw = String(inp ? inp.value : '').trim();
+        if (!raw) { toast('답을 먼저 적어 줘!'); if (inp) { try { inp.focus(); } catch (_) {} } return; }
+        wrongNoteAnswer(key, raw);
       } else if (act === 'pick') {
         const st = wrongRetryState[key];
         if (!st || st.result === 'ok') return;
@@ -11771,6 +10715,19 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
         if (chosen == null) return;
         wrongNoteAnswer(key, chosen);
       }
+    });
+    // 주관식 다시 풀기 입력칸에서 Enter 키로 제출
+    listEl.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+      const t = e.target;
+      if (!t || !t.classList || !t.classList.contains('wn-input')) return;
+      e.preventDefault();
+      const key = renderedWrongKeys[Number(t.dataset.wnInput)];
+      const st = key ? wrongRetryState[key] : null;
+      if (!key || !st || st.result === 'ok') return;
+      const raw = String(t.value || '').trim();
+      if (!raw) { toast('답을 먼저 적어 줘!'); try { t.focus(); } catch (_) {} return; }
+      wrongNoteAnswer(key, raw);
     });
   })();
 
@@ -11800,8 +10757,11 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       return inventory.filter(x => Number(x.id) === nid).length;
     },
     counts: () => ({ sanrio: SANRIO.length, sanrioSkins: SANRIO_SKINS.length, pokemonSkins: SKIN_SHOP.length, allSkins: ALL_SKINS.length,
-      questions: BASE_QS.length + QUESTIONS_G12.length, g56: BASE_QS.length, g12: QUESTIONS_G12.length, totalQuestions: BASE_QS.length + QUESTIONS_G12.length,
-      easyExplain: Object.keys(EASY_EXPLAIN).length, easyTotal: BASE_QS.length + QUESTIONS_G12.length, easyG56: BASE_QS.filter(q => EASY_EXPLAIN[q.q]).length, easyG12: QUESTIONS_G12.filter(q => EASY_EXPLAIN[q.q]).length,
+      questions: BASE_QS_ALL.length, g56: G56_QS_ALL.length, g4: QUESTIONS_G4.length, g56Input: QUESTIONS_G56_INPUT.length, g12: QUESTIONS_G12.length,
+      g12Obj: QUESTIONS_G12.filter(q => q.type !== 'input').length, g12Input: QUESTIONS_G12.filter(q => q.type === 'input').length,
+      totalQuestions: BASE_QS_ALL.length,
+      easyExplain: Object.keys(EASY_EXPLAIN).length, easyTotal: BASE_QS_ALL.length, easyG56: G56_QS_ALL.filter(q => EASY_EXPLAIN[q.q]).length,
+      easyG12: QUESTIONS_G12.filter(q => EASY_EXPLAIN[q.q]).length, easyG4: QUESTIONS_G4.filter(q => EASY_EXPLAIN[q.q]).length, easyG56Input: QUESTIONS_G56_INPUT.filter(q => EASY_EXPLAIN[q.q]).length,
       pokemon: MONS.length, pokemonIds: MONS.map(m => m.id), legacyPokemon: LEGACY_MONS.map(m => m.id), sanrioIds: SANRIO.map(s => s.id) }),
     getState: () => ({ activePid: activePid, profilesMeta: JSON.parse(JSON.stringify(profilesMeta)), inventory: JSON.parse(JSON.stringify(inventory)), dexSeen: dexSeen.slice(), profile: JSON.parse(JSON.stringify(profile)) }),
     getActivePid: () => activePid,
@@ -11818,14 +10778,16 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       return profilesMeta.profiles[pid];
     },
     gradeOf: pid => gradeOf(pid),
-    bank: g => ((g || activeGrade()) === 'g12' ? QUESTIONS_G12 : BASE_QS).map(q => q.q),
+    bank: g => ((g || activeGrade()) === 'g12' ? QUESTIONS_G12 : G56_QS_ALL).map(q => q.q),
     g12Questions: () => JSON.parse(JSON.stringify(QUESTIONS_G12)),
+    g4Questions: () => JSON.parse(JSON.stringify(QUESTIONS_G4)),
+    g56InputQuestions: () => JSON.parse(JSON.stringify(QUESTIONS_G56_INPUT)),
     easyOf: q => EASY_EXPLAIN[q.q] || null,
     setPoints: v => { profile.points = Number(v) || 0; saveProfile(); renderHud(); try { renderShop(); } catch (_) {} },
     setOwnedSkins: ids => { profile.ownedSkins = Array.isArray(ids) ? ids.filter(x => SKIN_MAP[x]).slice() : []; saveProfile(); renderHud(); try { renderShop(); } catch (_) {} },
     giveBalls: (s, m) => { profile.superBalls += Number(s) || 0; profile.masterBalls += Number(m) || 0; saveProfile(); renderHud(); },
-    getBattle: () => battle ? { ans: battle.qs[battle.idx] ? battle.qs[battle.idx].ans : null, enemyHp: battle.enemyHp, idx: battle.idx, monName: battle.mon.name, monId: battle.mon.id } : null,
-    getBattleDeck: () => battle ? battle.qs.map(q => ({ q: q.q, d: q.d, cat: q.cat, ans: q.ans, opts: (q.opts || []).slice() })) : [],
+    getBattle: () => battle ? { ans: battle.qs[battle.idx] ? battle.qs[battle.idx].ans : null, type: battle.qs[battle.idx] ? (battle.qs[battle.idx].type || 'choice') : null, q: battle.qs[battle.idx] ? battle.qs[battle.idx].q : null, enemyHp: battle.enemyHp, idx: battle.idx, monName: battle.mon.name, monId: battle.mon.id } : null,
+    getBattleDeck: () => battle ? battle.qs.map(q => ({ q: q.q, d: q.d, cat: q.cat, type: q.type || 'choice', ans: q.ans, accept: (q.accept || []).slice(), opts: (q.opts || []).slice() })) : [],
     grantSanrio: ids => {
       ids.forEach(id => {
         const nid = Number(id);
