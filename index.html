@@ -1205,6 +1205,9 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
   body.in-battle .fb-strip { margin-top: 6px; padding: 6px 8px; font-size: 12.5px; }
   body.in-battle #btnNextQ { min-height: 42px; margin-top: 6px !important; }
   body.in-battle #btnHint, body.in-battle #btnRun { min-height: 36px; font-size: 12.5px; }
+  body.in-battle .opt-row { gap: 4px; }
+  body.in-battle .opt-row .cmd-btn { padding: 6px 7px; gap: 5px; }
+  body.in-battle .q-sub.has-tts > .tts-btn { width: 26px; height: 26px; font-size: 12px; }
 }
 
 @media (min-width: 620px) {
@@ -1422,6 +1425,37 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
 .tq-card-easy .ee-ex-en { font-size: 12.5px; }
 .tq-card-easy .ee-ex-ko { font-size: 12px; }
 .tq-card-easy .tts-btn { width: 28px; height: 28px; font-size: 13px; }
+
+/* ===== 🔊 객관식 보기 · 문제 서브 · 주관식 힌트 옆 발음 듣기 버튼 (배틀 · 이모부관리 테스트 · 오답노트) ===== */
+.tts-btn[hidden] { display: none !important; }
+/* 객관식 보기: [보기 버튼] [🔊 버튼] 분리 flex 래퍼 — 🔊를 눌러도 보기 버튼 클릭(정답 제출)이 절대 일어나지 않는다 */
+.opt-row { display: flex; align-items: stretch; gap: 5px; min-width: 0; }
+.opt-row .cmd-btn { flex: 1 1 auto; min-width: 0; }
+.opt-row .tts-btn.opt-tts {
+  flex: none; align-self: center; width: 36px; height: 36px; font-size: 15px;
+  background: #FFF6CF; border-color: var(--line); box-shadow: 0 2px 0 #E2B33A;
+}
+.opt-row .tts-btn.opt-tts:active { transform: translateY(1px); box-shadow: 0 1px 0 #E2B33A; }
+.opt-row .tts-btn.opt-tts.tts-play { background: #FFE98F; }
+/* 문제 서브(q.sub) 영어 문장 옆 🔊 (예문 카드와 같은 하늘색) */
+.q-sub.has-tts, .wn-sub.has-tts, .tq-card-sub.has-tts { display: flex; align-items: center; gap: 6px; }
+.q-sub.has-tts .sub-txt, .wn-sub.has-tts .sub-txt, .tq-card-sub.has-tts .sub-txt { flex: 1 1 auto; min-width: 0; }
+.q-sub.has-tts > .tts-btn, .wn-sub.has-tts > .tts-btn, .tq-card-sub.has-tts > .tts-btn {
+  width: 30px; height: 30px; font-size: 13.5px;
+  background: #E6F6FE; border-color: #5FB4DC; box-shadow: 0 2px 0 #7CC4E8;
+}
+.q-sub.has-tts > .tts-btn.tts-play, .wn-sub.has-tts > .tts-btn.tts-play, .tq-card-sub.has-tts > .tts-btn.tts-play { background: #FFE98F; }
+/* 주관식 발음 듣기(힌트): 입력칸·제출 버튼 사이의 둥근 사각 버튼 */
+.q-input-row .tts-btn.q-tts-hint, .wn-retry-input-row .tts-btn.q-tts-hint {
+  flex: none; width: 46px; height: auto; min-height: 44px; align-self: stretch;
+  border-radius: 14px; font-size: 18px;
+}
+.q-input-row .tts-btn.q-tts-hint.tts-play, .wn-retry-input-row .tts-btn.q-tts-hint.tts-play { background: #FFE98F; }
+/* 이모부관리 목록 보기: 정답 줄 옆 🔊 */
+.tq-card-ans.has-tts { display: flex; align-items: center; gap: 6px; }
+.tq-card-ans.has-tts .ans-txt { flex: 1 1 auto; min-width: 0; }
+.tq-card-ans.has-tts > .tts-btn { width: 28px; height: 28px; font-size: 13px; background: #D6F1FF; border-color: #5FB4DC; box-shadow: 0 2px 0 #7CC4E8; }
+.tq-card-ans.has-tts > .tts-btn.tts-play { background: #FFE98F; }
 
 /* ===== 문제풀이 영문 가독성 폰트: 장식/도트 폰트 대신 깔끔한 기본 산세리프 (l·I·b·d·a 구분이 또렷) ===== */
 :root { --font-en: -apple-system, "Segoe UI", "Noto Sans KR", "Apple SD Gothic Neo", "Noto Sans CJK KR", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif; }
@@ -1770,6 +1804,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
             <div id="tqInputRow" style="display:none;">
               <div class="q-input-row">
                 <input type="text" id="tqInput" class="q-input" placeholder="답을 입력해 줘!" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="24" aria-label="주관식 답 입력" />
+                <button type="button" class="tts-btn q-tts-hint" id="tqTtsHint" hidden aria-label="정답 발음 듣기 힌트" title="발음 듣기 힌트">🔊</button>
                 <button type="button" class="btn btn-blue q-submit" id="tqSubmit">제출</button>
               </div>
             </div>
@@ -9833,7 +9868,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     dt.dataset.grade = gNow;
     dt.textContent = `${q.cat ? `[${q.cat}] ` : ''}${gLbl[q.d] || gLbl[1]}`;
     document.getElementById('qText').textContent = q.q;
-    document.getElementById('qSub').textContent = q.sub || '';
+    renderSubWithTts(document.getElementById('qSub'), q.sub || '');
     const fb = document.getElementById('qFb');
     clearTimeout(fb._t); fb.className = 'fb-strip'; fb.textContent = '';
     const _nq = document.getElementById('btnNextQ'); _nq.style.visibility = 'hidden'; _nq.style.display = 'inline-flex';
@@ -9872,16 +9907,26 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       };
       sb.addEventListener('click', submit);
       inp.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; e.preventDefault(); submit(); });
-      row.appendChild(inp); row.appendChild(sb);
+      row.appendChild(inp);
+      const hintHtml = inputHintBtnHtml(q, 'q-tts-hint'); // 🔊 정답 발음 힌트(소리만)
+      if (hintHtml) row.insertAdjacentHTML('beforeend', hintHtml);
+      row.appendChild(sb);
       el.appendChild(row);
     } else {
       const opts = [...q.opts].sort(() => Math.random() - 0.5);
       opts.forEach((opt, i) => {
+        // [보기 버튼] [🔊 버튼] 분리 래퍼: 🔊를 눌러도 보기 클릭(정답 제출)이 절대 일어나지 않는다
+        const row = document.createElement('div');
+        row.className = 'opt-row';
         const b = document.createElement('button');
+        b.type = 'button';
         b.className = 'cmd-btn';
-        b.innerHTML = `<span>▶</span><span>${opt}</span>`;
+        b.innerHTML = `<span>▶</span><span>${escHtml(opt)}</span>`;
         b.addEventListener('click', () => handleAnswer(b, opt, q));
-        el.appendChild(b);
+        row.appendChild(b);
+        const optTts = optTtsHtml(opt);
+        if (optTts) row.insertAdjacentHTML('beforeend', optTts);
+        el.appendChild(row);
       });
     }
   }
@@ -10767,7 +10812,8 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       document.getElementById('tqStep').textContent = '0 / 0';
       badge.className = 'diff-badge d1'; badge.textContent = '문제 없음';
       document.getElementById('tqQ').textContent = '필터를 바꿔서 다시 찾아보세요!';
-      document.getElementById('tqSub').textContent = '';
+      renderSubWithTts(document.getElementById('tqSub'), '');
+      setInputHintBtn(document.getElementById('tqTtsHint'), null);
       optsEl.style.display = 'none';
       inputRow.style.display = 'none';
       tqUpdateNav();
@@ -10780,7 +10826,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     badge.className = `diff-badge ${it.d === 1 ? 'd1' : it.d === 2 ? 'd2' : 'd3'}`;
     badge.textContent = `[${it.cat}] ${TQ_DIFF_LABEL[it.d] || '쉬움'}`;
     document.getElementById('tqQ').textContent = it.q;
-    document.getElementById('tqSub').textContent = it.sub || '';
+    renderSubWithTts(document.getElementById('tqSub'), it.sub || '');
     optsEl.style.display = '';
     optsEl.classList.remove('q-input-mode');
     if (it.isInput) {
@@ -10789,21 +10835,29 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       const inp = document.getElementById('tqInput');
       inp.value = ''; inp.disabled = false; inp.readOnly = false; inp.className = 'q-input';
       inp.placeholder = raw.placeholder || '답을 입력해 줘!';
+      setInputHintBtn(document.getElementById('tqTtsHint'), raw); // 🔊 정답 발음 힌트(소리만)
       const sb = document.getElementById('tqSubmit');
       sb.disabled = false; sb.classList.remove('ok');
     } else {
       inputRow.style.display = 'none';
+      setInputHintBtn(document.getElementById('tqTtsHint'), null);
       const opts = it.opts.length ? it.opts.slice() : [it.ans];
       // 실제 배틀처럼 보기 순서를 섞는다 (한 문제를 보여 주는 동안은 순서 고정)
       for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
       opts.forEach(opt => {
+        // [보기 버튼] [🔊 버튼] 분리 래퍼: 🔊를 눌러도 정답이 제출되지 않는다
+        const row = document.createElement('div');
+        row.className = 'opt-row';
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'cmd-btn';
         b.dataset.opt = opt;
         b.innerHTML = `<span>▶</span><span>${escHtml(opt)}</span>`;
         b.addEventListener('click', () => tqAnswerChoice(b, opt, it));
-        optsEl.appendChild(b);
+        row.appendChild(b);
+        const optTts = optTtsHtml(opt);
+        if (optTts) row.insertAdjacentHTML('beforeend', optTts);
+        optsEl.appendChild(row);
       });
     }
     tqUpdateNav();
@@ -10887,6 +10941,8 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       const optsTxt = (it.type !== 'input' && it.opts.length)
         ? `<div class="tq-card-opts">보기: ${it.opts.map(o => o === it.ans ? `<b>${escHtml(o)}</b> ✓` : escHtml(o)).join(' · ')}</div>`
         : '';
+      const subTts = ttsSubText(it.sub);
+      const ansTts = ttsHasEn(it.ans) ? ttsBtnHtml(String(it.ans).trim(), '정답 발음 듣기', 'ans-tts') : '';
       return `<div class="tq-card">
         <div class="tq-card-top">
           <span class="tq-num">#${i + 1}</span>
@@ -10895,8 +10951,8 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
           <span class="wn-tag ${it.type === 'custom' ? 'count' : ''}">${TQ_TYPE_LABEL[it.type]}</span>
         </div>
         <div class="tq-card-q">${escHtml(it.q)}</div>
-        ${it.sub ? `<div class="tq-card-sub">${escHtml(it.sub)}</div>` : ''}
-        <div class="tq-card-ans">정답: ${escHtml(it.ans)}${acc}</div>
+        ${it.sub ? `<div class="tq-card-sub${subTts ? ' has-tts' : ''}">${subHtmlWithTts(it.sub)}</div>` : ''}
+        <div class="tq-card-ans${ansTts ? ' has-tts' : ''}"><span class="ans-txt">정답: ${escHtml(it.ans)}${acc}</span>${ansTts}</div>
         ${optsTxt}
         <div class="tq-card-easy">${easyTierHtml(e)}</div>
       </div>`;
@@ -11271,12 +11327,68 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     const ex = easyExParts(e && e.ex);
     return String(ex.en || '').replace(/[—–]/g, ',').trim();
   }
-  function ttsBtnHtml(text, label) {
+  function ttsBtnHtml(text, label, extraCls) {
     if (!TTS_SUPPORTED) return ''; // 미지원 브라우저: 버튼 자체를 그리지 않아 깨지지 않음
     const t = String(text == null ? '' : text).trim();
     if (!t) return '';
     const lb = label || '발음 듣기';
-    return `<button type="button" class="tts-btn" data-tts="${escHtml(t)}" aria-label="${escHtml(lb)}" title="${escHtml(lb)}">🔊</button>`;
+    return `<button type="button" class="tts-btn${extraCls ? ' ' + extraCls : ''}" data-tts="${escHtml(t)}" aria-label="${escHtml(lb)}" title="${escHtml(lb)}">🔊</button>`;
+  }
+
+  // ===== 🔊 문제 풀이 화면(객관식 보기 · 문제 서브 · 주관식 힌트) 도우미 =====
+  const TTS_HANGUL_RE = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]/;
+  // 보기·정답처럼 짧은 텍스트: 알파벳이 들어 있으면 영어로 읽어 준다(한글 보기·숫자만 있는 보기는 제외).
+  function ttsHasEn(s) { return /[A-Za-z]/.test(String(s == null ? '' : s)); }
+  // 객관식 보기 오른쪽에 붙는 🔊 버튼 HTML. 보기 버튼과 별도의 <button>으로 분리해
+  // 🔊를 눌러도 보기 클릭(=정답 제출)이 절대 일어나지 않는다.
+  function optTtsHtml(opt) {
+    const t = String(opt == null ? '' : opt).trim();
+    if (!ttsHasEn(t)) return '';
+    return ttsBtnHtml(t, `${t.length > 22 ? t.slice(0, 22) + '…' : t} 발음 듣기`, 'opt-tts');
+  }
+  // 문제 서브(q.sub): 한글 설명이 섞이지 않은 영어 문장만 읽는다. 빈칸 ____는 'blank'로 바꾸고,
+  // 'A → ?' 같은 한 글자 퀴즈는 읽지 않는다.
+  function ttsSubText(sub) {
+    const t = String(sub == null ? '' : sub).replace(/\s+/g, ' ').trim();
+    if (!t || TTS_HANGUL_RE.test(t)) return '';
+    if (!/[A-Za-z]{2,}/.test(t)) return '';
+    return t.replace(/_{2,}/g, ' blank ').replace(/\s+([.,!?;:])/g, '$1').replace(/\s+/g, ' ').trim();
+  }
+  function subHtmlWithTts(sub) {
+    const t = String(sub == null ? '' : sub);
+    const say = ttsSubText(t);
+    if (!say) return escHtml(t);
+    return `<span class="sub-txt">${escHtml(t)}</span>${ttsBtnHtml(say, '문장 발음 듣기', 'sub-tts')}`;
+  }
+  function renderSubWithTts(el, sub) {
+    if (!el) return;
+    const t = String(sub == null ? '' : sub);
+    if (ttsSubText(t)) { el.innerHTML = subHtmlWithTts(t); el.classList.add('has-tts'); }
+    else { el.textContent = t; el.classList.remove('has-tts'); }
+  }
+  // 주관식 발음 힌트: 정답 영어 단어(easy.tts || easy.key || q.ans)를 소리로만 들려준다(글자는 노출하지 않음).
+  // 한글 뜻을 묻는 문제처럼 정답이 한글이면 easy.key의 영어 단어를 읽어 준다.
+  function inputHintTts(q) {
+    if (!q) return '';
+    const e = (typeof easyOf === 'function' ? easyOf(q) : null) || {};
+    const cands = [e.tts, e.key, q.ans];
+    for (const c of cands) {
+      const s = String(c == null ? '' : c).trim();
+      if (ttsHasEn(s)) return s;
+    }
+    return '';
+  }
+  function inputHintBtnHtml(q, extraCls) {
+    const t = inputHintTts(q);
+    if (!t) return '';
+    return ttsBtnHtml(t, '정답 발음 듣기 힌트', extraCls || 'q-tts-hint');
+  }
+  // 이모부관리 테스트 입력칸 옆 고정 🔊 버튼(#tqTtsHint)의 표시·문구를 문제에 맞게 바꾼다.
+  function setInputHintBtn(btn, q) {
+    if (!btn) return;
+    const t = q ? inputHintTts(q) : '';
+    if (t && TTS_SUPPORTED) { btn.hidden = false; btn.setAttribute('data-tts', t); }
+    else { btn.hidden = true; btn.removeAttribute('data-tts'); }
   }
   function easyTierHtml(e) {
     e = e || {};
@@ -11378,6 +11490,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
         <div class="wn-retry-title">🔁 다시 풀어 보기 — 답을 직접 써 봐!</div>
         <div class="wn-retry-input-row">
           <input type="text" class="q-input wn-input${cls}" data-wn-input="${idx}" placeholder="${escHtml(info.placeholder || '답을 입력해 줘!')}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24" aria-label="주관식 답 입력"${done ? ' disabled readonly' : ''} />
+          ${inputHintBtnHtml(info, 'q-tts-hint')}
           <button type="button" class="btn btn-blue btn-sm wn-submit" data-wn-act="typed" data-idx="${idx}"${done ? ' disabled' : ''}>제출</button>
         </div>
         ${st.result ? `<div class="wn-retry-fb ${done ? 'ok' : 'ng'}">${fb2}</div>` : ''}
@@ -11388,7 +11501,8 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       if (st.picked === opt) cls += st.result === 'ok' ? ' ok' : ' ng';
       else if (st.result === 'ng' && opt === info.ans) cls += ' ok'; // 오답이면 정답도 함께 표시
       const dis = (st.result === 'ok' || st.picked === opt) ? ' disabled' : '';
-      return `<button type="button" class="${cls}" data-wn-act="pick" data-idx="${idx}" data-oi="${i}"${dis}><span>▶</span><span>${escHtml(opt)}</span></button>`;
+      // [보기 버튼] [🔊 버튼] 분리 래퍼: 🔊를 눌러도 보기 클릭(정답 제출)이 일어나지 않는다
+      return `<div class="opt-row"><button type="button" class="${cls}" data-wn-act="pick" data-idx="${idx}" data-oi="${i}"${dis}><span>▶</span><span>${escHtml(opt)}</span></button>${optTtsHtml(opt)}</div>`;
     }).join('');
     const fb = st.result === 'ok'
       ? '완전 이해 완료! 🎉 이 문제는 마스터 완료! 다음에 또 나오면 바로 맞힐 수 있어.'
@@ -11418,7 +11532,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
           ${mastered ? '<span class="wn-count done">✓ 마스터</span>' : `<span class="wn-count">${count}번 틀림</span>`}
         </div>
         <div class="wn-q">${escHtml(info.q)}</div>
-        ${info.sub ? `<div class="wn-sub">${escHtml(info.sub)}</div>` : ''}
+        ${info.sub ? `<div class="wn-sub${ttsSubText(info.sub) ? ' has-tts' : ''}">${subHtmlWithTts(info.sub)}</div>` : ''}
         <div class="wn-compare">
           <div class="wn-cmp wn-cmp-pick"><span class="wn-cmp-ico">✕</span><span class="wn-cmp-lbl">내 답</span><span class="wn-cmp-val">${escHtml(pick)}</span></div>
           <div class="wn-cmp wn-cmp-right"><span class="wn-cmp-ico">✓</span><span class="wn-cmp-lbl">정답</span><span class="wn-cmp-val">${escHtml(info.ans)}</span></div>
