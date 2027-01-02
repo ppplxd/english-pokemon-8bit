@@ -1573,7 +1573,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
         <div class="battle-meta">
           <span id="catchRateStrip">포획 확률 90%</span>
           <span id="comboStrip">COMBO 0</span>
-          <span id="paidStrip">오늘 0/20 목표 · 유급 0/40</span>
+          <span id="paidStrip">오늘 0/20 목표 · 적립 0/500원 · 유급 0/40 · 0P</span>
         </div>
       </div>
 
@@ -1619,7 +1619,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       <span class="sstat exp"><span>EXP</span><span class="exp-bg"><span class="exp-fill" data-st="xpfill" style="width:20%"></span></span><span data-st="xptxt">20/100</span></span>
       <span class="sstat"><span class="coin-dot"></span><span data-st="coins">150</span> 코인</span>
       <span class="sstat">보유 <b data-st="caught">2마리</b></span>
-      <span class="sstat">오늘 유급 <b data-st="paid">0/40</b></span>
+      <span class="sstat" title="오늘 적립 한도 500원 (유급 40문제)">오늘 <b data-st="dailypts">0/500원</b></span>
     </div>
     <div class="subtabs">
       <button class="subtab active" data-sub="party">파티 (<span id="cntParty">0</span>/6)</button>
@@ -1660,7 +1660,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       <span class="sstat exp"><span>EXP</span><span class="exp-bg"><span class="exp-fill" data-st="xpfill" style="width:20%"></span></span><span data-st="xptxt">20/100</span></span>
       <span class="sstat"><span class="coin-dot"></span><span data-st="coins">150</span> 코인</span>
       <span class="sstat">보유 <b data-st="caught">2마리</b></span>
-      <span class="sstat">오늘 유급 <b data-st="paid">0/40</b></span>
+      <span class="sstat" title="오늘 적립 한도 500원 (유급 40문제)">오늘 <b data-st="dailypts">0/500원</b></span>
     </div>
     <div class="px-box">
       <div class="wn-summary">
@@ -1682,7 +1682,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       <span class="sstat exp"><span>EXP</span><span class="exp-bg"><span class="exp-fill" data-st="xpfill" style="width:20%"></span></span><span data-st="xptxt">20/100</span></span>
       <span class="sstat"><span class="coin-dot"></span><span data-st="coins">150</span> 코인</span>
       <span class="sstat">보유 <b data-st="caught">2마리</b></span>
-      <span class="sstat">오늘 유급 <b data-st="paid">0/40</b></span>
+      <span class="sstat" title="오늘 적립 한도 500원 (유급 40문제)">오늘 <b data-st="dailypts">0/500원</b></span>
     </div>
     <div class="shop-chips" id="shopChips" aria-label="보상샵 구분">
       <button type="button" class="wn-chip active" data-sf="all">전체</button>
@@ -1866,7 +1866,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
         <div class="hub-grid" style="margin-bottom:9px;grid-template-columns:1fr;">
           <div class="hub-stat"><span>현실 포인트 (1P = 1원)</span><b id="adPoints">0P (0원)</b></div>
           <div class="hub-stat"><span>게임 코인 (게임 아이템 전용)</span><b id="adCoins">150C</b></div>
-          <div class="hub-stat"><span>오늘 정답 · 유급</span><b id="adDaily">0/20 · 0/40</b></div>
+          <div class="hub-stat"><span>오늘 정답 · 유급 · 적립</span><b id="adDaily">0/20 · 0/40 · 오늘 적립 0/500P</b></div>
         </div>
         <div style="font-size:12.5px;font-weight:700;margin-bottom:5px;">현실 포인트 (1P = 1원) — 현금 보상 전용</div>
         <div style="display:flex;gap:6px;margin-bottom:7px;">
@@ -2020,7 +2020,8 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
         <div class="rc-head"><span class="rc-ico rc-i-point">💎</span><span class="rc-title">포인트 (1P = 1원)</span></div>
         <div class="rc-line">쉬움 <b>+5P</b> · 보통 <b>+10P</b> · 어려움 <b>+15P</b></div>
         <div class="rc-line">하루 <b>20문제 달성 +50P</b> · <b>5일 연속 +200P</b></div>
-        <div class="rc-note">유급은 하루 40문제까지</div>
+        <div class="rc-line">하루 최대 <b>500원</b> (정답+일일 목표 합산 · 5일 연속 +200P 별도)</div>
+        <div class="rc-note">유급은 하루 40문제까지 · 500원 한도에 먼저 닿으면 포인트만 멈춰요 (문제·코인·포획은 계속!)</div>
       </div>
       <div class="rule-card">
         <div class="rc-head"><span class="rc-ico rc-i-coin">🪙</span><span class="rc-title">게임 코인</span></div>
@@ -2548,7 +2549,8 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
   // ===== 보상 체계: 1P = 1원 (현실 포인트) / 게임 코인 분리 =====
   const POINTS_PER_WON = 1;          // 1P = 1원
   const POINT_RULES = { 1: 5, 2: 10, 3: 15 }; // 쉬움 +5P / 보통 +10P / 어려움 +15P
-  const DAILY_PAID_LIMIT = 40;       // 하루 유급 상한: 포인트를 주는 정답 최대 40문제
+  const DAILY_PAID_LIMIT = 40;       // 하루 유급 상한: 포인트를 주는 정답 최대 40문제 (보조 한도)
+  const DAILY_POINT_LIMIT = 500;     // 하루 최대 적립 한도: 정답 포인트 + 일일 목표 보너스 합산 500P(=500원)
   const DAILY_GOAL = 20;             // 일일 목표: 오늘 정답 20문제
   const DAILY_GOAL_BONUS = 50;       // 목표 달성 하루 1회 +50P
   const STREAK_EVERY = 5;            // 5일 연속 출석마다
@@ -2713,6 +2715,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     hints: 2, superBalls: 1, masterBalls: 0,
     solved: 0, correct: 0, lastDay: '',
     points: 0, dailyPaid: 0, dailyPaidDay: '', dailyCorrect: 0,
+    dailyPoints: 0, dailyPointsDay: '',
     dailyGoalBonusDay: '', lastStreakBonus: '',
     ownedSkins: [], equippedSkin: {},
     wrongNotes: {}
@@ -2721,10 +2724,10 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
   function normalizeProfile(raw) {
     const src = (raw && typeof raw === 'object') ? raw : {};
     const out = Object.assign({}, PROFILE_DEFAULTS, src);
-    ['lv','xp','coins','streak','hints','superBalls','masterBalls','solved','correct','points','dailyPaid','dailyCorrect'].forEach(k => {
+    ['lv','xp','coins','streak','hints','superBalls','masterBalls','solved','correct','points','dailyPaid','dailyCorrect','dailyPoints'].forEach(k => {
       const n = Number(out[k]); out[k] = Number.isFinite(n) ? n : PROFILE_DEFAULTS[k];
     });
-    ['lastDay','dailyPaidDay','dailyGoalBonusDay','lastStreakBonus'].forEach(k => {
+    ['lastDay','dailyPaidDay','dailyPointsDay','dailyGoalBonusDay','lastStreakBonus'].forEach(k => {
       if (typeof out[k] !== 'string') out[k] = '';
     });
     // 오답노트: 문제별 키(q.id || q.q) → { id, lastPick, count, mastered, ts } (+ 추가문제는 q·opts·ans·cat·d·sub·hint 스냅샷)
@@ -9120,7 +9123,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     const v = Number(n);
     return (Number.isFinite(v) ? Math.round(v) : 0).toLocaleString('ko-KR');
   }
-  // 날짜가 바뀌면 하루 카운터(유급 정답·오늘 정답)를 새로 시작
+  // 날짜가 바뀌면 하루 카운터(유급 정답·오늘 정답·오늘 적립 포인트)를 새로 시작
   function ensureDailyProfile() {
     const today = todayKey();
     if (profile.dailyPaidDay !== today) {
@@ -9128,26 +9131,44 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       profile.dailyPaid = 0;
       profile.dailyCorrect = 0;
     }
+    if (profile.dailyPointsDay !== today) {
+      profile.dailyPointsDay = today;
+      profile.dailyPoints = 0;
+    }
     return today;
   }
-  // 정답 1문제에 대한 현실 포인트 적립. 반환값으로 실제 지급량/상한/목표 보너스를 알려 준다.
+  // 정답 1문제에 대한 현실 포인트 적립 (정답 포인트 + 일일 목표 보너스 합산 하루 최대 DAILY_POINT_LIMIT=500P).
+  // 반환값으로 실제 지급량/상한/부분지급/목표 보너스를 알려 준다. 문제 풀이·XP·코인·포획은 한도와 무관하게 그대로 진행.
   function awardCorrectPoints(difficulty) {
     const today = ensureDailyProfile();
     profile.dailyCorrect += 1;
-    const base = POINT_RULES[difficulty] || POINT_RULES[1];
-    let gained = 0, capped = false;
-    if (profile.dailyPaid < DAILY_PAID_LIMIT) {
-      gained = base; profile.dailyPaid += 1; profile.points += gained;
+    const rawPts = POINT_RULES[difficulty] || POINT_RULES[1];
+    let gained = 0, capReason = ''; // '' | 'points'(500P 한도) | 'paid'(유급 40문제 한도)
+    if (profile.dailyPaid >= DAILY_PAID_LIMIT) {
+      capReason = (DAILY_POINT_LIMIT - profile.dailyPoints) <= 0 ? 'points' : 'paid';
     } else {
-      capped = true;
+      const remain = Math.max(0, DAILY_POINT_LIMIT - profile.dailyPoints);
+      gained = Math.min(rawPts, remain);
+      if (gained > 0) {
+        profile.points += gained; profile.dailyPoints += gained; profile.dailyPaid += 1;
+      }
+      if (remain <= 0) capReason = 'points';
+      else if (gained < rawPts) capReason = 'points';
     }
-    let goalBonus = 0;
+    const partial = gained > 0 && gained < rawPts;
+    const capped = gained === 0;
+    let goalBonus = 0, goalCapped = false;
     if (profile.dailyCorrect >= DAILY_GOAL && profile.dailyGoalBonusDay !== today) {
       profile.dailyGoalBonusDay = today;
-      goalBonus = DAILY_GOAL_BONUS;
-      profile.points += goalBonus;
+      const remain = Math.max(0, DAILY_POINT_LIMIT - profile.dailyPoints);
+      goalBonus = Math.min(DAILY_GOAL_BONUS, remain);
+      if (goalBonus > 0) {
+        profile.points += goalBonus; profile.dailyPoints += goalBonus;
+      } else {
+        goalCapped = true;
+      }
     }
-    return { gained, capped, goalBonus };
+    return { gained, rawPts, capped, partial, capReason, goalBonus, goalCapped };
   }
   function toast(msg) {
     const el = document.getElementById('toast');
@@ -9313,8 +9334,11 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     if (!bubble) return;
     ensureDailyProfile();
     const dc = Number(profile.dailyCorrect) || 0;
-    if (dc < DAILY_GOAL) bubble.innerHTML = `${DAILY_GOAL - dc}문제만 더 풀면 <b>+${DAILY_GOAL_BONUS}원!</b>`;
-    else if (dc < DAILY_PAID_LIMIT) bubble.innerHTML = `오늘 목표 달성! 🎉 유급 ${DAILY_PAID_LIMIT - dc}문제 남음!`;
+    const dpNow = Number(profile.dailyPoints) || 0;
+    const ptRemain = Math.max(0, DAILY_POINT_LIMIT - dpNow);
+    if (ptRemain <= 0) bubble.innerHTML = `오늘 <b>${DAILY_POINT_LIMIT}원</b> 한도 도달! 🎉 내일 또 만나! 🌟`;
+    else if (dc < DAILY_GOAL) bubble.innerHTML = `${DAILY_GOAL - dc}문제만 더 풀면 <b>+${Math.min(DAILY_GOAL_BONUS, ptRemain)}원!</b>`;
+    else if (dc < DAILY_PAID_LIMIT) bubble.innerHTML = `오늘 목표 달성! 🎉 오늘 ${ptRemain}원 더 받을 수 있어!`;
     else bubble.innerHTML = `오늘 ${DAILY_PAID_LIMIT}문제 완주! 내일 또 만나! 🌟`;
     layoutHomeBubble();
     const gn = document.getElementById('goalNow');
@@ -9373,7 +9397,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     const goalNow = Math.min(profile.dailyCorrect, DAILY_GOAL);
     const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
     set('hudPoints', fmtNum(profile.points));
-    set('paidStrip', `오늘 ${goalNow}/${DAILY_GOAL} 목표 · 유급 ${profile.dailyPaid}/${DAILY_PAID_LIMIT} · ${fmtNum(profile.points)}P`);
+    set('paidStrip', `오늘 ${goalNow}/${DAILY_GOAL} 목표 · 적립 ${profile.dailyPoints}/${DAILY_POINT_LIMIT}원 · 유급 ${profile.dailyPaid}/${DAILY_PAID_LIMIT} · ${fmtNum(profile.points)}P`);
     set('shopPoints', `${fmtNum(profile.points)}P = ${fmtNum(profile.points * POINTS_PER_WON)}원`);
   }
   function renderStatStrip() {
@@ -9384,6 +9408,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     setAll('coins', fmtNum(profile.coins));
     setAll('caught', `${inventory.length}마리`);
     setAll('paid', `${profile.dailyPaid}/${DAILY_PAID_LIMIT}`);
+    setAll('dailypts', `${profile.dailyPoints}/${DAILY_POINT_LIMIT}원`);
   }
   function renderHud() {
     try { updateProfileChip(); } catch (_) {}
@@ -9953,9 +9978,17 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       battle.enemyHp = Math.max(0, battle.enemyHp - 1);
       profile.solved += 1;
       const pt = awardCorrectPoints(q.d);
-      const ptTxt = pt.gained > 0 ? ` +${pt.gained}P(${pt.gained * POINTS_PER_WON}원)` : '';
-      const capTxt = pt.capped ? ` · 오늘 유급 ${DAILY_PAID_LIMIT}문제 완료, P는 내일 또!` : '';
-      const goalTxt = pt.goalBonus ? ` ★ 목표 ${DAILY_GOAL}문제 달성 +${pt.goalBonus}P!` : '';
+      const ptTxt = pt.gained > 0 ? (pt.partial ? ` +${pt.gained}P(${pt.gained * POINTS_PER_WON}원 · 일일한도)` : ` +${pt.gained}P(${pt.gained * POINTS_PER_WON}원)`) : '';
+      const capTxt = pt.capped
+        ? (pt.capReason === 'points' ? ` · 오늘 ${DAILY_POINT_LIMIT}원 한도 도달! P는 내일 또!` : ` · 오늘 유급 ${DAILY_PAID_LIMIT}문제 완료, P는 내일 또!`)
+        : (pt.partial ? ` · 오늘 ${DAILY_POINT_LIMIT}원 한도 꽉 참!` : '');
+      const goalTxt = pt.goalBonus
+        ? (pt.goalBonus < DAILY_GOAL_BONUS ? ` ★ 목표 ${DAILY_GOAL}문제 달성 +${pt.goalBonus}P(일일한도)!` : ` ★ 목표 ${DAILY_GOAL}문제 달성 +${pt.goalBonus}P!`)
+        : (pt.goalCapped ? ` ★ 목표 ${DAILY_GOAL}문제 달성! (오늘 ${DAILY_POINT_LIMIT}원 한도 꽉 참)` : '');
+      const logFull = pt.gained === pt.rawPts;
+      const logPartial = pt.gained > 0 && pt.gained < pt.rawPts;
+      const logCap = pt.gained === 0 ? (pt.capReason === 'points' ? `정답 (일일 ${DAILY_POINT_LIMIT}원 한도 도달)` : '정답 (유급 한도 초과)') : '';
+      const logPartialTxt = `정답 (+${pt.gained}P · 일일한도)`;
       if (!battle.wrongOnce) {
         battle.combo += 1;
         profile.correct += 1;
@@ -9963,17 +9996,24 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
         profile.coins += (6 + bonus);
         addXp(8 + bonus);
         fb.textContent = `효과는 굉장했다! 상대 HP -1 (+${6 + bonus}코인 +${8 + bonus}XP${ptTxt})${capTxt}${goalTxt}`;
-        SYNC.log('학습', `[${q.cat || '영어'}] ${q.q} (답: ${q.ans})`, pt.gained > 0 ? `정답 (+${pt.gained}P)` : '정답 (유급 한도 초과)', 6 + bonus);
+        SYNC.log('학습', `[${q.cat || '영어'}] ${q.q} (답: ${q.ans})`, logFull ? `정답 (+${pt.gained}P)` : logPartial ? logPartialTxt : logCap, 6 + bonus);
       } else {
         battle.combo = 0;
         profile.coins += 3;
         addXp(4);
         fb.textContent = `반격 성공! 상대 HP -1 (+3코인 +4XP${ptTxt})${capTxt}${goalTxt}`;
-        SYNC.log('학습', `[${q.cat || '영어'}] ${q.q} (답: ${q.ans})`, pt.gained > 0 ? `정답(재시도) (+${pt.gained}P)` : '정답(재시도) (유급 한도 초과)', 3);
+        SYNC.log('학습', `[${q.cat || '영어'}] ${q.q} (답: ${q.ans})`, logFull ? `정답(재시도) (+${pt.gained}P)` : logPartial ? `정답(재시도) (+${pt.gained}P · 일일한도)` : (pt.capReason === 'points' ? `정답(재시도) (일일 ${DAILY_POINT_LIMIT}원 한도 도달)` : '정답(재시도) (유급 한도 초과)'), 3);
       }
       if (pt.goalBonus) {
         SYNC.log('포인트', `일일 목표 ${DAILY_GOAL}문제 달성 보너스`, `보너스 (+${pt.goalBonus}P)`, 0);
-        setTimeout(() => toast(`일일 목표 ${DAILY_GOAL}문제 달성! +${pt.goalBonus}P 보너스!`), 450);
+        setTimeout(() => toast(pt.goalBonus < DAILY_GOAL_BONUS ? `일일 목표 ${DAILY_GOAL}문제 달성! +${pt.goalBonus}P (오늘 한도 적용!)` : `일일 목표 ${DAILY_GOAL}문제 달성! +${pt.goalBonus}P 보너스!`), 450);
+      } else if (pt.goalCapped) {
+        SYNC.log('포인트', `일일 목표 ${DAILY_GOAL}문제 달성 보너스`, `보너스 0P (일일 ${DAILY_POINT_LIMIT}원 한도 도달)`, 0);
+        setTimeout(() => toast(`일일 목표 ${DAILY_GOAL}문제 달성! 오늘 ${DAILY_POINT_LIMIT}원 한도는 이미 꽉 찼어요`), 450);
+      } else if (pt.partial) {
+        setTimeout(() => toast(`오늘 ${DAILY_POINT_LIMIT}원 한도 도달! 문제는 계속 풀고 코인·포획도 그대로!`), 300);
+      } else if (pt.capped && pt.capReason === 'points') {
+        setTimeout(() => toast(`오늘 ${DAILY_POINT_LIMIT}원 한도 도달! 내일 또 받자!`), 300);
       }
       showFx('enemy', battle.combo >= 3 ? 'CRITICAL -1!' : 'HP -1');
       saveProfile();
@@ -10667,7 +10707,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     document.getElementById('adPoints').textContent = `${fmtNum(profile.points)}P (${fmtNum(profile.points * POINTS_PER_WON)}원)`;
     document.getElementById('adCoins').textContent = `${profile.coins}C`;
     ensureDailyProfile();
-    document.getElementById('adDaily').textContent = `${Math.min(profile.dailyCorrect, DAILY_GOAL)}/${DAILY_GOAL} · ${profile.dailyPaid}/${DAILY_PAID_LIMIT}`;
+    document.getElementById('adDaily').textContent = `${Math.min(profile.dailyCorrect, DAILY_GOAL)}/${DAILY_GOAL} · ${profile.dailyPaid}/${DAILY_PAID_LIMIT} · 오늘 적립 ${profile.dailyPoints}/${DAILY_POINT_LIMIT}P`;
     fillProgressForm(false);
     const ar = document.getElementById('adReqList');
     if (!requests.length) ar.innerHTML = `<p class="sub" style="margin:0;">대기 중인 보상 요청 없음</p>`;
@@ -11116,11 +11156,11 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
   // 이모부관리: 초기화 (조카 전달 준비) — window.confirm 대신 인앱 2단계 확인 모달
   const RESET_CONFIRM = {
     today: { ico: '📅', title: '오늘 문제 수만 0으로 되돌릴까요?', ok: '0으로 초기화',
-      desc: '오늘 정답 수 · 오늘 유급 수 · 오늘 목표 보너스 기록만 0으로 지워요. 레벨·포인트·코인·오답노트는 그대로예요.' },
+      desc: '오늘 정답 수 · 오늘 유급 수 · 오늘 적립(하루 500원 한도) · 오늘 목표 보너스 기록만 0으로 지워요. 레벨·포인트·코인·오답노트는 그대로예요.' },
     wrong: { ico: '📒', title: '오답노트만 비울까요?', ok: '오답노트 비우기',
       desc: '틀린 문제 기록을 모두 지우고 오답 배지를 0으로 숨겨요. 레벨·포인트·코인은 그대로예요.' },
     all: { ico: '🧹', title: '처음 상태로 전체 초기화할까요?', ok: '진짜 초기화',
-      desc: 'LV.1 · EXP 0 · 포인트 0원 · 코인 0 · 연속 0일 · 오늘 0/20 · 유급 0/40 · 오답노트 비움 · 총 풀이/정답 0 · 파트너 헬로키티 1마리(LV.1, No.S01)로 되돌리고 산리오 친구·구매한 스킨·셔플 덱 기록까지 모두 리셋한 뒤 구글 시트에도 바로 덮어써요. 시트의 추가 문제는 그대로 남아요.' }
+      desc: 'LV.1 · EXP 0 · 포인트 0원 · 코인 0 · 연속 0일 · 오늘 0/20 · 유급 0/40 · 오늘 적립 0/500 · 오답노트 비움 · 총 풀이/정답 0 · 파트너 헬로키티 1마리(LV.1, No.S01)로 되돌리고 산리오 친구·구매한 스킨·셔플 덱 기록까지 모두 리셋한 뒤 구글 시트에도 바로 덮어써요. 시트의 추가 문제는 그대로 남아요.' }
   };
   let resetConfirmKind = null;
   function openResetConfirm(kind) {
@@ -11133,7 +11173,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       const pm = profilesMeta.profiles[activePid];
       const starterName = profileAvatarName(PROFILE_STARTER[activePid]);
       title = `'${pm.name}' 프로필을 처음 상태로 초기화할까요?`;
-      desc = `'${pm.name}'(${GRADE_INFO[pm.grade].label})만 LV.1 · EXP 0 · 포인트 0원 · 코인 0 · 연속 0일 · 오늘 0/20 · 유급 0/40 · 오답노트 비움 · 총 풀이/정답 0 · 파트너 ${starterName} 1마리(LV.1)로 되돌리고 산리오 친구·구매한 스킨·셔플 덱 기록까지 모두 리셋해요. 다른 프로필 데이터는 그대로 남고, 구글 시트의 추가 문제도 그대로 남아요.`;
+      desc = `'${pm.name}'(${GRADE_INFO[pm.grade].label})만 LV.1 · EXP 0 · 포인트 0원 · 코인 0 · 연속 0일 · 오늘 0/20 · 유급 0/40 · 오늘 적립 0/500 · 오답노트 비움 · 총 풀이/정답 0 · 파트너 ${starterName} 1마리(LV.1)로 되돌리고 산리오 친구·구매한 스킨·셔플 덱 기록까지 모두 리셋해요. 다른 프로필 데이터는 그대로 남고, 구글 시트의 추가 문제도 그대로 남아요.`;
     }
     document.getElementById('resetModalIco').textContent = cfg.ico;
     document.getElementById('resetModalTitle').textContent = title;
@@ -11163,6 +11203,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     const today = ensureDailyProfile();
     profile.dailyCorrect = 0; profile.dailyPaid = 0; profile.dailyGoalBonusDay = '';
     profile.dailyPaidDay = today;
+    profile.dailyPoints = 0; profile.dailyPointsDay = today;
     saveProfile();
     SYNC.saveState([PKey('profile')]);
     sfxHit(); toast('오늘 문제 수를 0으로 되돌렸어요!');
@@ -11197,6 +11238,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       hints: 2, superBalls: 1, masterBalls: 0,
       solved: 0, correct: 0, lastDay: '',
       points: 0, dailyPaid: 0, dailyPaidDay: today, dailyCorrect: 0,
+      dailyPoints: 0, dailyPointsDay: today,
       dailyGoalBonusDay: '', lastStreakBonus: '',
       ownedSkins: [], equippedSkin: {},
       wrongNotes: {}
