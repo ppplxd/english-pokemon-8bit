@@ -1300,10 +1300,10 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
 .pedit-ava.on { border-color: #D9A400; background: #FFF7D6; box-shadow: 0 0 0 2px #FFE98F; }
 .pedit-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
 .pedit-actions .btn { width: 100%; }
-.ad-ptabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 10px; }
-.ad-ptab { min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 46px; padding: 5px 6px; border-radius: 14px; border: 2px solid var(--line); background: #fff; box-shadow: 0 3px 0 var(--shadow); cursor: pointer; font-family: inherit; color: var(--ink); }
-.ad-ptab b { font-family: "Jua", "Noto Sans KR", sans-serif; font-weight: 400; font-size: 15px; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.ad-ptab span { flex: none; font-size: 10.5px; font-weight: 800; line-height: 1; padding: 3px 5px; border-radius: 999px; background: var(--sky-soft); color: #1B6E96; border: 1.5px solid #BFE6F8; }
+.ad-ptabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
+.ad-ptab { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 50px; padding: 5px 4px; border-radius: 14px; border: 2px solid var(--line); background: #fff; box-shadow: 0 3px 0 var(--shadow); cursor: pointer; font-family: inherit; color: var(--ink); }
+.ad-ptab b { max-width: 100%; font-family: "Jua", "Noto Sans KR", sans-serif; font-weight: 400; font-size: 14px; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ad-ptab span { flex: none; font-size: 10px; font-weight: 800; line-height: 1; padding: 3px 5px; border-radius: 999px; background: var(--sky-soft); color: #1B6E96; border: 1.5px solid #BFE6F8; white-space: nowrap; }
 .ad-ptab[data-grade="g12"] span { background: #FFE8EC; color: #B23A52; border-color: #FFC7D1; }
 .ad-ptab.active { background: linear-gradient(180deg, #FFE98F, #FFDC6B); border-color: #D9A400; box-shadow: 0 3px 0 #E3B21E; }
 .ad-ptab:active { transform: translateY(2px); }
@@ -2139,15 +2139,21 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     if (qApi) { api = qApi; lsSet('pk8_api_url', qApi); }
     else api = (lsGet('pk8_api_url') || '').trim() || DEFAULT_API_URL;
 
-    // 멀티 프로필: 프로필 1은 기존 pk8_* 키 그대로, 프로필 2는 pk8_p2_* 키로 분리해 시트 '상태' 탭에 함께 동기화한다.
+    // 멀티 프로필: 프로필 1(p1)은 기존 pk8_* 키 그대로, 프로필 2(p2)·3(p3 리미)은 pk8_p2_* / pk8_p3_* 키로 분리해 시트 '상태' 탭에 함께 동기화한다.
     // pk8_profiles_meta 는 맨 마지막에 적용해야 다른 키들이 먼저 반영된 뒤 활성 프로필이 바뀐다.
     const STATE_KEYS = ['pk8_profile', 'pk8_inv', 'pk8_dex', 'pk8_weak',
-      'pk8_p2_profile', 'pk8_p2_inv', 'pk8_p2_dex', 'pk8_p2_weak', 'pk8_p2_used_q', 'pk8_p2_reqs', 'pk8_profiles_meta'];
+      'pk8_p2_profile', 'pk8_p2_inv', 'pk8_p2_dex', 'pk8_p2_weak', 'pk8_p2_used_q', 'pk8_p2_reqs',
+      'pk8_p3_profile', 'pk8_p3_inv', 'pk8_p3_dex', 'pk8_p3_weak', 'pk8_p3_used_q', 'pk8_p3_reqs', 'pk8_profiles_meta'];
     const STATE_OWNER = {
       pk8_profile: ['p1', 'profile'], pk8_inv: ['p1', 'inv'], pk8_dex: ['p1', 'dex'], pk8_weak: ['p1', 'weak'],
       pk8_p2_profile: ['p2', 'profile'], pk8_p2_inv: ['p2', 'inv'], pk8_p2_dex: ['p2', 'dex'], pk8_p2_weak: ['p2', 'weak'],
-      pk8_p2_used_q: ['p2', 'usedQ'], pk8_p2_reqs: ['p2', 'reqs']
+      pk8_p2_used_q: ['p2', 'usedQ'], pk8_p2_reqs: ['p2', 'reqs'],
+      pk8_p3_profile: ['p3', 'profile'], pk8_p3_inv: ['p3', 'inv'], pk8_p3_dex: ['p3', 'dex'], pk8_p3_weak: ['p3', 'weak'],
+      pk8_p3_used_q: ['p3', 'usedQ'], pk8_p3_reqs: ['p3', 'reqs']
     };
+    // 프로필별 로컬 보상요청 저장 키 (p1만 기존 pk8_reqs)
+    const REQ_PIDS = ['p1', 'p2', 'p3'];
+    const REQ_KEYS = { p1: 'pk8_reqs', p2: 'pk8_p2_reqs', p3: 'pk8_p3_reqs' };
     let stateTs = load('pk8_state_ts', {}) || {};
     let queue = load('pk8_queue', []) || [];
     let cloudTs = {};
@@ -2325,8 +2331,8 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
         }
       });
 
-      // 보상요청: 시트 '보상요청' 탭은 두 프로필이 함께 쓰는 장부(Code.gs에 프로필 칸이 없다).
-      // 같은 브라우저의 프로필별 요청 목록(pk8_reqs / pk8_p2_reqs)에서 주인을 찾아 각자에게만 반영하고,
+      // 보상요청: 시트 '보상요청' 탭은 모든 프로필이 함께 쓰는 장부(Code.gs에 프로필 칸이 없다).
+      // 같은 브라우저의 프로필별 요청 목록(pk8_reqs / pk8_p2_reqs / pk8_p3_reqs)에서 주인을 찾아 각자에게만 반영하고,
       // 어느 쪽에도 없던 낯선 요청(다른 기기에서 올라온 것)은 프로필 1 목록에 넣는다. 초기화로 지운 요청은 되살리지 않는다.
       const upd = {};
       queue.forEach(it => { if (it.action === 'updateRequest' && it.payload) upd[String(it.payload.id)] = it.payload.status; });
@@ -2337,15 +2343,15 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
       const cloudIds = new Set(cloudReqs.map(r => r.id));
       const mutedReq = new Set(load('pk8_req_muted', []) || []);
       const reqLists = {};
-      ['p1', 'p2'].forEach(pid => {
-        const key = pid === 'p1' ? 'pk8_reqs' : 'pk8_p2_reqs';
+      REQ_PIDS.forEach(pid => {
+        const key = REQ_KEYS[pid];
         const src = pid === activePid ? requests : (load(key, []) || []);
         const list = (Array.isArray(src) ? src : []).map(r => Object.assign({}, r));
         reqLists[pid] = { key: key, list: list, byId: {} };
         list.forEach(r => { reqLists[pid].byId[String(r.id)] = r; });
       });
       cloudReqs.forEach(c => {
-        const owner = reqLists.p1.byId[c.id] ? 'p1' : reqLists.p2.byId[c.id] ? 'p2' : null;
+        const owner = REQ_PIDS.find(pid => reqLists[pid].byId[c.id]) || null;
         if (owner) {
           const cur = reqLists[owner].byId[c.id];
           cur.status = c.status; cur.memo = c.memo || cur.memo || '';
@@ -2355,7 +2361,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
           reqLists.p1.list.push(c); reqLists.p1.byId[c.id] = c;
         }
       });
-      ['p1', 'p2'].forEach(pid => {
+      REQ_PIDS.forEach(pid => {
         const rl = reqLists[pid];
         rl.list.forEach(r => { if (!cloudIds.has(String(r.id))) enqueue('addRequest', { id: r.id, at: r.at, name: r.name, price: r.price, status: r.status, memo: r.memo || '' }); });
         const cur = pid === activePid ? requests : (load(rl.key, []) || []);
@@ -2479,16 +2485,17 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     SYNC.onLocalSave(k);
   };
 
-  // ===== 멀티 프로필 저장소: 두 조카가 서로 다른 프로필로 공부한다 =====
+  // ===== 멀티 프로필 저장소: 아이들이 서로 다른 프로필로 공부한다 =====
   // 프로필 1(p1)은 기존 pk8_* 키를 그대로 사용(기존 진행 데이터 100% 보존),
-  // 프로필 2(p2)는 pk8_p2_* 네임스페이스로 완전히 분리 저장한다.
+  // 프로필 2(p2)·프로필 3(p3 리미)은 pk8_p2_* / pk8_p3_* 네임스페이스로 완전히 분리 저장한다.
   const PROFILE_KEYS = {
     p1: { profile: 'pk8_profile', inv: 'pk8_inv', dex: 'pk8_dex', weak: 'pk8_weak', usedQ: 'pk8_used_q', reqs: 'pk8_reqs', tier: 'pk8_tier' },
-    p2: { profile: 'pk8_p2_profile', inv: 'pk8_p2_inv', dex: 'pk8_p2_dex', weak: 'pk8_p2_weak', usedQ: 'pk8_p2_used_q', reqs: 'pk8_p2_reqs', tier: 'pk8_p2_tier' }
+    p2: { profile: 'pk8_p2_profile', inv: 'pk8_p2_inv', dex: 'pk8_p2_dex', weak: 'pk8_p2_weak', usedQ: 'pk8_p2_used_q', reqs: 'pk8_p2_reqs', tier: 'pk8_p2_tier' },
+    p3: { profile: 'pk8_p3_profile', inv: 'pk8_p3_inv', dex: 'pk8_p3_dex', weak: 'pk8_p3_weak', usedQ: 'pk8_p3_used_q', reqs: 'pk8_p3_reqs', tier: 'pk8_p3_tier' }
   };
-  const PROFILE_ORDER = ['p1', 'p2'];
-  const PROFILE_STARTER = { p1: 9001, p2: 9002 }; // p1 헬로키티 · p2 시나모롤
-  const PROFILE_SYNC_FIELDS = { p1: ['profile', 'inv', 'dex', 'weak'], p2: ['profile', 'inv', 'dex', 'weak', 'usedQ', 'reqs'] };
+  const PROFILE_ORDER = ['p1', 'p2', 'p3'];
+  const PROFILE_STARTER = { p1: 9001, p2: 9002, p3: 9003 }; // p1 헬로키티 · p2 시나모롤 · p3 마이멜로디
+  const PROFILE_SYNC_FIELDS = { p1: ['profile', 'inv', 'dex', 'weak'], p2: ['profile', 'inv', 'dex', 'weak', 'usedQ', 'reqs'], p3: ['profile', 'inv', 'dex', 'weak', 'usedQ', 'reqs'] };
   const GRADE_INFO = {
     g56: { label: '초4~6', tierLabels: { 1: '초4~5 기초', 2: '초4~5 핵심', 3: '초5~6 심화' } },
     g12: { label: '초1 입문', tierLabels: { 1: '입문 1단계', 2: '입문 2단계', 3: '입문 3단계' } }
@@ -2499,11 +2506,12 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     v: 1, active: 'p1',
     profiles: {
       p1: { name: '지예원', grade: 'g56', avatar: 9001 },
-      p2: { name: '이연서', grade: 'g12', avatar: 9002 }
+      p2: { name: '이연서', grade: 'g12', avatar: 9002 },
+      p3: { name: '리미', grade: 'g12', avatar: 9003 }
     }
   };
   // 예전 기본 이름('프로필 1'·'프로필 2')이 저장돼 있던 브라우저·시트도 새 이름으로 자동 마이그레이션한다.
-  const LEGACY_PROFILE_NAMES = { p1: '프로필 1', p2: '프로필 2' };
+  const LEGACY_PROFILE_NAMES = { p1: '프로필 1', p2: '프로필 2', p3: '프로필 3' };
   function normalizeProfilesMeta(raw) {
     const src = (raw && typeof raw === 'object') ? raw : {};
     const out = { v: 1, active: PROFILE_ORDER.includes(src.active) ? src.active : 'p1', profiles: {} };
@@ -2748,7 +2756,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     out.equippedSkin = eqSkin;
     return out;
   }
-  // 활성 프로필의 저장본을 메모리로 읽는다 — 프로필 1은 기존 pk8_* 키(헬로키티 starter), 프로필 2는 pk8_p2_* 키(시나모롤 starter)
+  // 활성 프로필의 저장본을 메모리로 읽는다 — 프로필 1은 기존 pk8_* 키(헬로키티 starter), 프로필 2는 pk8_p2_* 키(시나모롤 starter), 프로필 3은 pk8_p3_* 키(마이멜로디 starter)
   let profile = normalizeProfile(load(PKey('profile'), PROFILE_DEFAULTS));
   let inventory = load(PKey('inv'), [
     { uid: activePid + '_start', id: PROFILE_STARTER[activePid], loc: 'party', lv: 1 }
@@ -9097,9 +9105,12 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
   ];
   // 현실 보상: 1P = 1원. 실제 현금/보상으로 바꾸는 전용 포인트(points)로 신청한다.
   const REAL_SHOP = [
-    { id:'robux1000', name:'로벅스 1,000원', desc:'로블록스 기프트카드 1,000원', price:1000 },
     { id:'snack2000', name:'편의점 간식 2,000원', desc:'편의점에서 골라 먹기', price:2000 },
-    { id:'robux3000', name:'로벅스 3,000원', desc:'로블록스 기프트카드 3,000원', price:3000 },
+    { id:'robux100', name:'100로벅스', desc:'로블록스 100로벅스 충전 · 100개당 2,900원', price:2900 },
+    { id:'robux200', name:'200로벅스', desc:'로블록스 200로벅스 충전 · 100개당 2,250원', price:4500 },
+    { id:'robux300', name:'300로벅스', desc:'로블록스 300로벅스 충전 · 100개당 약 1,933원', price:5800 },
+    { id:'robux500', name:'500로벅스', desc:'로블록스 500로벅스 충전 · 100개당 1,740원', price:8700 },
+    { id:'robux800', name:'800로벅스', desc:'로블록스 800로벅스 충전 · 100개당 약 1,738원', price:13900 },
     { id:'delivery18000', name:'배달 음식 자유권', desc:'먹고 싶은 메뉴 자유롭게 배달 1회!', price:18000, menuInput: true }
   ];
   const CUSTOM_REWARD_MIN = 1000;
@@ -10631,7 +10642,7 @@ body.in-battle .top { height: 48px; padding-top: 4px; }
     document.getElementById('adminLock').style.display = 'block';
     document.getElementById('adminBody').style.display = 'none';
   });
-  // 이모부관리: [프로필 1 | 프로필 2] 선택 탭 — 고른 프로필이 활성 프로필이 되어 관리 기능이 그 프로필에만 적용된다.
+  // 이모부관리: [지예원 | 이연서 | 리미] 선택 탭 — 고른 프로필이 활성 프로필이 되어 관리 기능이 그 프로필에만 적용된다.
   function renderAdminProfileTabs() {
     const box = document.getElementById('adProfileTabs'); if (!box) return;
     box.innerHTML = PROFILE_ORDER.map(pid => {
